@@ -177,15 +177,22 @@ export async function POST(context: APIContext): Promise<Response> {
     ok?: boolean;
     cart?: { items: Array<{ variantId: string; quantity: number }> };
     error?: string;
+    code?: string;
+    currentVersion?: number;
   };
 
-  if (!cartData.ok || !cartData.cart) {
+  // A version conflict still carries the authoritative cart + version. Heal
+  // the client (fresh items + version, 200) instead of failing the mutation —
+  // otherwise the DO version advances and every later mutation 409s forever.
+  const conflictCarriesCart = cartData.code === 'CART_VERSION_CONFLICT' && Array.isArray(cartData.cart?.items);
+  if (!cartData.ok && !conflictCarriesCart) {
     return Response.json(cartData, { status: 502 });
   }
 
-  const items = await enrichItems(env, cartData.cart.items);
+  const items = await enrichItems(env, cartData.cart!.items);
+  const currentVersion = typeof cartData.currentVersion === 'number' ? cartData.currentVersion : undefined;
 
-  let response = Response.json({ ok: true, items, sessionId });
+  let response = Response.json({ ok: true, items, sessionId, currentVersion });
   if (sessionId) {
     response = setCartSessionCookie(response, sessionId, context.request);
   }
