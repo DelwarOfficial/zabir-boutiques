@@ -1,4 +1,13 @@
 ---
+/*
+ * Dashboard redesign — dashboard-design skill, Monitor grid layout.
+ * Deviations from skill patterns (project wins over house style):
+ * - Zabir brand/semantic tokens kept (no skill default accent blue).
+ * - No chart: hourly query not approved; selling trend shows as tile
+ *   deltas vs yesterday same-elapsed instead.
+ * - Loading/stale states N/A: page is server-rendered per request.
+ * - Low-stock/fraud show counts + actions only (no new detail queries).
+ */
 import StaffLayout from "@/layouts/StaffLayout.astro";
 import { getCurrentStaffUser, can } from "../../lib/rbac";
 import { getEnv } from "../../lib/env";
@@ -31,10 +40,28 @@ const currencyFormatter = new Intl.NumberFormat("en-BD", {
 
 const formatMoney = (paisa: number) => currencyFormatter.format(paisa / 100);
 
-const hour = new Date().getHours();
-const greeting = hour < 5 ? "Working late" : hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+// Compact tile money: truncate, never round up (999999 paisa-taka -> 999.9K, not 1M).
+const formatCompactMoney = (paisa: number) => {
+  const taka = paisa / 100;
+  const trunc1 = (n: number) => {
+    const t = Math.floor(n * 10) / 10;
+    return Number.isInteger(t) ? String(t) : t.toFixed(1);
+  };
+  if (taka >= 1_000_000) return `৳${trunc1(taka / 1_000_000)}M`;
+  if (taka >= 1_000) return `৳${trunc1(taka / 1_000)}K`;
+  return formatMoney(paisa);
+};
+
+const parseSqlTime = (sql: string) => Date.parse(sql.replace(" ", "T") + "Z");
+const ageMinutes = (sql: string | null) =>
+  sql ? Math.max(0, Math.floor((parseSqlTime(nowSql()) - parseSqlTime(sql)) / 60000)) : null;
+const formatAge = (minutes: number) =>
+  minutes < 60 ? `${minutes}m` : minutes < 1440 ? `${Math.floor(minutes / 60)}h` : `${Math.floor(minutes / 1440)}d`;
 
 let stats = { pendingReview: 0, packingQueue: 0, lowStockAlerts: 0, todayOrders: 0, todayRevenue: 0 };
+let yesterday = { orders: 0, revenue: 0 };
+let pendingOldest: string | null = null;
+let packingOldest: string | null = null;
 let recentOrders: any[] = [];
 let flagged: any[] = [];
 let dbError = "";
@@ -55,6 +82,23 @@ try {
     stats.todayRevenue = td.rev ?? 0;
   }
 
+  // Baseline: yesterday over the same elapsed window (00:00 -> now), read-only.
+  const currentTime = nowSql().slice(11, 19);
+  const yesterdayDate = new Date(Date.parse(today + "T00:00:00Z") - 86_400_000).toISOString().slice(0, 10);
+  const yd = await env.DB.prepare(`SELECT COUNT(*) as c, COALESCE(SUM(total_paisa),0) as rev FROM orders WHERE created_at >= ? AND created_at < ?`)
+    .bind(yesterdayDate + " 00:00:00", yesterdayDate + " " + currentTime)
+    .first<{ c: number; rev: number }>();
+  if (yd) {
+    yesterday.orders = yd.c;
+    yesterday.revenue = yd.rev ?? 0;
+  }
+
+  const po = await env.DB.prepare(`SELECT MIN(created_at) as oldest FROM orders WHERE status = 'pending_review'`).first<{ oldest: string | null }>();
+  if (po) pendingOldest = po.oldest;
+
+  const ko = await env.DB.prepare(`SELECT MIN(created_at) as oldest FROM orders WHERE status IN ('staff_confirmed','packing')`).first<{ oldest: string | null }>();
+  if (ko) packingOldest = ko.oldest;
+
   const ro = await env.DB.prepare(`SELECT id, order_number, name, total_paisa, status, created_at FROM orders ORDER BY created_at DESC LIMIT 6`).all<any>();
   if (ro?.results) recentOrders = ro.results;
 
@@ -72,55 +116,165 @@ const perms = {
   packing: can(user.role, "orders.pack"),
   security: ["owner", "super_admin"].includes(user.role),
 };
+
+// Deltas vs yesterday (same elapsed time). Tiny bases (<5 orders) stay quiet
+// grey "was N" — never a shouting percent. Revenue down >25% on base >=10
+// orders is the problem state; volume moves stay neutral grey.
+type Delta = { text: string; direction?: "up" | "down" | "flat"; problem?: boolean; srText?: string };
+
+const revenueDelta: { delta?: Delta; baseline?: string } = (() => {
+  if (yesterday.orders < 5) {
+    return yesterday.revenue > 0 ? { baseline: `was ${formatMoney(yesterday.revenue)}` } : {};
+  }
+  if (yesterday.revenue <= 0) return {};
+  const pct = Math.trunc(((stats.todayRevenue - yesterday.revenue) / yesterday.revenue) * 100);
+  const problem = stats.todayRevenue < yesterday.revenue * 0.75 && yesterday.orders >= 10;
+  return {
+    delta: {
+      text: `${pct > 0 ? "+" : ""}${pct}% vs yesterday`,
+      direction: pct > 0 ? "up" : pct < 0 ? "down" : "flat",
+      problem,
+      srText: `Revenue ${pct > 0 ? "up" : pct < 0 ? "down" : "flat"} ${Math.abs(pct)} percent versus yesterday`,
+    },
+  };
+})();
+
+const ordersDelta: { delta?: Delta; baseline?: string } = (() => {
+  if (yesterday.orders < 5) {
+    return yesterday.orders > 0 ? { baseline: `was ${yesterday.orders}` } : {};
+  }
+  const diff = stats.todayOrders - yesterday.orders;
+  return {
+    delta: {
+      text: `${diff > 0 ? "+" : ""}${diff} vs yesterday`,
+      direction: diff > 0 ? "up" : diff < 0 ? "down" : "flat",
+      srText: `Orders ${diff > 0 ? "up" : diff < 0 ? "down" : "flat"} ${Math.abs(diff)} versus yesterday`,
+    },
+  };
+})();
+
+const pendingAge = ageMinutes(pendingOldest);
+const packingAge = ageMinutes(packingOldest);
+const pendingFact =
+  pendingAge !== null
+    ? { text: `oldest ${formatAge(pendingAge)}`, warm: pendingAge > 120, href: "/staff/orders", actionLabel: "Review" }
+    : undefined;
+const packingFact =
+  packingAge !== null
+    ? { text: `oldest ${formatAge(packingAge)}`, warm: packingAge > 240, href: "/staff/packing", actionLabel: "Open" }
+    : undefined;
+
+const maxRecentTotal = Math.max(1, ...recentOrders.map((o: any) => Number(o.total_paisa) || 0));
+const shareOf = (paisa: number) => Math.max(0, Math.min(100, Math.round(((Number(paisa) || 0) / maxRecentTotal) * 100)));
 ---
 
 <StaffLayout title="Dashboard" user={user}>
-  <p class="mb-0 text-[11px] font-extrabold uppercase tracking-wider text-brand fade-up">{greeting}</p>
   <PageHeader title={user.fullName} subtitle={`${roleLabel[user.role] ?? user.role} - ${today}`} />
 
-  {dbError && <div class="mb-4 rounded-md bg-red-100 px-4 py-2 text-sm text-red-800">{dbError}</div>}
+  {dbError && <div role="alert" class="mb-4 rounded-md border border-danger bg-danger/10 px-4 py-2 text-sm font-semibold text-danger">{dbError}</div>}
 
-  <div class="stagger mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-    <MetricCard title="Today's orders" value={stats.todayOrders} description={`${formatMoney(stats.todayRevenue)} revenue`} />
-    <MetricCard title="Pending review" value={stats.pendingReview} description="orders waiting" />
-    <MetricCard title="Packing queue" value={stats.packingQueue} description="ready to pack" />
-    <MetricCard title="Low-stock alerts" value={stats.lowStockAlerts} description="needs restock" />
+  <div class="stagger mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <MetricCard
+      title="Revenue"
+      icon="revenue"
+      value={formatCompactMoney(stats.todayRevenue)}
+      valueTitle={formatMoney(stats.todayRevenue)}
+      delta={revenueDelta.delta}
+      baseline={revenueDelta.baseline}
+    />
+    <MetricCard
+      title="Today's orders"
+      icon="orders"
+      value={stats.todayOrders}
+      delta={ordersDelta.delta}
+      baseline={ordersDelta.baseline}
+    />
+    <MetricCard title="Pending review" icon="pending" value={stats.pendingReview} fact={pendingFact} />
+    <MetricCard title="Packing queue" icon="packing" value={stats.packingQueue} fact={packingFact} />
+  </div>
+
+  <div class="stagger mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div class="fade-up md:col-span-2">
+      <Card title="Fraud flags">
+        {perms.fraud && flagged.length > 0 ? (
+          <ul class="stagger m-0 space-y-1.5 pl-0 text-sm">
+            {flagged.map((flag) => (
+              <li class="flex items-center gap-2">
+                {flag.fraud_decision === "blocked" ? (
+                  <svg class="h-4 w-4 shrink-0 text-danger" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="8,3 16,3 21,8 21,16 16,21 8,21 3,16 3,8" /></svg>
+                ) : (
+                  <svg class="h-4 w-4 shrink-0 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
+                )}
+                <a href={`/staff/orders/${flag.id}`} class="tap-44 inline-flex shrink-0 items-center whitespace-nowrap font-bold text-brand no-underline"><span class="sr-only">Review order </span>{flag.order_number}</a>
+                <span class="min-w-0 truncate text-muted">{flag.name}</span>
+                <span class="ml-auto shrink-0"><Badge variant={flag.fraud_decision === "blocked" ? "danger" : "warning"}>{flag.fraud_decision}</Badge></span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="m-0 text-sm tabular-nums text-muted">{perms.fraud ? "0 flagged" : "—"}<span class="sr-only">{perms.fraud ? "No fraud flags" : "Fraud flags not available for your role"}</span></p>
+        )}
+      </Card>
+    </div>
+
+    <div class="fade-up self-start">
+      <Card title="Low stock">
+        <p class="m-0 flex items-baseline gap-2">
+          <span class={`text-2xl font-semibold tabular-nums ${stats.lowStockAlerts > 0 ? "text-warning" : "text-ink"}`}>{stats.lowStockAlerts}</span>
+          <span class="text-sm text-muted">alerts</span>
+        </p>
+        {stats.lowStockAlerts > 0 && perms.products && (
+          <a href="/staff/products" class="press tap-44 mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand no-underline hover:underline">Restock <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+        )}
+      </Card>
+    </div>
   </div>
 
   <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-5">
     <div class="fade-up lg:col-span-3">
       <Card title="Recent orders">
         {perms.orders && (
-          <a slot="action" href="/staff/orders" class="press text-sm font-bold text-brand hover:opacity-80 no-underline">View all -></a>
+          <a slot="action" href="/staff/orders" class="press tap-44 inline-flex items-center gap-1 text-sm font-bold text-brand hover:opacity-80 no-underline">View all <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
         )}
         {recentOrders.length > 0 ? (
           <>
-            <ul class="stagger grid gap-2 sm:hidden">
+            <ul class="stagger grid grid-cols-1 gap-2 sm:hidden">
               {recentOrders.map((order) => (
-                <li>
-                  <a href={`/staff/orders/${order.id}`} class="press flex items-center justify-between gap-3 rounded-xl border border-line p-3 no-underline">
+                <li class="min-w-0">
+                  <a href={`/staff/orders/${order.id}`} class="press relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-line p-3 pb-4 no-underline">
                     <div class="min-w-0">
                       <p class="tabular text-sm font-bold text-brand">{order.order_number}</p>
                       <p class="truncate text-xs text-muted">{order.name}</p>
                     </div>
                     <div class="shrink-0 text-right">
                       <p class="tabular font-extrabold">{formatMoney(order.total_paisa)}</p>
-                      <Badge variant="default">{String(order.status).replace(/_/g, " ")}</Badge>
+                      <Badge variant="default">{String(order.status ?? "").replace(/_/g, " ")}</Badge>
                     </div>
+                    <span class="absolute inset-x-0 bottom-0 h-[3px] bg-line-soft" aria-hidden="true"><span class="block h-full bg-brand/70" style={`width:${shareOf(order.total_paisa)}%`}></span></span>
                   </a>
                 </li>
               ))}
             </ul>
             <div class="hidden sm:block">
               <table class="w-full border-collapse text-sm">
+                <caption class="sr-only">Recent orders</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class="py-2 text-left text-xs font-bold uppercase tracking-wider text-muted">Order</th>
+                    <th scope="col" class="py-2 text-left text-xs font-bold uppercase tracking-wider text-muted">Customer</th>
+                    <th scope="col" class="py-2 text-right text-xs font-bold uppercase tracking-wider text-muted">Total</th>
+                    <th scope="col" class="py-2 pl-2 text-left text-xs font-bold uppercase tracking-wider text-muted">Date</th>
+                    <th scope="col" class="py-2 text-left text-xs font-bold uppercase tracking-wider text-muted">Status</th>
+                  </tr>
+                </thead>
                 <tbody>
                   {recentOrders.map((order) => (
                     <tr class="border-t border-line-soft transition-colors hover:bg-surface-soft">
-                      <td class="py-2"><a href={`/staff/orders/${order.id}`} class="font-bold text-brand no-underline">{order.order_number}</a></td>
-                      <td class="py-2 text-muted">{order.name}</td>
-                      <td class="tabular py-2 text-right font-bold">{formatMoney(order.total_paisa)}</td>
-                      <td class="py-2 pl-2 text-xs text-muted">{order.created_at?.split(" ")[0]}</td>
-                      <td class="py-2"><Badge variant="default">{order.status.replace(/_/g, " ")}</Badge></td>
+                      <td class="py-2"><a href={`/staff/orders/${order.id}`} class="tap-44 inline-flex items-center whitespace-nowrap font-bold text-brand no-underline">{order.order_number}</a></td>
+                      <td class="max-w-60 truncate py-2 text-muted">{order.name}</td>
+                      <td class="tabular py-2 text-right font-bold"><span class="block">{formatMoney(order.total_paisa)}</span><span class="mt-1 block h-[3px] w-full overflow-hidden rounded bg-line-soft" title={`${shareOf(order.total_paisa)}% of largest recent order`}><span class="block h-full bg-brand/70" style={`width:${shareOf(order.total_paisa)}%`}></span></span></td>
+                      <td class="whitespace-nowrap py-2 pl-2 text-xs text-muted">{order.created_at?.split(" ")[0]}</td>
+                      <td class="py-2"><Badge variant="default">{String(order.status ?? "").replace(/_/g, " ")}</Badge></td>
                     </tr>
                   ))}
                 </tbody>
@@ -134,23 +288,7 @@ const perms = {
     </div>
 
     <div class="fade-up lg:col-span-2">
-      <Card title="Attention needed">
-        {flagged.length > 0 && perms.fraud ? (
-          <ul class="stagger m-0 space-y-1.5 pl-0 text-sm">
-            {flagged.map((flag) => (
-              <li class="flex items-center gap-2">
-                <a href={`/staff/orders/${flag.id}`} class="font-bold text-brand no-underline">{flag.order_number}</a>
-                <span class="truncate text-muted">{flag.name}</span>
-                <span class="ml-auto"><Badge variant={flag.fraud_decision === "blocked" ? "danger" : "warning"}>{flag.fraud_decision}</Badge></span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="m-0 text-sm text-muted">No fraud flags.</p>
-        )}
-
-        <div class="mt-4 border-t border-line pt-4">
-          <p class="mb-2 text-xs font-extrabold uppercase tracking-wider text-muted">Quick actions</p>
+      <Card title="Quick actions">
           <div class="flex flex-wrap gap-2 text-sm">
             {perms.sales && <a href="/staff/sales/new" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full bg-brand px-3 text-xs font-bold text-white no-underline">+ New order</a>}
             {perms.sales && <a href="/staff/sales/instore" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink no-underline">In-store</a>}
@@ -160,13 +298,12 @@ const perms = {
             <a href="/staff/support" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink no-underline">Support</a>
             {perms.security && <a href="/staff/settings/totp" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-brand bg-surface px-3 text-xs font-bold text-brand no-underline">Security / 2FA</a>}
           </div>
-        </div>
       </Card>
     </div>
   </div>
 
   <p class="mt-4 flex items-center gap-1.5 text-xs text-muted">
-    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6z"></path></svg>
-    All staff actions are audited. Use left navigation for full toolset.
+    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6z"></path></svg>
+    <span class="sr-only">All staff actions are audited</span>
   </p>
 </StaffLayout>

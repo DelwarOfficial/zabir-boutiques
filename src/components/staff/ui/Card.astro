@@ -15,7 +15,7 @@ const hasAction = Astro.slots.has('action');
   {(hasHeader || hasAction) && (
     <div class="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-line">
       <div>
-        {title && <h3 class="text-base font-semibold text-ink m-0">{title}</h3>}
+        {title && <h2 class="text-base font-semibold text-ink m-0">{title}</h2>}
         {subtitle && <p class="text-xs text-muted mt-0.5 m-0">{subtitle}</p>}
         <slot name="title" />
       </div>

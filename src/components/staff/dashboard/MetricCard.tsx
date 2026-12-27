@@ -1,55 +1,121 @@
 import React from 'react';
+import {
+  AlertTriangle,
+  Banknote,
+  ClipboardCheck,
+  Clock,
+  Package,
+  ShoppingBag,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
+
+type MetricIcon = 'revenue' | 'orders' | 'pending' | 'packing';
+
+const ICONS: Record<MetricIcon, React.ComponentType<{ size?: number; strokeWidth?: number; 'aria-hidden'?: boolean | 'true' }>> = {
+  revenue: Banknote,
+  orders: ShoppingBag,
+  pending: ClipboardCheck,
+  packing: Package,
+};
 
 interface MetricCardProps {
   title: string;
   value: string | number;
-  description: string;
-  trend?: {
-    value: number;
-    isPositive: boolean;
+  /** Exact value shown as tooltip when `value` is compact. */
+  valueTitle?: string;
+  icon?: MetricIcon;
+  /** One-word-baseline delta, e.g. "▼ 25% vs yesterday" (text passed in full). */
+  delta?: {
+    text: string;
+    direction?: 'up' | 'down' | 'flat';
+    /** Meaning-coloured problem state (warm/red), never colour alone. */
+    problem?: boolean;
+    /** Screen-reader wording; visible text is then aria-hidden. */
+    srText?: string;
   };
-  icon?: React.ReactNode;
+  /** Tiny-base fallback shown instead of a percent, e.g. "was ৳1,500". */
+  baseline?: string;
+  /** Secondary fact, e.g. oldest queue item age; warm + linked on breach. */
+  fact?: { text: string; warm?: boolean; href?: string; actionLabel?: string };
 }
 
 export const MetricCard: React.FC<MetricCardProps> = ({
   title,
   value,
-  description,
-  trend,
+  valueTitle,
   icon,
+  delta,
+  baseline,
+  fact,
 }) => {
+  const Icon = icon ? ICONS[icon] : null;
+  const DeltaIcon = delta?.problem
+    ? AlertTriangle
+    : delta?.direction === 'down'
+      ? TrendingDown
+      : delta?.direction === 'up'
+        ? TrendingUp
+        : null;
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface p-6 shadow-sm transition-all duration-200 hover:shadow-md">
-      <div className="flex items-start justify-between">
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-muted">{title}</p>
-          <h3 className="text-3xl font-bold tracking-tight tabular-nums text-ink">
-            {value}
-          </h3>
-        </div>
-        {icon && (
-          <div className="rounded-xl bg-brand-light p-2.5 text-brand">
-            {icon}
-          </div>
-        )}
-      </div>
-      <div className="mt-4 flex items-center gap-2">
-        {trend && (
-          <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold ${
-            trend.isPositive 
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400' 
-              : 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400'
-          }`}>
-            {trend.isPositive ? (
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-            ) : (
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6"/></svg>
-            )}
-            {trend.isPositive ? '+' : ''}{trend.value}%
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-3">
+        <p className="m-0 text-sm font-medium text-muted">{title}</p>
+        {Icon && (
+          <span className="shrink-0 rounded-lg bg-surface-soft p-2 text-muted">
+            <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
           </span>
         )}
-        <span className="text-xs text-muted">{description}</span>
       </div>
+      <p
+        title={valueTitle}
+        className="m-0 mt-1 break-words text-3xl font-semibold tracking-tight tabular-nums text-ink"
+      >
+        {value}
+      </p>
+      {(delta || baseline || fact) && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+          {delta && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                delta.problem ? 'bg-danger/10 text-danger' : 'bg-surface-soft text-muted'
+              }`}
+            >
+              {DeltaIcon && <DeltaIcon size={12} strokeWidth={1.5} aria-hidden="true" />}
+              {delta.srText ? (
+                <>
+                  <span className="sr-only">{delta.srText}</span>
+                  <span aria-hidden="true">{delta.text}</span>
+                </>
+              ) : (
+                delta.text
+              )}
+            </span>
+          )}
+          {baseline && <span className="text-xs tabular-nums text-muted">{baseline}</span>}
+          {fact &&
+            (fact.warm && fact.href ? (
+              <a
+                href={fact.href}
+                className="tap-44 inline-flex items-center gap-1 text-xs font-semibold tabular-nums text-warning no-underline hover:underline"
+              >
+                <Clock size={12} strokeWidth={1.5} aria-hidden="true" />
+                {fact.text}
+                {fact.actionLabel ? ` · ${fact.actionLabel}` : ''}
+              </a>
+            ) : (
+              <span
+                className={`inline-flex items-center gap-1 text-xs tabular-nums ${
+                  fact.warm ? 'font-semibold text-warning' : 'text-muted'
+                }`}
+              >
+                <Clock size={12} strokeWidth={1.5} aria-hidden="true" />
+                {fact.text}
+              </span>
+            ))}
+        </div>
+      )}
     </div>
   );
 };

@@ -24,8 +24,11 @@
   --color-muted-soft: #a8a29e;
   --color-line: #e7e5e4;
   --color-line-soft: #f0eeec;
-  --color-danger: #dc2626;
-  --color-success: #16a34a;
+  /* Semantic text tokens: darkened so small text on the token's own 10%
+     tint passes WCAG AA (4.5:1) — e.g. #16a34a on its tint was only 2.96:1. */
+  --color-danger: #b91c1c;
+  --color-success: #166534;
+  --color-warning: #92400e;
   --color-overlay: rgba(0, 0, 0, 0.4);
 
   /* Storefront Design Tokens mapped to Tailwind classes */
@@ -121,8 +124,11 @@
   --color-muted-soft: #78716c;
   --color-line: #3d3832;
   --color-line-soft: #302c27;
-  --color-danger: #ef4444;
+  /* Dark-mode counterparts: lightened so small text on a 10% tint over the
+     dark surface still passes 4.5:1 (#ef4444/#ea580c on tint were ~3.8-3.9:1). */
+  --color-danger: #f87171;
   --color-success: #22c55e;
+  --color-warning: #fbbf24;
   --color-overlay: rgba(0, 0, 0, 0.6);
 }
 
@@ -130,6 +136,8 @@
 html {
   background: var(--bg);
   scroll-behavior: smooth;
+  /* Keep focused/scrolled-to content clear of the sticky staff navbar (~68px). */
+  scroll-padding-top: 4.75rem;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
 }
@@ -437,8 +445,8 @@ img {
   border: 1px solid var(--line);
 }
 .chip-brand { background: var(--brand-light); color: var(--brand-strong); border-color: transparent; }
-.chip-danger { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); border-color: transparent; }
-.chip-success { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); border-color: transparent; }
+.chip-danger { background: color-mix(in srgb, var(--color-danger) 12%, transparent); color: var(--color-danger); border-color: transparent; }
+.chip-success { background: color-mix(in srgb, var(--color-success) 12%, transparent); color: var(--color-success); border-color: transparent; }
 
 /* Animated dot loader (used inline) */
 .dots { display: inline-flex; gap: 4px; }
