@@ -160,7 +160,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                 email: normalizedEmail.ok ? normalizedEmail.email : "",
                 address: address.trim(),
               },
-              couponCode: couponCode || undefined,
+              coupon_code: couponCode || undefined,
               payment_method: method,
               shipping_zone: zone,
               turnstile,
