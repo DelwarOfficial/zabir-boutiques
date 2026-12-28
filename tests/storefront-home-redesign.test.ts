@@ -1,0 +1,157 @@
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { PUBLIC_SETTINGS_DEFAULTS, deliveryNote, whatsappHref } from '../src/lib/public-settings';
+
+const read = (path: string) => readFileSync(path, 'utf8');
+const shell = (file: string) => read(`src/components/shell/${file}`);
+
+/**
+ * Storefront redesign, page 1 (home + shared chrome).
+ * Locks the decisions that keep the shop honest and readable: one source for
+ * store contact details, delivery charges shown from settings, no
+ * unverifiable claims, and plain chrome that never covers page content.
+ */
+describe('store settings have one source', () => {
+  it('exposes delivery defaults in paisa, the unit checkout charges in', () => {
+    expect(Number(PUBLIC_SETTINGS_DEFAULTS['delivery_inside_dhaka_paisa'])).toBe(7000);
+    expect(Number(PUBLIC_SETTINGS_DEFAULTS['delivery_outside_dhaka_paisa'])).toBe(13000);
+    expect(read('src/pages/api/public/settings.ts')).toContain('PUBLIC_SETTINGS_DEFAULTS');
+  });
+
+  it('prerendered pages take contact details from the shared defaults, never from copied literals', () => {
+    for (const file of ['src/pages/index.astro', 'src/components/shell/Footer.astro', 'src/components/shell/Header.astro']) {
+      const source = read(file);
+      expect(source, `${file}: WhatsApp number`).not.toMatch(/wa\.me\/\d/);
+      expect(source, `${file}: phone number`).not.toMatch(/tel:\+?\d|\+880[ \d-]{9,}/);
+      expect(source, file).toContain('PUBLIC_SETTINGS_DEFAULTS');
+    }
+  });
+});
+
+describe('delivery note', () => {
+  it('turns the WhatsApp setting into a safe link, whatever form the owner typed it in', () => {
+    expect(whatsappHref('https://wa.me/8801985516000')).toBe('https://wa.me/8801985516000');
+    expect(whatsappHref('8801985516000')).toBe('https://wa.me/8801985516000');
+    expect(whatsappHref('+880 1985-516000')).toBe('https://wa.me/8801985516000');
+    expect(whatsappHref('wa.me/8801985516000')).toBe('https://wa.me/8801985516000');
+    expect(whatsappHref('')).toBeNull();
+    expect(whatsappHref('javascript:alert(1)')).toBeNull();
+    expect(whatsappHref('hello')).toBeNull();
+  });
+
+  const settings = { delivery_inside_dhaka_paisa: '7000', delivery_outside_dhaka_paisa: '13000' };
+
+  it('states the real charge for each zone from settings', () => {
+    expect(deliveryNote(settings, 'inside')).toBe('ঢাকার ভিতরে ডেলিভারি চার্জ ৳70');
+    expect(deliveryNote(settings, 'outside')).toBe('ঢাকার বাইরে ডেলিভারি চার্জ ৳130');
+  });
+
+  it('reads free delivery as free', () => {
+    expect(deliveryNote({ delivery_inside_dhaka_paisa: '0' }, 'inside')).toBe('ঢাকার ভিতরে ফ্রি ডেলিভারি');
+  });
+
+  it('falls back to a true sentence when the charge is missing or not a whole number', () => {
+    for (const bad of [{}, { delivery_inside_dhaka_paisa: '' }, { delivery_inside_dhaka_paisa: 'free' }, { delivery_inside_dhaka_paisa: '-5' }]) {
+      expect(deliveryNote(bad, 'inside')).toBe('ডেলিভারি চার্জ চেকআউটে দেখানো হয়');
+    }
+  });
+
+  it('home hydrates its contact details and delivery note from /api/public/settings', () => {
+    const home = read('src/pages/index.astro');
+    expect(home).toContain('data-store-whatsapp');
+    expect(home).toContain('data-store-address');
+    expect(home).toMatch(/data-delivery-note="inside"/);
+    expect(home).toMatch(/data-delivery-note="outside"/);
+    const events = read('src/scripts/storefront-events.ts');
+    expect(events).toContain('/api/public/settings');
+    expect(events).toContain('data-store-whatsapp');
+    expect(events).toContain('data-delivery-note');
+  });
+});
+
+describe('home makes no claim it cannot verify', () => {
+  it('drops the follower count and icon trust cards', () => {
+    const home = read('src/pages/index.astro');
+    expect(home).not.toMatch(/695K|followers|Facebook followers/i);
+    expect(home).not.toMatch(/shine-card/);
+  });
+});
+
+describe('shared chrome is plain and readable', () => {
+  it('header, category rail, bottom nav and footer use no glass, blur, shadow or outlined box', () => {
+    for (const file of ['Header.astro', 'CategoryRail.astro', 'BottomNav.astro', 'Footer.astro']) {
+      expect(shell(file), file).not.toMatch(/glass-nav|backdrop-blur|shadow-|ring-1|backdrop-filter/);
+    }
+    expect(read('src/layouts/RootLayout.astro')).not.toMatch(/glass-nav|backdrop-blur/);
+  });
+
+  it('keeps no text smaller than 13px and no uppercase tracking in the chrome', () => {
+    for (const file of ['Header.astro', 'CategoryRail.astro', 'BottomNav.astro', 'Footer.astro']) {
+      expect(shell(file), file).not.toMatch(/text-\[(?:[0-9]|1[0-2])px\]|\btext-xs\b/);
+      expect(shell(file), file).not.toMatch(/uppercase/);
+    }
+  });
+
+  it('keeps the ids and attributes the settings hydration and a11y tests rely on', () => {
+    const header = shell('Header.astro');
+    expect(header).toContain('id="header-phone-link"');
+    expect(header).toContain('id="announcement-bar"');
+    expect(header).toContain("s['announcement_message']");
+    expect(shell('BottomNav.astro')).toMatch(/aria-current/);
+    expect(shell('BottomNav.astro')).toContain('safe-bottom');
+  });
+
+  it('the install prompt sits in the page flow, in Bangla, instead of over the content', () => {
+    const root = read('src/layouts/RootLayout.astro');
+    const start = root.indexOf('id="pwa-install-hint"');
+    const prompt = root.slice(start, root.indexOf('id="pwa-install-btn"'));
+    expect(prompt).not.toMatch(/\bfixed\b/);
+    expect(prompt).not.toMatch(/shadow-|border/);
+    expect(root).toContain('অ্যাপে যোগ করুন');
+  });
+
+  it('phones get the real search field in the header; nothing links to the missing /categories/all page', () => {
+    const header = shell('Header.astro');
+    expect(header).not.toContain('/categories/all');
+    const search = header.slice(header.indexOf('id="header-search"'), header.indexOf('id="header-search"') + 160);
+    expect(search).not.toMatch(/\bhidden\b/);
+    expect(search).toContain('basis-full');
+  });
+
+  it('the category rail lists the main collections; sub-filters appear only on their own category page, from md up', () => {
+    const rail = shell('CategoryRail.astro');
+    expect(rail).toContain('item.parent === activeSlug');
+    expect(rail).toMatch(/hidden md:inline-flex/);
+  });
+
+  it('the header never covers page content: no sticky bars in the storefront chrome', () => {
+    expect(shell('Header.astro')).not.toMatch(/\bsticky\b/);
+    expect(shell('CategoryRail.astro')).not.toMatch(/\bsticky\b/);
+  });
+
+  it('secondary text on a tone-stepped surface uses the darker ink so it passes 4.5:1', () => {
+    expect(shell('Footer.astro')).not.toContain('text-[var(--muted)]');
+    const root = read('src/layouts/RootLayout.astro');
+    const hint = root.slice(root.indexOf('id="pwa-install-hint"'), root.indexOf('id="pwa-install-btn"'));
+    expect(hint).not.toContain('text-[var(--muted)]');
+  });
+});
+
+describe('product cards', () => {
+  it('carry no card chrome and keep every label at 13px or larger', () => {
+    const card = read('src/components/product/ProductCard.astro');
+    expect(card).not.toMatch(/shine-card|ring-1|shadow-|border-\[/);
+    expect(card).not.toMatch(/text-\[(?:[0-9]|1[0-2])px\]|\btext-xs\b/);
+    // Short enough to fit a half-width phone card without clipping.
+    expect(card).toContain('যোগ করুন');
+    expect(card).not.toContain('কার্টে যোগ করুন');
+  });
+
+  it('show price, saving and stock as plain readable text', () => {
+    const price = read('src/components/product/PriceDisplay.astro');
+    expect(price).not.toMatch(/chip|uppercase|text-\[(?:[0-9]|1[0-2])px\]|\btext-xs\b/);
+    const stock = read('src/components/product/StockBadge.astro');
+    expect(stock).not.toMatch(/pulse-ring|chip/);
+    expect(stock).not.toMatch(/text-\[(?:[0-9]|1[0-2])px\]/);
+  });
+});

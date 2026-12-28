@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { PUBLIC_SETTINGS_DEFAULTS as store } from '../lib/public-settings';
 
 type CategoryItem = {
   name: string;
@@ -17,15 +18,22 @@ export function MobileMenu({ categories }: Props) {
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    // Touch browsers do not focus a button on tap, so remember a real target:
+    // whatever was focused, or the header menu button itself.
+    function rememberTrigger() {
+      const active = document.activeElement;
+      previousFocusRef.current =
+        active instanceof HTMLElement && active !== document.body
+          ? active
+          : (document.getElementById('header-menu-btn') as HTMLElement | null);
+    }
     function handleOpen() {
-      previousFocusRef.current = document.activeElement as HTMLElement;
+      rememberTrigger();
       setIsOpen(true);
     }
     function handleClose() {
       setIsOpen(false);
-      if (previousFocusRef.current) {
-        previousFocusRef.current.focus();
-      }
+      previousFocusRef.current?.focus();
     }
     window.addEventListener('zb-menu-open', handleOpen);
     window.addEventListener('zb-menu-close', handleClose);
@@ -37,12 +45,12 @@ export function MobileMenu({ categories }: Props) {
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false);
-      }
+      if (e.key !== 'Escape' || !isOpen) return;
+      setIsOpen(false);
+      // Keyboard users get their focus back where the menu took it from.
+      previousFocusRef.current?.focus();
     }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', handleKeyDown);    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
   useEffect(() => {
@@ -81,46 +89,42 @@ export function MobileMenu({ categories }: Props) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div lang="bn" className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-labelledby="menu-title">
       {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity fade-in"
+      <div
+        className="absolute inset-0 bg-black/40 transition-opacity fade-in"
         onClick={() => setIsOpen(false)}
       />
 
-      {/* Menu Body */}
-      <div 
+      {/* Menu body */}
+      <div
         ref={menuRef}
-        className="relative flex h-full w-[280px] flex-col bg-[var(--surface-storefront)] shadow-xl border-r border-[var(--border-storefront)] transition-transform duration-300 ease-out translate-x-0"
+        className="relative flex h-full w-[280px] flex-col bg-[var(--surface)] shadow-xl" /* taste-skill-ignore: the drawer is a real overlay */
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border-storefront)] px-5 h-16">
-          <h2 id="menu-title" className="text-base font-extrabold tracking-tight">Navigation</h2>
-          <button 
-            type="button" 
+        <div className="flex h-16 shrink-0 items-center justify-between px-5">
+          <h2 id="menu-title" className="text-xl font-extrabold tracking-tight text-[var(--ink)]">মেনু</h2>
+          <button
+            type="button"
             onClick={() => setIsOpen(false)}
-            className="tap-44 -mr-2 p-2 rounded-full hover:bg-[var(--surface-storefront-soft)] text-[var(--muted)] hover:text-[var(--ink-storefront)] transition cursor-pointer"
-            aria-label="Close menu"
+            className="tap-44 -mr-2 cursor-pointer rounded-full p-2 text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
+            aria-label="মেনু বন্ধ করুন"
           >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
-          <nav className="space-y-1">
-            <a 
+        <div className="flex-1 space-y-6 overflow-y-auto px-4 py-4">
+          <nav aria-label="কালেকশন" className="space-y-1">
+            <a
               href="/"
-              className="flex h-11 items-center px-3 text-sm font-bold text-[var(--ink-storefront)] rounded-xl hover:bg-[var(--surface-storefront-soft)] transition"
+              className="flex h-11 items-center rounded-xl px-3 text-base font-bold text-[var(--ink)] transition hover:bg-[var(--surface-soft)]"
             >
-              Home
+              হোম
             </a>
-            
+
             <div className="space-y-0.5">
-              <div className="flex h-11 items-center justify-between px-3 text-sm font-bold text-[var(--ink-storefront)]">
-                <span>Collections</span>
-              </div>
-              <div className="pl-3 space-y-1">
+              <p className="flex h-11 items-center px-3 text-base font-bold text-[var(--ink)]">কালেকশন</p>
+              <div className="space-y-0.5 pl-3">
                 {categories.map((category) => {
                   const isExpanded = expandedCat === category.slug;
                   return (
@@ -128,33 +132,35 @@ export function MobileMenu({ categories }: Props) {
                       <button
                         type="button"
                         onClick={() => toggleExpand(category.slug)}
-                        className="flex w-full h-9 items-center justify-between px-3 text-xs font-bold rounded-lg hover:bg-[var(--surface-storefront-soft)] text-[var(--ink-storefront-secondary)] transition cursor-pointer"
+                        aria-expanded={isExpanded}
+                        className="tap-44 flex h-11 w-full cursor-pointer items-center justify-between rounded-xl px-3 text-base font-semibold text-[var(--ink)] transition hover:bg-[var(--surface-soft)]"
                       >
-                        <span>{category.name}</span>
-                        <svg 
-                          className={`h-4 w-4 transform transition-transform duration-200 ${isExpanded ? 'rotate-180 text-[var(--brand-storefront)]' : 'text-[var(--muted)]'}`}
-                          fill="none" 
-                          viewBox="0 0 24 24" 
-                          stroke="currentColor" 
+                        <span lang="en">{category.name}</span>
+                        <svg
+                          className={`h-4 w-4 transform text-[var(--muted)] transition-transform duration-200 ${isExpanded ? 'rotate-180 text-[var(--brand)]' : ''}`}
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
                           strokeWidth="2"
+                          aria-hidden="true"
                         >
-                          <path d="M19 9l-7 7-7-7"/>
+                          <path d="M19 9l-7 7-7-7" />
                         </svg>
                       </button>
 
                       {isExpanded && (
-                        <div className="pl-4 border-l border-[var(--border-storefront)] ml-4 space-y-0.5 pop">
-                          <a 
+                        <div className="pop ml-4 space-y-0.5 pl-4">
+                          <a
                             href={`/categories/${category.slug}`}
-                            className="flex h-8 items-center px-3 text-xs font-bold text-[var(--brand-storefront)] rounded-md hover:bg-[var(--surface-storefront-soft)] transition"
+                            className="flex h-11 items-center rounded-xl px-3 text-base font-semibold text-[var(--brand)] transition hover:bg-[var(--surface-soft)]"
                           >
-                            All {category.name}
+                            সব {category.name}
                           </a>
                           {category.subcategories.map((sub) => (
-                            <a 
+                            <a
                               key={sub.slug}
                               href={`/categories/${sub.slug}`}
-                              className="flex h-8 items-center px-3 text-xs font-semibold text-[var(--muted)] rounded-md hover:bg-[var(--surface-storefront-soft)] hover:text-[var(--ink-storefront)] transition"
+                              className="flex h-11 items-center rounded-xl px-3 text-base font-semibold text-[var(--ink)] transition hover:bg-[var(--surface-soft)]"
                             >
                               {sub.name}
                             </a>
@@ -168,17 +174,18 @@ export function MobileMenu({ categories }: Props) {
             </div>
           </nav>
 
-          <div className="border-t border-[var(--border-storefront)] pt-4 space-y-3">
-            <h3 className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted)]">Store Location</h3>
-            <p className="px-3 text-xs leading-relaxed text-[var(--ink-storefront-secondary)] font-medium">
-              Shop 10 (Ground Floor), A.K Famous Tower,<br />41 Rankin Street, Wari, Dhaka-1203 [Aarong Building]
+          <div className="space-y-2">
+            <h3 className="px-3 text-base font-bold text-[var(--ink)]">ঠিকানা</h3>
+            <p data-store-address className="px-3 text-base leading-relaxed text-[var(--ink)]">
+              {store['store.address']}
             </p>
-            <a 
-              href="tel:+8801968551989"
-              className="flex h-11 items-center gap-2 px-3 text-xs font-bold text-[var(--brand-storefront)] rounded-xl hover:bg-[var(--surface-storefront-soft)] transition"
+            <a
+              data-store-whatsapp
+              href={store['store.social_whatsapp']}
+              className="tap-44 flex h-11 items-center gap-2 rounded-xl px-3 text-base font-semibold text-[var(--brand)] transition hover:bg-[var(--surface-soft)]"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-              Call support
+              <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>
+              WhatsApp
             </a>
           </div>
         </div>

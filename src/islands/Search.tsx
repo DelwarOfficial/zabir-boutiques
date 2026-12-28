@@ -107,36 +107,50 @@ export function Search() {
         </div>
         <input
           type="search"
+          role="combobox"
           placeholder="Search collections, bags, jewelry…"
+          aria-label="Search products"
+          aria-autocomplete="list"
+          aria-expanded={isOpen}
+          aria-controls="search-listbox"
+          aria-activedescendant={activeIndex >= 0 ? `search-option-${activeIndex}` : undefined}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => query.length >= 2 && results.length > 0 && setIsOpen(true)}
-          className="control w-full pl-10 pr-4 h-10 rounded-full text-sm bg-[var(--surface-storefront)] border border-[var(--border-storefront)] focus:border-[var(--brand-storefront)] outline-none transition-all"
+          className="tap-44 h-12 w-full rounded-full bg-[var(--surface-soft)] pl-11 pr-4 text-base text-[var(--ink)] outline-none transition-colors focus:bg-[var(--surface)]"
           autoComplete="off"
         />
       </label>
 
       {/* Autocomplete dropdown */}
       {isOpen && results.length > 0 && (
-        <div className="absolute left-0 right-0 mt-1.5 z-50 rounded-2xl bg-[var(--surface-storefront)] border border-[var(--border-storefront)] shadow-lg overflow-hidden py-1 max-h-[360px] overflow-y-auto pop">
+        <div
+          id="search-listbox"
+          role="listbox"
+          aria-label="Search results"
+          className="absolute left-0 right-0 z-50 mt-1.5 overflow-hidden rounded-2xl bg-[var(--surface)] py-1 shadow-lg pop" /* taste-skill-ignore: the results dropdown is a real overlay */
+        >
           {results.map((product, idx) => (
             <a
               key={product.id}
+              id={`search-option-${idx}`}
               href={`/products/${product.slug}`}
-              className={`flex items-center gap-3 px-4 py-2.5 text-xs transition ${
-                activeIndex === idx 
-                  ? 'bg-[var(--brand-storefront-light)] text-[var(--brand-storefront)] font-semibold' 
+              role="option"
+              aria-selected={activeIndex === idx}
+              className={`flex items-center gap-3 px-4 py-3 text-base transition ${
+                activeIndex === idx
+                  ? 'bg-[var(--brand-storefront-light)] text-[var(--brand-storefront)] font-semibold'
                   : 'text-[var(--ink-storefront)] hover:bg-[var(--surface-storefront-soft)]'
               }`}
             >
-              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-[var(--surface-storefront-soft)] border border-[var(--border-storefront-soft)]">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-storefront-soft)]">
                 <img src={product.imageUrl} alt="" className="h-full w-full object-cover" />
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="font-bold truncate text-xs">{product.title}</p>
-                <p className="text-[10px] text-[var(--muted)] mt-0.5">{product.variantLabel}</p>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-bold">{product.title}</p>
+                <p className="mt-0.5 text-[13px] text-[var(--muted)]">{product.variantLabel}</p>
               </div>
-              <span className="font-extrabold tabular text-xs text-[var(--ink-storefront)]">{formatPaisa(product.pricePaisa)}</span>
+              <span className="text-base font-extrabold tabular text-[var(--ink-storefront)]">{formatPaisa(product.pricePaisa)}</span>
             </a>
           ))}
         </div>

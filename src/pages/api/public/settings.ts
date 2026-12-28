@@ -1,5 +1,6 @@
 import type { APIContext } from 'astro';
 import { getEnv } from '../../../lib/env';
+import { PUBLIC_SETTINGS_DEFAULTS } from '../../../lib/public-settings';
 
 const PUBLIC_KEYS = [
   'store.name',
@@ -16,24 +17,9 @@ const PUBLIC_KEYS = [
   'delivery_outside_dhaka_paisa',
 ] as const;
 
-const DEFAULTS: Record<string, string> = {
-  'store.name': 'Zabir Boutiques',
-  'store.tagline': 'Premium Pakistani & Indian Fashion',
-  'store.phone': '+8801968551989',
-  'store.email': 'zabirboutiques@gmail.com',
-  'store.address': 'Shop 10 (Ground Floor), A.K Famous Tower, 41 Rankin Street, Wari, Dhaka-1203, Bangladesh [Aarong Building]',
-  'store.social_facebook': 'https://facebook.com/zabirboutiques',
-  'store.social_instagram': 'https://instagram.com/zabirboutiques',
-  'store.social_whatsapp': 'https://wa.me/8801985516000',
-  'announcement_message': '',
-  'announcement_url': '',
-  'delivery_inside_dhaka_paisa': '70',
-  'delivery_outside_dhaka_paisa': '150',
-};
-
 export async function GET(context: APIContext): Promise<Response> {
   const env = getEnv(context);
-  const settings: Record<string, string> = { ...DEFAULTS };
+  const settings: Record<string, string> = { ...PUBLIC_SETTINGS_DEFAULTS };
 
   try {
     const placeholders = PUBLIC_KEYS.map(() => '?').join(',');

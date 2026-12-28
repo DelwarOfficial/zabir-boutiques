@@ -10,27 +10,25 @@ interface Props {
 
 const { pricePaisa, comparePricePaisa, class: className = '', size = 'md' } = Astro.props;
 
-// Calculate discount percentage if compare price is higher than current price
+// The saving is shown only when a real compare price is higher than the selling price.
 const hasDiscount = comparePricePaisa && comparePricePaisa > pricePaisa;
 const discountPercent = hasDiscount
   ? Math.round(((comparePricePaisa! - pricePaisa) / comparePricePaisa!) * 100)
   : 0;
 
-const priceClass = size === 'sm' ? 'text-sm sm:text-base font-bold' : 'text-xl sm:text-2xl font-extrabold';
+const priceClass = size === 'sm' ? 'text-xl font-extrabold' : 'text-2xl font-extrabold';
 ---
 
-<div class={`flex flex-wrap items-baseline gap-1.5 tabular ${className}`}>
+<div class={`flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular ${className}`}>
   <ins class={`${priceClass} text-[var(--ink-storefront)] no-underline`}>
     {formatPaisa(pricePaisa)}
   </ins>
   {hasDiscount && (
     <>
-      <del class="text-[10px] sm:text-xs text-[var(--muted)] line-through">
+      <del class="text-[13px] text-[var(--muted)]">
         {formatPaisa(comparePricePaisa!)}
       </del>
-      <span class="chip chip-brand text-[8px] sm:text-[9px] font-bold py-0.5 px-1 rounded-full uppercase tracking-wider scale-90">
-        -{discountPercent}%
-      </span>
+      <span lang="bn" class="text-[13px] font-semibold text-[var(--brand)]">{discountPercent}% ছাড়</span>
     </>
   )}
 </div>

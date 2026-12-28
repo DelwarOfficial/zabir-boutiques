@@ -17,9 +17,9 @@ describe('app shell (Phase 1)', () => {
     expect(css).toMatch(/outline:\s*1px solid rgba\(255, 255, 255, 0\.08\)/);
   });
 
-  it('app bar gains a scroll shadow via is-scrolled', () => {
-    expect(header).toContain('is-scrolled');
-    expect(css).toMatch(/\.glass-nav\.is-scrolled/);
+  it('storefront app bar is a plain opaque bar: no glass blur, no scroll shadow', () => {
+    expect(header).not.toMatch(/glass-nav|backdrop-blur|is-scrolled/);
+    expect(header).toContain('bg-[var(--bg)]');
   });
 
   it('mobile main padding clears the bottom nav + home-indicator safe area', () => {

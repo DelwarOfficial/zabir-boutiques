@@ -8,7 +8,8 @@ it('renders the search icon without React DOM property warnings', () => {
   const error = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {
     render(<Search />);
-    expect(screen.getByRole('searchbox').getAttribute('aria-label') ?? screen.getByText('Search products').textContent).toBe('Search products');
+    // An autocomplete input is a combobox; its name must still be announced.
+    expect(screen.getByRole('combobox').getAttribute('aria-label')).toBe('Search products');
     expect(error).not.toHaveBeenCalled();
   } finally {
     cleanup();

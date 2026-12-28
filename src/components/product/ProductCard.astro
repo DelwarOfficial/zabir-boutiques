@@ -13,17 +13,19 @@ interface Props {
 }
 
 const { product, isIsland = false } = Astro.props;
+// Seed products have no photo of their own; they show a photo from their collection, labelled as such.
 const collectionPhoto = collectionPhotoForSeed(product.imageUrl);
+const soldOut = product.availableQuantity <= 0;
 ---
 
-<article class="group shine-card press fade-up" data-featured-price-paisa={product.pricePaisa}>
+<article class="group" data-reveal data-featured-price-paisa={product.pricePaisa}>
   <a
     href={`/products/${product.slug}`}
-    class="block"
+    class="block no-underline"
     aria-label={`${product.title}`}
   >
     <div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]" data-product-media>
-      <span class="absolute inset-0 hidden place-items-center p-3 text-center text-sm text-[var(--muted)]" data-media-fallback>Photo unavailable</span>
+      <span lang="bn" class="absolute inset-0 hidden place-items-center p-3 text-center text-base text-[var(--muted)]" data-media-fallback>ছবি নেই</span>
       <ProductImage
         imageUrl={collectionPhoto?.src ?? product.imageUrl}
         alt={collectionPhoto?.alt ?? product.title}
@@ -31,25 +33,25 @@ const collectionPhoto = collectionPhotoForSeed(product.imageUrl);
         siteOrigin={siteOrigin}
         loading="lazy"
         decoding="async"
-        class="h-full w-full object-cover transition-transform duration-500 will-change-transform group-hover:scale-105"
+        class="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
       />
-      <StockBadge availableQuantity={product.availableQuantity} class="absolute left-2 top-2" />
     </div>
 
-    <div class="p-3 sm:p-4">
-      {collectionPhoto && <p class="mb-1 text-xs text-[var(--muted)]">Collection photo</p>}
-      <h3 class="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-[var(--ink)] min-h-[2.5rem]">{product.title}</h3>
-      <div class="mt-1.5 flex items-center justify-between gap-2">
+    <div class="pt-3">
+      {collectionPhoto && <p lang="bn" class="text-[13px] text-[var(--muted)]">কালেকশনের ছবি</p>}
+      <h3 lang="en" class="mt-1 text-base font-semibold leading-snug text-[var(--ink)]">{product.title}</h3>
+      <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <PriceDisplay pricePaisa={product.pricePaisa} size="sm" />
-        <p class="text-[10px] sm:text-xs text-[var(--muted)] truncate max-w-[55%]">{product.variantLabel}</p>
+        <p class="text-[13px] text-[var(--muted)]">{product.variantLabel}</p>
       </div>
+      <StockBadge availableQuantity={product.availableQuantity} class="mt-1" />
     </div>
   </a>
 
-  <div class="px-3 sm:px-4 pb-3 sm:pb-4">
+  <div class="pt-3">
     {product.isDemo ? (
-      <span class="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold border border-[var(--border-storefront)] bg-[var(--brand-storefront-light)] text-[var(--brand-storefront)]" aria-label="Demo product — not orderable">
-        Demo — view only
+      <span lang="bn" class="flex h-11 w-full items-center justify-center rounded-full bg-[var(--surface-soft)] text-base font-semibold text-[var(--ink)]">
+        ডেমো — শুধু দেখা যায়
       </span>
     ) : isIsland ? (
       <AddToCartButton
@@ -75,11 +77,12 @@ const collectionPhoto = collectionPhotoForSeed(product.imageUrl);
           quantity: 1,
           availableQuantity: product.availableQuantity,
         })}
-        disabled={product.availableQuantity <= 0}
-        class="press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-all duration-200 border border-[var(--border-storefront)] bg-[var(--surface-storefront)] text-[var(--ink-storefront)] hover:border-[var(--brand-storefront)] hover:text-[var(--brand-storefront)] hover:bg-[var(--brand-storefront-light)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        disabled={soldOut}
+        lang="bn"
+        class="press tap-44 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] text-base font-semibold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
       >
-        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-        {product.availableQuantity <= 0 ? 'Out of stock' : 'Add to cart'}
+        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        {soldOut ? 'স্টক নেই' : 'যোগ করুন'}
       </button>
     )}
   </div>

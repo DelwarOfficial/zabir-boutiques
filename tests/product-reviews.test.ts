@@ -51,9 +51,11 @@ describe('review moderation + homepage proof (C2, Task 6)', () => {
     expect(menu).toContain("href: '/staff/reviews'");
   });
 
-  it('homepage carries the social-proof strip', () => {
+  it('homepage carries only the review promise the system can keep', () => {
     const home = readFileSync('src/pages/index.astro', 'utf8');
-    expect(home).toContain('695K+ Facebook followers');
-    expect(home).toContain('Verified-purchase reviews');
+    // Reviews need a delivered order, so this statement is true by construction.
+    expect(home).toContain('রিভিউ শুধু ডেলিভারি হওয়া অর্ডারের ক্রেতারাই লিখতে পারেন');
+    // A follower count nobody has verified is not shown.
+    expect(home).not.toContain('695K');
   });
 });

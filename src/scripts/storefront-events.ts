@@ -7,6 +7,9 @@
  * Quick-add buttons carry their payload as JSON in data-add-to-cart.
  */
 
+import { deliveryNote, whatsappHref, type DeliveryZone } from '../lib/public-settings';
+import { bindRevealMotion } from './reveal';
+
 function showPhotoFallback(image: HTMLImageElement): void {
   const fallback = image.closest('[data-product-media]')?.querySelector('[data-media-fallback]');
   if (!fallback) return;
@@ -17,6 +20,43 @@ function showPhotoFallback(image: HTMLImageElement): void {
 document.addEventListener('error', (event) => {
   if (event.target instanceof HTMLImageElement) showPhotoFallback(event.target);
 }, true);
+
+/**
+ * Prerendered pages render the shared defaults; this replaces them with the
+ * live values, so contact details and delivery charges never drift from the
+ * database. On any failure the server-rendered text stays as it is.
+ */
+async function hydrateStoreDetails(): Promise<void> {
+  const whatsappLinks = document.querySelectorAll<HTMLAnchorElement>('[data-store-whatsapp]');
+  const addressNodes = document.querySelectorAll<HTMLElement>('[data-store-address]');
+  const notes = document.querySelectorAll<HTMLElement>('[data-delivery-note]');
+  if (!whatsappLinks.length && !addressNodes.length && !notes.length) return;
+
+  try {
+    const response = await fetch('/api/public/settings');
+    if (!response.ok) return;
+    const data = (await response.json()) as { ok?: boolean; settings?: Record<string, unknown> };
+    if (!data.ok || !data.settings) return;
+
+    const settings: Record<string, string | undefined> = {};
+    for (const [key, value] of Object.entries(data.settings)) {
+      settings[key] = typeof value === 'string' ? value : undefined;
+    }
+
+    const href = whatsappHref(settings['store.social_whatsapp']);
+    if (href) for (const link of whatsappLinks) link.href = href;
+
+    const address = settings['store.address']?.trim();
+    if (address) for (const node of addressNodes) node.textContent = address;
+
+    for (const note of notes) {
+      const zone = note.dataset.deliveryNote as DeliveryZone | undefined;
+      if (zone === 'inside' || zone === 'outside') note.textContent = deliveryNote(settings, zone);
+    }
+  } catch {
+    // Keep the server-rendered defaults.
+  }
+}
 
 function bindShellEvents(): void {
   for (const image of document.querySelectorAll<HTMLImageElement>('[data-product-media] img')) {
@@ -29,6 +69,7 @@ function bindShellEvents(): void {
   document.getElementById('header-cart-btn')?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('zb-cart-open'));
   });
+  bindRevealMotion();
 
   // ProductCard quick-add (delegated — cards re-render on category pages).
   document.addEventListener('click', (event) => {
@@ -58,3 +99,5 @@ if (document.readyState === 'loading') {
 } else {
   bindShellEvents();
 }
+
+void hydrateStoreDetails();

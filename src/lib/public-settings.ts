@@ -1,0 +1,75 @@
+/**
+ * Public store settings [storefront redesign, page 1]
+ *
+ * Prerendered pages (home, header, footer) cannot read D1 at request time,
+ * so they render a fallback and hydrate the live values from
+ * /api/public/settings in the browser. The fallback used to be copied into
+ * each page, which let phone numbers, WhatsApp links and delivery charges
+ * drift from the database. This module is now the single copy: the API serves
+ * it when a row is missing, and the pages render it until hydration runs.
+ */
+import { formatPaisa, type Paisa } from "./money";
+
+export const PUBLIC_SETTINGS_DEFAULTS: Record<string, string> = {
+  "store.name": "Zabir Boutiques",
+  "store.tagline": "Premium Pakistani & Indian Fashion",
+  "store.phone": "+8801968551989",
+  "store.email": "zabirboutiques@gmail.com",
+  "store.address":
+    "Shop 10 (Ground Floor), A.K Famous Tower, 41 Rankin Street, Wari, Dhaka-1203, Bangladesh [Aarong Building]",
+  "store.social_facebook": "https://facebook.com/zabirboutiques",
+  "store.social_instagram": "https://instagram.com/zabirboutiques",
+  "store.social_whatsapp": "https://wa.me/8801985516000",
+  announcement_message: "",
+  announcement_url: "",
+  // In paisa — the unit checkout charges in (see DELIVERY_DEFAULTS in
+  // lib/checkout-pricing). The old defaults here read "70"/"150".
+  delivery_inside_dhaka_paisa: "7000",
+  delivery_outside_dhaka_paisa: "13000",
+};
+
+export type DeliveryZone = "inside" | "outside";
+
+const DELIVERY_KEYS: Record<DeliveryZone, string> = {
+  inside: "delivery_inside_dhaka_paisa",
+  outside: "delivery_outside_dhaka_paisa",
+};
+
+const DELIVERY_AREA: Record<DeliveryZone, string> = {
+  inside: "ঢাকার ভিতরে",
+  outside: "ঢাকার বাইরে",
+};
+
+const DELIVERY_UNKNOWN = "ডেলিভারি চার্জ চেকআউটে দেখানো হয়";
+
+const WHATSAPP_URL = /^(?:https?:\/\/)?(?:www\.)?wa\.me\/(\d+)\/?$/i;
+const PHONE_NUMBER = /^\+?[\d\s()-]+$/;
+
+/**
+ * The owner may store the WhatsApp setting as a full link or as a bare
+ * number. Return one safe https://wa.me link, or null for anything that is
+ * neither, so a typo can never become a `javascript:` href.
+ */
+export function whatsappHref(value: string | undefined): string | null {
+  const raw = value?.trim() ?? "";
+  if (!raw) return null;
+  const url = raw.match(WHATSAPP_URL);
+  if (url) return `https://wa.me/${url[1]}`;
+  if (PHONE_NUMBER.test(raw)) return `https://wa.me/${raw.replace(/\D/g, "")}`;
+  return null;
+}
+
+/**
+ * One true sentence about the delivery charge for a zone. Never guesses:
+ * a missing, blank, negative or non-integer setting yields the fallback that
+ * points the customer to checkout, where the server computes the charge.
+ */
+export function deliveryNote(settings: Record<string, string | undefined>, zone: DeliveryZone): string {
+  const raw = settings[DELIVERY_KEYS[zone]];
+  if (raw === undefined || raw.trim() === "") return DELIVERY_UNKNOWN;
+  const paisa = Number(raw);
+  if (!Number.isSafeInteger(paisa) || paisa < 0) return DELIVERY_UNKNOWN;
+  const area = DELIVERY_AREA[zone];
+  if (paisa === 0) return `${area} ফ্রি ডেলিভারি`;
+  return `${area} ডেলিভারি চার্জ ${formatPaisa(paisa as Paisa)}`;
+}
