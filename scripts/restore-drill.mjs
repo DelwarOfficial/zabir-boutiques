@@ -154,7 +154,9 @@ async function d1Query(sql) {
   });
   const json = await res.json();
   if (!json.success) throw new Error(`D1 REST error: ${JSON.stringify(json.errors)}`);
-  return json.result.results ?? [];
+  // /query returns an ARRAY of result objects; take the first statement's rows.
+  const payload = Array.isArray(json.result) ? json.result[0] : json.result;
+  return payload?.results ?? [];
 }
 
 async function main() {
@@ -172,7 +174,7 @@ async function main() {
     console.log(`[drill] latest backup: ${objectKey}`);
 
     const file = join(tmp, 'backup.sql.enc');
-    execSync(`npx wrangler r2 object get ${BACKUPS_BUCKET}/${objectKey} --file ${file}`, { stdio: 'inherit' });
+    execSync(`npx wrangler r2 object get ${BACKUPS_BUCKET}/${objectKey} --file ${file} --remote`, { stdio: 'inherit' });
     const encrypted = new Uint8Array(readFileSync(file));
     console.log(`[drill] downloaded ${encrypted.length} bytes`);
 
