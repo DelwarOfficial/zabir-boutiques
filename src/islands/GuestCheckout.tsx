@@ -62,7 +62,11 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         if (!data.ok || !Array.isArray(data.items)) return;
         const version = captureCartVersion(data);
         if (version !== null) writeVersion(version);
-        const { unknownOnServer, missingOnServer } = reconcileCartState(readCart(), data.items);
+        const { unknownOnServer } = reconcileCartState(readCart(), data.items);
+        // Post-removal emptiness, not pre-removal length: a ghost-only server
+        // cart becomes empty after the removes below, and the local cart must
+        // seed it then (otherwise fetchCartFromServer wipes local-only items).
+        const orderableOnServer = data.items.filter((item) => !unknownOnServer.includes(item.variantId));
         let removed = 0;
         for (const variantId of unknownOnServer) {
           const r = await fetch("/api/cart", {
@@ -73,8 +77,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           });
           if (r.ok) removed++;
         }
-        if (data.items.length === 0) {
-          for (const item of missingOnServer) {
+        const localItems = readCart();
+        if (orderableOnServer.length === 0 && localItems.length > 0) {
+          for (const item of localItems) {
             await fetch("/api/cart", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -171,10 +176,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   // not accept a charge without a real email.
   const normalizedEmail = useMemo(() => normalizeEmail(email), [email]);
   const shippingPaisa = shippingCosts[zone];
-  // Server parity: /api/checkout computes VAT from the same canonical function
-  // over the same taxable base (subtotal), so the displayed total matches the
-  // authoritative charge.
-  const vatPaisa = calculateVatPaisa(cart.subtotalPaisa, vatRatePercent ?? 0);
+  // Server parity: /api/checkout computes VAT on the discounted consideration
+  // (Math.max(0, subtotal - discount)) with the same canonical function, so
+  // the displayed total matches the authoritative charge even with coupons.
+  const vatPaisa = calculateVatPaisa(Math.max(0, cart.subtotalPaisa - couponDiscount), vatRatePercent ?? 0);
   const totalPaisa = Math.max(0, addPaisa([cart.subtotalPaisa, shippingPaisa, vatPaisa]) - couponDiscount);
   const totalQuantity = cart.items.reduce((sum, i) => sum + i.quantity, 0);
   const prepaymentRequired = totalQuantity > 2 && paymentMethod === "cod";

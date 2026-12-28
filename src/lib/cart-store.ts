@@ -120,14 +120,20 @@ export async function fetchCartFromServer(): Promise<void> {
 
 export async function syncCartToServer(action: string, body: Record<string, unknown> = {}): Promise<void> {
   if (typeof window === "undefined") return;
-  const clientVersion = readVersion();
+  // Design F7: an unknown version (-1 — never had a versioned response) must
+  // be OMITTED, not sent. The DO treats any numeric clientVersion as a
+  // concurrency claim, so -1 409s against version 0; healed as a 200 with the
+  // server cart, this route would then wipe a local-only cart on the next
+  // writeCart. Omitting the field bypasses the guard exactly like the
+  // RootLayout quick-add script does.
+  const version = readVersion();
   pendingSyncCount++;
   try {
     const resp = await fetch("/api/cart", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ action, clientVersion, ...body }),
+      body: JSON.stringify({ action, clientVersion: version >= 0 ? version : undefined, ...body }),
     });
     if (resp.ok) {
       const data = await resp.json().catch(() => ({} as Record<string, unknown>)) as { items?: LocalCartItem[]; currentVersion?: number };

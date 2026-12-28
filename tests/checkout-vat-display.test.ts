@@ -15,6 +15,9 @@ describe('VAT-aware checkout totals', () => {
     expect(island).toMatch(/VAT/i);
     expect(island).toMatch(/vatRatePercent/);
   });
+  it('island computes VAT on the discounted base (server charges VAT on the consideration after coupons)', () => {
+    expect(island).toContain('calculateVatPaisa(Math.max(0, cart.subtotalPaisa - couponDiscount)');
+  });
   it('total = subtotal + shipping + vat - discount (floor half-up parity)', () => {
     expect(calculateVatPaisa(123456, 5)).toBe(Math.floor((123456 * 5) / 100 + 0.5));
   });

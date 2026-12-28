@@ -11,4 +11,8 @@ describe('cart API version passthrough', () => {
   it('self-heals a DO 409 that still carries a cart (200 + enriched items + version)', () => {
     expect(route).toMatch(/CART_VERSION_CONFLICT/);
   });
+  it('syncCartToServer omits clientVersion when the version is unknown (design F7 — -1 must not wipe carts)', () => {
+    const store = readFileSync('src/lib/cart-store.ts', 'utf8');
+    expect(store).toMatch(/clientVersion:\s*version\s*>=\s*0\s*\?\s*version\s*:\s*undefined/);
+  });
 });

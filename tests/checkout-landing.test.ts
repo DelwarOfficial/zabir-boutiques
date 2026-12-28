@@ -18,4 +18,8 @@ describe('single-scroll checkout landing', () => {
     const page = readFileSync('src/pages/checkout.astro', 'utf8');
     expect(page).not.toContain('is:inline');
   });
+  it('seeds the full local cart when every server row was unorderable (post-removal emptiness)', () => {
+    expect(src).toMatch(/orderableOnServer/);
+    expect(src).toMatch(/orderableOnServer\.length === 0/);
+  });
 });
