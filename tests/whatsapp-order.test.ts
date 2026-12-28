@@ -35,8 +35,8 @@ describe('buildWhatsAppOrderUrl', () => {
     expect(buildWhatsAppOrderUrl({ items: ITEMS, subtotalPaisa: 1, waNumber: 'abc' })).toBeNull();
   });
 
-  it('builds the abandoned-recovery deep link and reports sending config honestly (L2)', () => {
-    const { buildAbandonedRecoveryUrl, isWhatsAppSendingConfigured } = require('../src/lib/whatsapp-order');
+  it('builds the abandoned-recovery deep link and reports sending config honestly (L2)', async () => {
+    const { buildAbandonedRecoveryUrl, isWhatsAppSendingConfigured } = await import('../src/lib/whatsapp-order');
     const url = buildAbandonedRecoveryUrl({ items: [{ title: 'Kurti', quantity: 1 }], waNumber: '8801985516000' });
     expect(url).toContain('wa.me/8801985516000?text=');
     expect(decodeURIComponent(url!.split('?text=')[1])).toContain('আমার কার্টে এই পোশাকগুলো ছিল');
