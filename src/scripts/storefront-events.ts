@@ -32,7 +32,8 @@ async function hydrateStoreDetails(): Promise<void> {
   const whatsappLinks = document.querySelectorAll<HTMLAnchorElement>('[data-store-whatsapp]');
   const addressNodes = document.querySelectorAll<HTMLElement>('[data-store-address]');
   const notes = document.querySelectorAll<HTMLElement>('[data-delivery-note]');
-  if (!whatsappLinks.length && !addressNodes.length && !notes.length) return;
+  const phoneLinks = document.querySelectorAll<HTMLAnchorElement>('[data-store-phone]');
+  if (!whatsappLinks.length && !addressNodes.length && !notes.length && !phoneLinks.length) return;
 
   try {
     const response = await fetch('/api/public/settings');
@@ -50,6 +51,16 @@ async function hydrateStoreDetails(): Promise<void> {
 
     const address = settings['store.address']?.trim();
     if (address) for (const node of addressNodes) node.textContent = address;
+
+    // Only digits and a leading plus ever reach a tel: link.
+    const phone = settings['store.phone']?.trim();
+    const digits = phone?.replace(/[^\d+]/g, '');
+    if (phone && digits) {
+      for (const link of phoneLinks) {
+        link.href = `tel:${digits}`;
+        link.textContent = phone;
+      }
+    }
 
     for (const note of notes) {
       const zone = note.dataset.deliveryNote as DeliveryZone | undefined;

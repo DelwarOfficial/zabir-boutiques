@@ -7,10 +7,12 @@
  * trust signals, order form, support CTA.
  */
 import RootLayout from "@/layouts/RootLayout.astro";
-import "@/styles/buy-now.css";
 import { BuyNowLandingForm } from "@/islands/BuyNowLandingForm";
 import { formatPaisa } from "@/lib/money";
-import { collectionPhotoForSeed } from "@/data/storefront-photos";
+import { collectionPhotoForSeed, photosForCollection } from "@/data/storefront-photos";
+import PhotoCredit from "@/components/product/PhotoCredit.astro";
+import PurchaseInfo from "@/components/product/PurchaseInfo.astro";
+import { loadPublicSettings, deliveryPaisa, type PublicSettings } from "@/lib/server/public-settings-db";
 import type { DirectCheckoutState } from "@/lib/do-client";
 import { buyObjectKey, resolveDirectCheckoutStub } from "@/lib/do-client";
 import { env } from "cloudflare:workers";
@@ -204,340 +206,117 @@ const variants = await env.DB.prepare(
 const variantList: ProductVariant[] = variants.results ?? [];
 const selectedVariant = variantList.find(v => v.id === session.variantId) ?? variantList[0];
 
-// Delivery pricing from DB
-let INSIDE_DHAKA = 7000;
-let OUTSIDE_DHAKA = 13000;
-try {
-  const inside = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'delivery_inside_dhaka_paisa'`).first<{ value: string }>();
-  const outside = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'delivery_outside_dhaka_paisa'`).first<{ value: string }>();
-  if (inside) { const v = Number(inside.value); if (Number.isSafeInteger(v) && v >= 0) INSIDE_DHAKA = v; }
-  if (outside) { const v = Number(outside.value); if (Number.isSafeInteger(v) && v >= 0) OUTSIDE_DHAKA = v; }
-} catch {}
+// Store settings (phone, WhatsApp, delivery charges) come from the database through
+// the same loader the public settings API uses. The form shows what checkout will
+// charge; a value that looks like a units mistake is not corrected on this page.
+const settings: PublicSettings = await loadPublicSettings(env.DB);
+const INSIDE_DHAKA = deliveryPaisa(settings, 'inside', 7000);
+const OUTSIDE_DHAKA = deliveryPaisa(settings, 'outside', 13000);
+// When a collection photo stands in for the product, the rest of that collection is
+// shown further down, starting after it, so no photo repeats on the page.
+const morePhotos = collectionPhoto ? photosForCollection(collectionPhoto.category).slice(1) : [];
 
-const variantLabel = [selectedVariant?.size, selectedVariant?.color].filter(Boolean).join(" / ") || "Standard";
+const variantLabel =
+  [selectedVariant?.size, selectedVariant?.color !== "Default" ? selectedVariant?.color : null].filter(Boolean).join(" / ") ||
+  "Standard";
 const unitPrice = selectedVariant?.price_paisa ?? product.price_paisa;
 const subtotalPaisa = unitPrice * session.quantity;
 const hasDiscount = product.compare_price_paisa && product.compare_price_paisa > unitPrice;
 const discountPercent = hasDiscount ? Math.round((1 - unitPrice / product.compare_price_paisa!) * 100) : 0;
-const savingsPaisa = hasDiscount ? (product.compare_price_paisa! - unitPrice) : 0;
 const site = Astro.site?.origin ?? "https://zabirboutiques.com";
 const buyNowUrl = Astro.url.href;
 const ogImage = primaryImage.startsWith("http") ? primaryImage : new URL(primaryImage, site).href;
-const faqItems = [
-  {
-    question: "ডেলিভারি কত দিনে পাব?",
-    answer: "ঢাকায় সাধারণত ১-৩ কার্যদিবস, ঢাকার বাইরে ২-৫ কার্যদিবস সময় লাগতে পারে।",
-  },
-  {
-    question: "সাইজ ঠিক না হলে কী হবে?",
-    answer: "সাইজ সমস্যা হলে এক্সচেঞ্জ সাপোর্ট থাকবে, তবে পণ্য অক্ষত রাখতে হবে।",
-  },
-  {
-    question: "ক্যাশ অন ডেলিভারি আছে?",
-    answer: "হ্যাঁ, পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন।",
-  },
-  {
-    question: "অর্ডার কনফার্ম কিভাবে হবে?",
-    answer: "ফর্ম পূরণ করার পর আমাদের টিম অর্ডার রিভিউ ও কনফার্ম করবে।",
-  },
-];
-const productJsonLd = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "Product",
-  name: product.name,
-  ...(!collectionPhoto && { image: [ogImage] }),
-  description: product.description ?? `${product.name} at Zabir Boutiques`,
-  sku: selectedVariant?.sku ?? selectedVariant?.id ?? product.id,
-  brand: { "@type": "Brand", name: "Zabir Boutiques" },
-  category: "Fashion",
-  offers: {
-    "@type": "Offer",
-    price: (unitPrice / 100).toFixed(2),
-    priceCurrency: "BDT",
-    availability: "https://schema.org/InStock",
-    url: buyNowUrl,
-    seller: { "@type": "Organization", name: "Zabir Boutiques" },
-    itemCondition: "https://schema.org/NewCondition",
-  },
-});
-const faqJsonLd = JSON.stringify({
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqItems.map((item) => ({
-    "@type": "Question",
-    name: item.question,
-    acceptedAnswer: {
-      "@type": "Answer",
-      text: item.answer,
-    },
-  })),
-});
-
-// Parse product description into feature list
-const features: string[] = (product.description ?? "")
-  .split("\n")
-  .map((l: string) => l.replace(/^[•\-\*]\s*/, "").trim())
-  .filter((l: string) => l.length > 0);
+const pageDescription = `${product.name} at Zabir Boutiques, Wari, Dhaka. Order online with cash on delivery across Bangladesh.`;
 ---
 
-<RootLayout title={`${product.name} | Zabir Boutiques`} description={product.description ?? product.name} ogImage={ogImage}>
+<RootLayout title={`${product.name} | Zabir Boutiques`} description={pageDescription} ogImage={ogImage}>
   <Fragment slot="head">
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href={buyNowUrl} />
-    <script type="application/ld+json" set:html={productJsonLd} />
-    <script type="application/ld+json" set:html={faqJsonLd} />
   </Fragment>
-  <article class="buy-now-page max-w-5xl mx-auto fade-up px-4 sm:px-6 pb-24">
 
-    <div class="bn-shell">
-      <section class="bn-card overflow-hidden bn-grid p-4 sm:p-6 bn-hero">
-        <div class="flex flex-col justify-between gap-4">
-          <div class="bn-hero-copy">
-            <p class="bn-eyebrow mb-3">Curated Everyday Tailoring</p>
-            <div class="flex flex-wrap gap-2 mb-3">
-              {hasDiscount && <span class="bn-pill bg-[var(--danger)]/10 text-[var(--danger)]">🔥 {discountPercent}% ছাড়</span>}
-              <span class="bn-pill bg-[var(--success)]/10 text-[var(--success)]">ক্যাশ অন ডেলিভারি</span>
-            </div>
-            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">{product.name}</h1>
-            <p class="mt-2 text-sm sm:text-base text-[var(--muted)]">প্রিমিয়াম ফ্যাব্রিক, স্মার্ট ফিট, আরামদায়ক পরিধান। {variantLabel} ভ্যারিয়েন্টে দ্রুত, ঝামেলাহীন, ট্রাস্ট-ফার্স্ট অর্ডার অভিজ্ঞতা।</p>
+  <!-- One job on this page: place the order. On a phone the name and the price
+       come first so the form starts high on the first screen; from lg up the
+       photo leads on the left, with the name, the price and the form on the right.
+       Nothing here is invented: no reviews, no size chart, no countdown, no
+       promise the store has not confirmed. -->
+  <article class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-8">
+    <header class="min-w-0 lg:col-start-2 lg:row-start-1">
+      <h1 lang="en" class="font-heading text-[clamp(2rem,4.6vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight text-[var(--ink)]">{product.name}</h1>
+      <p lang="bn" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">ক্যাশ অন ডেলিভারিতে অর্ডার করুন, পণ্য হাতে পেয়ে টাকা দিন।</p>
+      <div class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <p class="tabular font-heading text-3xl font-extrabold text-[var(--ink)]">{formatPaisa(unitPrice)}</p>
+        {hasDiscount && <del class="tabular text-base text-[var(--ink-secondary)]">{formatPaisa(product.compare_price_paisa!)}</del>}
+        {hasDiscount && <span lang="bn" class="text-base font-semibold text-[var(--brand)]">{discountPercent}% ছাড়</span>}
+      </div>
+      <p lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">{variantLabel} · {session.quantity} পিস</p>
+    </header>
 
-            <div class="mt-5 flex flex-wrap items-end gap-3">
-              <span class="text-4xl sm:text-5xl font-extrabold text-[var(--brand)] tabular">{formatPaisa(unitPrice)}</span>
-              {hasDiscount && <span class="text-lg sm:text-xl font-bold text-[var(--muted)] line-through tabular">{formatPaisa(product.compare_price_paisa!)}</span>}
-            </div>
+    <section id="checkout" aria-labelledby="checkout-title" class="min-w-0 lg:col-start-2 lg:row-start-2">
+      <h2 id="checkout-title" lang="bn" class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">অর্ডার করুন</h2>
+      <p lang="bn" class="mt-2 hidden text-base text-[var(--ink-secondary)] sm:block">নাম, মোবাইল, ইমেইল আর ঠিকানা লিখে অর্ডার জমা দিন।</p>
+      <div class="mt-6">
+        <BuyNowLandingForm
+          client:load
+          sessionId={sid}
+          productName={product.name}
+          productImageUrl={collectionPhoto?.src ?? primaryImage}
+          variantLabel={variantLabel}
+          unitPricePaisa={unitPrice}
+          quantity={session.quantity}
+          insideDhakaPaisa={INSIDE_DHAKA}
+          outsideDhakaPaisa={OUTSIDE_DHAKA}
+          initialDraft={session.formDraft}
+          variants={variantList.map(v => ({ id: v.id, size: v.size, color: v.color, pricePaisa: v.price_paisa }))}
+          selectedVariantId={selectedVariant?.id ?? ''}
+          turnstileSiteKey={turnstileSiteKey}
+        />
+      </div>
+    </section>
 
-            {hasDiscount && (
-              <p class="mt-2 text-sm font-bold text-[var(--danger)]">আজই অর্ডার করলে সাশ্রয় {formatPaisa(savingsPaisa)} পর্যন্ত।</p>
-            )}
+    <figure data-reveal class="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+      <img
+        src={collectionPhoto?.src ?? primaryImage}
+        alt={collectionPhoto?.alt ?? primaryAlt}
+        width="900"
+        height="1125"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top"
+      />
+      {collectionPhoto && (
+        <figcaption lang="bn" class="mt-3 text-[13px] text-[var(--ink-secondary)]">কালেকশনের ছবি। এই পণ্যের আলাদা ছবি এখনো তোলা হয়নি।</figcaption>
+      )}
+      {imageList.length > 1 && (
+        <div class="mt-3 grid grid-cols-4 gap-3">
+          {imageList.slice(0, 4).map((img) => (
+            <img src={img.r2_key} alt={img.alt_text ?? product.name} width="240" height="300" loading="lazy" decoding="async" class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top" />
+          ))}
+        </div>
+      )}
+    </figure>
 
-            <div class="mt-5 grid gap-3 sm:grid-cols-3 text-sm font-semibold text-[var(--ink-secondary)]">
-              <div class="bn-metric">ঢাকার ভিতরে দ্রুত ডেলিভারি</div>
-              <div class="bn-metric">সাইজ মিস হলে এক্সচেঞ্জ সাপোর্ট</div>
-              <div class="bn-metric">Ad traffic-এর জন্য সহজ অর্ডার ফ্লো</div>
-            </div>
+    <div class="lg:col-start-1 lg:row-start-3">
+      <PurchaseInfo settings={settings} />
+
+      {morePhotos.length > 0 && (
+        <section aria-labelledby="more-photos-title" class="mt-10">
+          <div data-reveal-group>
+            <h2 id="more-photos-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">কালেকশনের আরও ছবি</h2>
+            <p lang="bn" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">এই পণ্যের আলাদা ছবি নেই, তাই একই কালেকশনের আরও কিছু ছবি দেখুন।</p>
           </div>
-
-          <div class="flex flex-col sm:flex-row gap-3">
-            <a href="#checkout" class="press inline-flex items-center justify-center rounded-full bg-[var(--brand)] px-6 h-12 text-sm font-extrabold text-white no-underline shadow-[0_16px_32px_rgba(161,98,7,0.25)]">এখনই অর্ডার করুন</a>
-            <a href="https://wa.me/8801985516000" target="_blank" rel="noopener" class="press inline-flex items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] px-6 h-12 text-sm font-bold no-underline text-[var(--ink)]">WhatsApp এ জিজ্ঞেস করুন</a>
+          <div data-reveal-group class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {morePhotos.slice(0, 3).map((photo) => (
+              <a data-reveal href={photo.source} target="_blank" rel="noopener noreferrer" class="block no-underline">
+                <img src={photo.src} alt={photo.alt} width="480" height="600" loading="lazy" decoding="async" class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top" />
+              </a>
+            ))}
           </div>
-        </div>
-
-        <div class="bn-card bn-soft-panel p-3">
-          <div class="aspect-[4/5] overflow-hidden rounded-[20px] bg-[var(--surface)]">
-            <img
-              src={collectionPhoto?.src ?? primaryImage}
-              alt={collectionPhoto?.alt ?? primaryAlt}
-              width="900"
-              height="1125"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-              class="h-full w-full object-cover"
-            />
-          </div>
-          {collectionPhoto && (
-            <p class="mt-2 text-sm text-[var(--muted)]">
-              <a href={collectionPhoto.source} class="underline underline-offset-4">কালেকশনের ছবি</a> · এই পণ্যের নিজস্ব ছবি এখনও যোগ করা হয়নি।
-            </p>
-          )}
-          {imageList.length > 1 && (
-            <div class="bn-thumbs mt-3">
-              {imageList.slice(0, 4).map((img) => (
-                <div class="aspect-square overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)]">
-                  <img src={img.r2_key} alt={img.alt_text ?? product.name} width="240" height="240" loading="lazy" class="h-full w-full object-cover" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section class="bn-trust">
-        <div>🚚 ঢাকা ৳60 / বাইরে ৳120</div>
-        <div>💵 পণ্য হাতে পেয়ে মূল্য পরিশোধ</div>
-        <div>📏 সাইজ সমস্যা হলে এক্সচেঞ্জ</div>
-        <div>📞 কল / WhatsApp সাপোর্ট</div>
-      </section>
-
-      <section class="bn-main bn-grid">
-        <div class="bn-grid">
-          <section class="bn-card p-5 sm:p-6">
-            <div class="flex items-center justify-between gap-3 flex-wrap">
-              <div>
-                <h2 class="text-xl font-extrabold">অফার স্ন্যাপশট</h2>
-                <p class="mt-1 text-sm text-[var(--muted)]">দ্রুত সিদ্ধান্ত নেয়ার জন্য মূল তথ্য এক জায়গায়</p>
-              </div>
-              <span class="bn-pill bg-[var(--brand)]/10 text-[var(--brand)]">স্টক সীমিত</span>
-            </div>
-            <div class="grid sm:grid-cols-2 gap-3 mt-4 text-sm">
-              <div class="rounded-2xl bn-soft-panel p-4"><strong>ভ্যারিয়েন্ট</strong><br />{variantLabel}</div>
-              <div class="rounded-2xl bn-soft-panel p-4"><strong>অর্ডার টাইপ</strong><br />দ্রুত Buy Now</div>
-              <div class="rounded-2xl bn-soft-panel p-4"><strong>ডেলিভারি</strong><br />২-৫ কার্যদিবস</div>
-              <div class="rounded-2xl bn-soft-panel p-4"><strong>পেমেন্ট</strong><br />ক্যাশ অন ডেলিভারি</div>
-            </div>
-          </section>
-
-          {imageList.length > 0 && (
-            <section class="bn-card p-5 sm:p-6">
-              <h2 class="text-xl font-extrabold mb-4">প্রোডাক্ট গ্যালারি</h2>
-              <div class="flex gap-3 overflow-x-auto snap-x snap-mandatory rounded-2xl bg-[var(--surface-soft)] p-2 scrollbar-hide">
-                {imageList.map((img, i) => (
-                  <div class="snap-center shrink-0 w-[82%] sm:w-[46%] aspect-[4/5] overflow-hidden rounded-2xl bg-[var(--surface)]">
-                    <img
-                      src={img.r2_key}
-                      alt={img.alt_text ?? product.name}
-                      width={img.width ?? 800}
-                      height={img.height ?? 1000}
-                      loading={i === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                      class="h-full w-full object-cover"
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {features.length > 0 && (
-            <section class="bn-card p-5 sm:p-6">
-              <h2 class="text-xl font-extrabold mb-4">✨ কেন এই প্রোডাক্টটি ভালো</h2>
-              <ul class="bn-checklist text-sm leading-6">
-                {features.map((f) => (
-                  <li>
-                    <span class="text-[var(--success)]">✅</span>
-                    <span>{f}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <section class="bn-card p-5 sm:p-6">
-            <h2 class="text-xl font-extrabold mb-4">📏 সাইজ ও ফিট গাইড</h2>
-            <div class="grid gap-4 sm:grid-cols-[1.1fr_.9fr] items-start">
-              <div class="rounded-2xl bn-soft-panel p-4 text-sm leading-6">
-                <p class="font-bold">সাইজ নির্বাচন টিপস</p>
-                <ul class="mt-2 space-y-2 text-[var(--ink-secondary)]">
-                  <li>• আপনার নিয়মিত ব্যবহৃত প্যান্টের কোমর মেপে মিলিয়ে নিন</li>
-                  <li>• লুজ ফিট চাইলে এক সাইজ আপ নিতে পারেন</li>
-                  <li>• সাইজ মিস হলে এক্সচেঞ্জ সাপোর্ট রয়েছে</li>
-                </ul>
-              </div>
-              <div class="rounded-2xl overflow-hidden border border-[var(--line)] bg-[var(--surface)]">
-                <table class="w-full border-collapse text-sm">
-                  <thead class="bg-[var(--surface-soft)] text-left">
-                    <tr>
-                      <th class="px-4 py-3 font-extrabold">সাইজ</th>
-                      <th class="px-4 py-3 font-extrabold">কোমর (ইঞ্চি)</th>
-                      <th class="px-4 py-3 font-extrabold">পরামর্শ</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr class="border-t border-[var(--line)]"><td class="px-4 py-3 font-bold">M</td><td class="px-4 py-3">30-31</td><td class="px-4 py-3">স্লিম ফিট</td></tr>
-                    <tr class="border-t border-[var(--line)]"><td class="px-4 py-3 font-bold">L</td><td class="px-4 py-3">32-33</td><td class="px-4 py-3">রেগুলার ফিট</td></tr>
-                    <tr class="border-t border-[var(--line)]"><td class="px-4 py-3 font-bold">XL</td><td class="px-4 py-3">34-35</td><td class="px-4 py-3">কমফোর্ট ফিট</td></tr>
-                    <tr class="border-t border-[var(--line)]"><td class="px-4 py-3 font-bold">XXL</td><td class="px-4 py-3">36-37</td><td class="px-4 py-3">রুমিয়ার ফিট</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-
-          <section class="bn-card p-5 sm:p-6">
-            <h2 class="text-xl font-extrabold mb-4">🛡️ আমাদের থেকে কেন নিবেন?</h2>
-            <div class="grid gap-3 sm:grid-cols-2 text-sm">
-               <div class="rounded-2xl bn-soft-panel p-4">✔️ ছবি ও বাস্তবের মিলের প্রতি জোর</div>
-               <div class="rounded-2xl bn-soft-panel p-4">✔️ ক্যাশ অন ডেলিভারি সুবিধা</div>
-               <div class="rounded-2xl bn-soft-panel p-4">✔️ সাইজ ছোট/বড় হলে এক্সচেঞ্জ সাপোর্ট</div>
-               <div class="rounded-2xl bn-soft-panel p-4">✔️ কল / WhatsApp দিয়ে সরাসরি সাপোর্ট</div>
-            </div>
-          </section>
-
-          <section class="bn-card p-5 sm:p-6">
-            <h2 class="text-xl font-extrabold mb-4">🚚 ডেলিভারি তথ্য</h2>
-            <div class="grid grid-cols-2 gap-3 text-sm">
-              <div class="rounded-2xl bn-soft-panel p-4 text-center">
-                <p class="font-bold">ঢাকার ভিতরে</p>
-                <p class="text-2xl font-extrabold text-[var(--brand)] tabular">{formatPaisa(INSIDE_DHAKA)}</p>
-              </div>
-              <div class="rounded-2xl bn-soft-panel p-4 text-center">
-                <p class="font-bold">ঢাকার বাইরে</p>
-                <p class="text-2xl font-extrabold text-[var(--brand)] tabular">{formatPaisa(OUTSIDE_DHAKA)}</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="bn-card p-5 sm:p-6">
-            <h2 class="text-xl font-extrabold mb-4">💬 কাস্টমার ফিডব্যাক</h2>
-            <div class="bn-reviews text-sm">
-              <div class="rounded-2xl bn-soft-panel p-4"><strong>★★★★★</strong><p class="mt-2">ফিটিং অনেক ভালো, অফিসে পরার জন্য একদম পারফেক্ট।</p><p class="mt-2 text-[var(--muted)]">Tanvir, Dhaka</p></div>
-              <div class="rounded-2xl bn-soft-panel p-4"><strong>★★★★★</strong><p class="mt-2">কাপড়টা আরামদায়ক, আর ডেলিভারিও দ্রুত ছিল।</p><p class="mt-2 text-[var(--muted)]">Hasib, Chattogram</p></div>
-              <div class="rounded-2xl bn-soft-panel p-4"><strong>★★★★★</strong><p class="mt-2">সাইজ এক্সচেঞ্জ সাপোর্ট থাকায় নিশ্চিন্তে অর্ডার করতে পেরেছি।</p><p class="mt-2 text-[var(--muted)]">Rafi, Narayanganj</p></div>
-            </div>
-          </section>
-
-          <section class="bn-card p-5 sm:p-6 bn-faq">
-            <h2 class="text-xl font-extrabold mb-4">❓ সাধারণ প্রশ্ন</h2>
-            <details open>
-              <summary>ডেলিভারি কত দিনে পাব?</summary>
-              <p class="mt-2 text-sm text-[var(--muted)]">ঢাকায় সাধারণত ১-৩ কার্যদিবস, ঢাকার বাইরে ২-৫ কার্যদিবস সময় লাগতে পারে।</p>
-            </details>
-            <details>
-              <summary>সাইজ ঠিক না হলে কী হবে?</summary>
-              <p class="mt-2 text-sm text-[var(--muted)]">সাইজ সমস্যা হলে এক্সচেঞ্জ সাপোর্ট থাকবে, তবে পণ্য অক্ষত রাখতে হবে।</p>
-            </details>
-            <details>
-              <summary>ক্যাশ অন ডেলিভারি আছে?</summary>
-              <p class="mt-2 text-sm text-[var(--muted)]">হ্যাঁ, পণ্য হাতে পেয়ে মূল্য পরিশোধ করতে পারবেন।</p>
-            </details>
-            <details>
-              <summary>অর্ডার কনফার্ম কিভাবে হবে?</summary>
-              <p class="mt-2 text-sm text-[var(--muted)]">ফর্ম পূরণ করার পর আমাদের টিম অর্ডার রিভিউ ও কনফার্ম করবে।</p>
-            </details>
-          </section>
-        </div>
-
-        <aside class="bn-grid">
-          <section id="checkout" class="bn-card p-4 sm:p-5 sticky top-20">
-            <div class="mb-4 text-center">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-[var(--brand)]">Fast Checkout</p>
-              <h2 class="mt-1 text-xl font-extrabold">অর্ডার কনফার্ম করুন</h2>
-              <p class="mt-1 text-sm text-[var(--muted)]">নাম, মোবাইল, ঠিকানা দিন। বাকিটা আমরা দ্রুত হ্যান্ডেল করব।</p>
-            </div>
-
-            <BuyNowLandingForm
-              client:load
-              sessionId={sid}
-              productName={product.name}
-              productImageUrl={primaryImage}
-              variantLabel={variantLabel}
-              unitPricePaisa={unitPrice}
-              quantity={session.quantity}
-              insideDhakaPaisa={INSIDE_DHAKA}
-              outsideDhakaPaisa={OUTSIDE_DHAKA}
-              initialDraft={session.formDraft}
-              variants={variantList.map(v => ({ id: v.id, size: v.size, color: v.color, pricePaisa: v.price_paisa }))}
-              selectedVariantId={selectedVariant?.id ?? ''}
-              turnstileSiteKey={turnstileSiteKey}
-            />
-          </section>
-        </aside>
-      </section>
-
-      <section class="bn-card p-5 sm:p-6 text-center">
-        <p class="text-sm font-bold text-[var(--danger)]">স্টক দ্রুত শেষ হতে পারে। সিদ্ধান্ত নিতে সমস্যা হলে সরাসরি যোগাযোগ করুন।</p>
-        <div class="flex flex-col sm:flex-row justify-center gap-3 mt-4">
-          <a href="tel:+8801968551989" class="press inline-flex items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 h-12 text-sm font-bold no-underline text-[var(--ink)]">📞 কল করুন</a>
-          <a href="https://wa.me/8801985516000" target="_blank" rel="noopener" class="press inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] text-white px-5 h-12 text-sm font-bold no-underline">💬 WhatsApp</a>
-          <a href="#checkout" class="press inline-flex items-center justify-center gap-2 rounded-full bg-[var(--brand)] text-white px-5 h-12 text-sm font-extrabold no-underline">অর্ডার ফর্মে যান</a>
-        </div>
-      </section>
+        </section>
+      )}
     </div>
-
-    <div class="bn-sticky-cta md:hidden">
-      <a href="#checkout">এখনই অর্ডার করুন · {formatPaisa(subtotalPaisa)}</a>
-    </div>
-
   </article>
+
+  <PhotoCredit />
 </RootLayout>

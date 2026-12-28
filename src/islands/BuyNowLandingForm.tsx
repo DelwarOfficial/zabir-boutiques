@@ -32,6 +32,15 @@ type Props = {
   turnstileSiteKey?: string;
 };
 
+// The storefront draws its own round fields; the shared .control class has its own corners.
+const FIELD =
+  "h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
+const LABEL = "mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]";
+const HELP = "mt-1 block text-[13px] font-semibold";
+const CHIP = "tap-44 flex h-11 min-w-[3.5rem] cursor-pointer items-center justify-center rounded-full px-4 text-base font-semibold transition";
+const PICKED = "bg-[var(--ink)] text-[var(--bg)]";
+const OPEN = "bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]";
+
 export function BuyNowLandingForm({
   sessionId,
   productName,
@@ -182,133 +191,99 @@ export function BuyNowLandingForm({
   }
 
   // ── SUCCESS STATE ──
+  // The server has created the order and queued its confirmation email; nothing else is promised.
   if (status.type === "success") {
     return (
-      <div className="rounded-[22px] border border-[var(--line)] bg-[var(--surface-soft)] p-5 text-center fade-up">
-        <div className="mx-auto h-20 w-20 grid place-items-center rounded-full bg-[var(--success)]/10 pop">
-          <CheckCircle2 className="h-10 w-10 text-[var(--success)]" />
-        </div>
-        <h2 className="mt-4 text-2xl font-extrabold">অর্ডার সফল হয়েছে! 🎉</h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">অর্ডার নম্বর</p>
-        <p className="mt-1 font-mono text-xl font-bold text-[var(--brand)] tracking-wider">{status.orderNumber}</p>
-        <p className="mt-3 text-sm text-[var(--muted)]">
-          আপনার অর্ডারটি কনফার্ম করা হয়েছে। SMS/WhatsApp এ কনফার্মেশন পাঠানো হবে।
-        </p>
+      <div role="status" lang="bn" className="bg-[var(--surface-soft)] px-6 py-8 text-center">
+        <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--success)]" aria-hidden="true" />
+        <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">অর্ডার জমা হয়েছে</h2>
+        <p className="mt-4 text-[13px] font-semibold text-[var(--ink-secondary)]">অর্ডার নম্বর</p>
+        <p className="mt-1 font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{status.orderNumber}</p>
+        <p className="mt-4 text-base leading-relaxed text-[var(--ink)]">রসিদ আপনার ইমেইলে পাঠানো হবে। অর্ডারের খবর ওই ইমেইলে পাবেন।</p>
         {status.redirectUrl && (
-          <p className="mt-2 text-xs text-[var(--muted)]">পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে…</p>
+          <p className="mt-2 text-base text-[var(--ink-secondary)]">পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে…</p>
         )}
       </div>
     );
   }
 
+  const variantName = (variant: Variant) =>
+    // "Default" is a placeholder for "no colour", not a colour a shopper can pick.
+    [variant.size, variant.color !== "Default" ? variant.color : null].filter(Boolean).join(" - ") || "Standard";
+
   // ── ORDER FORM ──
   return (
     <form
-      className="space-y-5"
+      className="grid gap-6"
       onSubmit={(e) => { e.preventDefault(); submitOrder(); }}
     >
       {/* Error alert */}
       {status.type === "error" && (
-        <div className="flex gap-2 rounded-xl border border-[var(--danger)] bg-[var(--danger)]/10 p-3 text-sm font-semibold text-[var(--danger)]">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+        <div role="alert" lang="bn" className="flex gap-3 bg-[var(--danger)]/10 px-5 py-4 text-base font-semibold text-[var(--danger)]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{status.message}</span>
         </div>
       )}
 
-      {/* ── Selected product card ── */}
-      <div className="flex gap-3.5 p-3.5 rounded-xl bg-[var(--surface-soft)] border border-[var(--line)]">
-        <div className="w-16 h-16 rounded-lg overflow-hidden bg-[var(--surface)] shrink-0 border border-[var(--line)]">
-          <img src={productImageUrl} alt={productName} width="64" height="64" className="h-full w-full object-cover" />
+      {/* ── What is being ordered (from sm up; a phone already has it right above the form) ── */}
+      <div className="hidden gap-4 sm:flex">
+        <div className="aspect-square w-20 shrink-0 bg-[var(--surface-soft)]">
+          <img src={productImageUrl} alt={productName} width="80" height="80" className="h-full w-full object-cover object-top" />
         </div>
-        <div className="min-w-0 flex-1 flex flex-col justify-between">
-          <div>
-            <p className="text-sm font-extrabold line-clamp-2 text-[var(--ink)] leading-snug">{productName}</p>
-            <p className="text-xs text-[var(--muted)] mt-0.5">
-              {selectedVariant ? [selectedVariant.size, selectedVariant.color].filter(Boolean).join(" / ") : initialVariantLabel}
-            </p>
-          </div>
-          <p className="mt-1 text-base font-extrabold tabular text-[var(--brand)]">{formatPaisa(unitPrice)}</p>
+        <div className="min-w-0 flex-1">
+          <p lang="en" className="text-base font-bold leading-snug text-[var(--ink)]">{productName}</p>
+          <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
+            {selectedVariant ? [selectedVariant.size, selectedVariant.color !== "Default" ? selectedVariant.color : null].filter(Boolean).join(" / ") : initialVariantLabel}
+          </p>
+          <p className="mt-1 font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{formatPaisa(unitPrice)}</p>
         </div>
       </div>
 
-      {/* ── Size / Variant Selection (Clickable Buttons) ── */}
-      {variants && variants.length > 0 && (
-        <div className="space-y-2">
-          <span className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">📏 সাইজ নির্বাচন করুন</span>
+      {/* ── Size / Variant Selection ── */}
+      {variants && variants.length > 1 && (
+        <div className="grid gap-2">
+          <span lang="bn" className={LABEL}>সাইজ</span>
           <div className="flex flex-wrap gap-2">
-            {variants.map((v) => {
-              const label = [v.size, v.color].filter(Boolean).join(" - ") || "Standard";
-              const isSelected = v.id === selectedVariantId;
-              return (
-                <button
-                  key={v.id}
-                  type="button"
-                  onClick={() => setSelectedVariantId(v.id)}
-                  className={`press tap-44 px-4 py-2 rounded-xl text-xs font-bold border transition duration-200 cursor-pointer ${
-                    isSelected
-                      ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)] ring-1 ring-[var(--brand)]"
-                      : "border-[var(--line)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--brand)]"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
+            {variants.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setSelectedVariantId(v.id)}
+                aria-pressed={v.id === selectedVariantId}
+                className={`${CHIP} ${v.id === selectedVariantId ? PICKED : OPEN}`}
+              >
+                {variantName(v)}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
-      {/* ── Quantity Stepper ── */}
-      <div className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--line)] bg-[var(--surface)]">
-        <div>
-          <span className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Quantity (পরিমাণ)</span>
-          <span className="text-[11px] text-[var(--muted)]">কত পিস নিতে চান?</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setQty(q => Math.max(1, q - 1))}
-            disabled={qty <= 1}
-            className="press tap-44 flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] text-sm font-extrabold hover:bg-[var(--line)] active:scale-95 disabled:opacity-50 cursor-pointer"
-          >
-            -
-          </button>
-          <span className="text-base font-extrabold tabular w-8 text-center">{qty}</span>
-          <button
-            type="button"
-            onClick={() => setQty(q => q + 1)}
-            className="press tap-44 flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface-soft)] text-sm font-extrabold hover:bg-[var(--line)] active:scale-95 cursor-pointer"
-          >
-            +
-          </button>
-        </div>
-      </div>
-
       {/* ── Billing fields ── */}
-      <div className="space-y-3">
-        <h3 className="text-sm font-extrabold">📋 অর্ডার তথ্য</h3>
+      <div lang="bn" className="grid gap-4">
+        <h3 className="text-base font-bold text-[var(--ink)]">আপনার তথ্য</h3>
         <label className="block">
-          <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">আপনার নাম *</span>
-          <input className="control" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="আপনার নাম লিখুন" />
+          <span className={LABEL}>আপনার নাম *</span>
+          <input className={FIELD} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="আপনার নাম লিখুন" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">মোবাইল নম্বর *</span>
+          <span className={LABEL}>মোবাইল নম্বর *</span>
           <input
-            className={`control ${phone && !normalizedPhone.ok ? "border-[var(--danger)]" : ""}`}
+            className={`${FIELD} ${phone && !normalizedPhone.ok ? "border-[var(--danger)]" : ""}`}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             inputMode="tel"
             autoComplete="tel"
             placeholder="017XXXXXXXX"
           />
-          <span className={`mt-1 block text-xs font-semibold ${normalizedPhone.ok ? "text-[var(--success)]" : phone ? "text-[var(--danger)]" : "text-[var(--muted)]"}`}>
+          <span className={`${HELP} ${normalizedPhone.ok ? "text-[var(--success)]" : phone ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
             {phoneHelperText(phone)}
           </span>
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">ইমেইল *</span>
+          <span className={LABEL}>ইমেইল *</span>
           <input
-            className={`control ${email && !normalizedEmail.ok ? "border-[var(--danger)]" : ""}`}
+            className={`${FIELD} ${email && !normalizedEmail.ok ? "border-[var(--danger)]" : ""}`}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             type="email"
@@ -316,24 +291,52 @@ export function BuyNowLandingForm({
             autoComplete="email"
             placeholder="you@example.com"
           />
-          <span className={`mt-1 block text-xs font-semibold ${normalizedEmail.ok ? "text-[var(--success)]" : email ? "text-[var(--danger)]" : "text-[var(--muted)]"}`}>
+          <span className={`${HELP} ${normalizedEmail.ok ? "text-[var(--success)]" : email ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
             {normalizedEmail.ok ? "রসিদ এই ঠিকানায় পাঠানো হবে।" : email ? normalizedEmail.reason : "রসিদ ও পেমেন্ট নিশ্চিতকরণের জন্য।"}
           </span>
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">ডেলিভারি ঠিকানা *</span>
-          <textarea className="control min-h-24 resize-none py-3" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="বাসা নং, রোড, এরিয়া, জেলা" />
+          <span className={LABEL}>ডেলিভারি ঠিকানা *</span>
+          <textarea className={`${FIELD} min-h-28 py-3 leading-relaxed`} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="বাসা নং, রোড, এরিয়া, জেলা" />
         </label>
         <label className="block">
-          <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">নোট (ঐচ্ছিক)</span>
-          <input className="control" value={note} onChange={(e) => setNote(e.target.value)} placeholder="অর্ডার সম্পর্কে কোনো বিশেষ নির্দেশনা" />
+          <span className={LABEL}>নোট (ঐচ্ছিক)</span>
+          <input className={FIELD} value={note} onChange={(e) => setNote(e.target.value)} placeholder="অর্ডার সম্পর্কে কোনো বিশেষ নির্দেশনা" />
         </label>
       </div>
 
-      {/* ── Shipping zone ── */}
-      <fieldset>
-        <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">🚚 শিপিং জোন</legend>
-        <div className="grid grid-cols-2 gap-2">
+      {/* ── Quantity (after the details, before the total) ── */}
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <span lang="bn" className="block text-base font-bold text-[var(--ink)]">পরিমাণ</span>
+          <span lang="bn" className="block text-[13px] text-[var(--ink-secondary)]">কত পিস নিতে চান</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="একটি কমান"
+            onClick={() => setQty(q => Math.max(1, q - 1))}
+            disabled={qty <= 1}
+            className={`tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-base font-bold disabled:cursor-not-allowed disabled:opacity-40 ${qty <= 1 ? "bg-[var(--surface-soft)] text-[var(--muted)]" : OPEN}`}
+          >
+            <span aria-hidden="true">-</span>
+          </button>
+          <span lang="bn" className="w-8 text-center font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{qty}</span>
+          <button
+            type="button"
+            aria-label="একটি বাড়ান"
+            onClick={() => setQty(q => q + 1)}
+            className={`tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-base font-bold ${OPEN}`}
+          >
+            <span aria-hidden="true">+</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ── Delivery area ── */}
+      <fieldset lang="bn">
+        <legend className={LABEL}>ডেলিভারি এলাকা</legend>
+        <div className="grid grid-cols-2 gap-3">
           {([
             ["inside_dhaka", "ঢাকা সিটির ভেতরে", insideDhakaPaisa],
             ["outside_dhaka", "ঢাকা সিটির বাইরে", outsideDhakaPaisa],
@@ -342,43 +345,33 @@ export function BuyNowLandingForm({
               key={value}
               type="button"
               onClick={() => setZone(value)}
-              className={`press tap-44 rounded-xl border p-3 text-left text-sm font-bold transition cursor-pointer ${
-                zone === value ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]" : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
-              }`}
+              aria-pressed={zone === value}
+              className={`tap-44 flex min-h-11 cursor-pointer flex-col items-center rounded-full px-3 py-3 text-center transition ${zone === value ? PICKED : OPEN}`}
             >
-              {label}
-              <span className="block text-base font-extrabold tabular">{formatPaisa(price)}</span>
+              <span className="text-[13px] font-semibold">{label}</span>
+              <span className="mt-1 text-xl font-extrabold tabular">{formatPaisa(price)}</span>
             </button>
           ))}
         </div>
       </fieldset>
 
-      {/* ── Order summary table ── */}
-      <div className="border-t border-[var(--line)] pt-4 space-y-2 text-sm tabular">
-        <h3 className="text-sm font-extrabold mb-2">🧾 অর্ডার সামারি</h3>
-        <div className="flex justify-between">
-          <span>{productName} × {qty}</span>
-          <strong>{formatPaisa(subtotalPaisa)}</strong>
+      {/* ── Order summary ── */}
+      <div lang="bn" className="grid gap-3 bg-[var(--surface-soft)] px-5 py-4 tabular">
+        <div className="flex items-baseline justify-between gap-4">
+          <span className="text-base text-[var(--ink)]">{productName} × {qty}</span>
+          <strong className="text-base font-bold text-[var(--ink)]">{formatPaisa(subtotalPaisa)}</strong>
         </div>
-        <div className="flex justify-between">
-          <span>ডেলিভারি</span>
-          <strong>{formatPaisa(shippingPaisa)}</strong>
+        <div className="flex items-baseline justify-between gap-4">
+          <span className="text-base text-[var(--ink)]">ডেলিভারি</span>
+          <strong className="text-base font-bold text-[var(--ink)]">{formatPaisa(shippingPaisa)}</strong>
         </div>
-        <div className="flex justify-between border-t border-[var(--line)] pt-2 text-lg">
-          <span className="font-extrabold">মোট</span>
-          <strong className="font-extrabold text-[var(--brand)]">{formatPaisa(totalPaisa)}</strong>
+        <div className="flex items-baseline justify-between gap-4">
+          <span className="font-heading text-3xl font-extrabold text-[var(--ink)]">মোট</span>
+          <strong className="font-heading text-3xl font-extrabold text-[var(--ink)]">{formatPaisa(totalPaisa)}</strong>
         </div>
       </div>
 
-      {/* ── Payment: COD ── */}
-      <div className="rounded-xl border-2 border-[var(--brand)] bg-[var(--brand)]/5 p-4 text-center">
-        <p className="text-base font-extrabold">💵 ক্যাশ অন ডেলিভারি</p>
-        <p className="mt-1 text-sm text-[var(--muted)]">পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন</p>
-      </div>
-
-      <div className="rounded-xl bg-[var(--surface-soft)] p-3 text-center text-xs font-semibold text-[var(--muted)]">
-        অর্ডার সাবমিট করার পর আমাদের টিম কনফার্মেশন কল বা মেসেজ দিতে পারে।
-      </div>
+      <p lang="bn" className="text-base text-[var(--ink)]"><strong className="font-bold">ক্যাশ অন ডেলিভারি</strong>, পণ্য হাতে পেয়ে মূল্য পরিশোধ করুন</p>
 
       {/* ── Turnstile ── */}
       {turnstileSiteKey ? <div ref={turnstileRef} className="flex justify-center"></div> : null}
@@ -386,12 +379,11 @@ export function BuyNowLandingForm({
       {/* ── Submit ── */}
       <button
         type="submit"
+        lang="bn"
         disabled={!canSubmit}
-        className={`press tap-44 w-full inline-flex items-center justify-center gap-2 rounded-full bg-[var(--brand)] text-white px-5 h-14 text-base font-extrabold shadow-[0_8px_24px_rgba(161,98,7,0.25)] disabled:opacity-50 cursor-pointer ${
-          canSubmit ? "animate-pulse" : ""
-        }`}
+        className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-5 w-5" />}
+        {isPending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
         {isPending ? "অর্ডার প্রসেস হচ্ছে…" : `অর্ডার কনফার্ম করুন · ${formatPaisa(totalPaisa)}`}
       </button>
     </form>

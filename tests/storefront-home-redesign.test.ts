@@ -15,7 +15,7 @@ describe('store settings have one source', () => {
   it('exposes delivery defaults in paisa, the unit checkout charges in', () => {
     expect(Number(PUBLIC_SETTINGS_DEFAULTS['delivery_inside_dhaka_paisa'])).toBe(7000);
     expect(Number(PUBLIC_SETTINGS_DEFAULTS['delivery_outside_dhaka_paisa'])).toBe(13000);
-    expect(read('src/pages/api/public/settings.ts')).toContain('PUBLIC_SETTINGS_DEFAULTS');
+    expect(read('src/lib/server/public-settings-db.ts')).toContain('PUBLIC_SETTINGS_DEFAULTS');
   });
 
   it('prerendered pages take contact details from the shared defaults, never from copied literals', () => {

@@ -38,6 +38,10 @@ describe('product page: language and honesty', () => {
     expect(notes).toContain('data-delivery-note="outside"');
     expect(purchaseInfo).toContain('whatsappHref(');
     expect(purchaseInfo).toContain('data-store-whatsapp');
+    expect(purchaseInfo).toContain('data-store-phone');
+    // A server-rendered page hands over the live settings it has already read.
+    expect(purchaseInfo).toContain('Astro.props.settings ?? defaults');
+    expect(read('src/scripts/storefront-events.ts')).toContain('data-store-phone');
   });
 
   it('shows delivery, payment and help in the open instead of behind tabs', () => {

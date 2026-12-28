@@ -1,11 +1,17 @@
 ---
-import { PUBLIC_SETTINGS_DEFAULTS as store, deliveryNote } from "@/lib/public-settings";
+import { PUBLIC_SETTINGS_DEFAULTS as defaults, deliveryNote } from "@/lib/public-settings";
 
-// The delivery charge for both zones, in one place so home and the product
-// page cannot drift. Prerendered pages render the shared defaults and the
-// storefront script refreshes each note from /api/public/settings
-// (data-delivery-note). When both zones say the same thing (both unset, or one
-// flat fee), the second one is hidden here and again after refresh.
+// The delivery charge for both zones, in one place so home, the product page
+// and the order page cannot drift. Prerendered pages render the shared
+// defaults and the storefront script refreshes each note from
+// /api/public/settings (data-delivery-note); a server-rendered page passes the
+// live settings. When both zones say the same thing (both unset, or one flat
+// fee), the second one is hidden here and again after refresh.
+interface Props {
+  settings?: Record<string, string>;
+}
+
+const store = Astro.props.settings ?? defaults;
 const inside = deliveryNote(store, "inside");
 const outside = deliveryNote(store, "outside");
 ---

@@ -3,9 +3,12 @@ import { readFileSync } from 'node:fs';
 
 describe('announcement bar (L3)', () => {
   it('is exposed in public settings and editable in staff settings', () => {
-    const pub = readFileSync('src/pages/api/public/settings.ts', 'utf8');
-    expect(pub).toContain("'announcement_message'");
-    expect(pub).toContain("'announcement_url'");
+    const pub = readFileSync('src/lib/server/public-settings-db.ts', 'utf8');
+    // The API serves every key of the shared defaults, so the loader is the one place to look.
+    expect(pub).toContain('PUBLIC_SETTINGS_DEFAULTS');
+    const defaults = readFileSync('src/lib/public-settings.ts', 'utf8');
+    expect(defaults).toMatch(/\bannouncement_message:/);
+    expect(defaults).toMatch(/\bannouncement_url:/);
     const tabs = readFileSync('src/components/staff/settings/SettingsTabs.tsx', 'utf8');
     expect(tabs).toContain('announcement_message');
     expect(tabs).toContain('announcement_url');
