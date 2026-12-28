@@ -152,7 +152,7 @@ export function CartDrawer() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-labelledby="cart-title">
+    <div className="fixed inset-0 z-50 flex justify-end max-sm:items-end" role="dialog" aria-modal="true" aria-labelledby="cart-title">
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity fade-in"
@@ -162,7 +162,7 @@ export function CartDrawer() {
       {/* Drawer Body */}
       <div 
         ref={drawerRef}
-        className="relative flex h-full w-full max-w-md flex-col bg-[var(--surface-storefront)] shadow-xl border-l border-[var(--border-storefront)] transition-transform duration-300 ease-out translate-x-0"
+        className="relative sheet-up flex max-sm:max-h-[88dvh] max-sm:w-full max-sm:rounded-t-3xl max-sm:border-l-0 max-sm:border-t max-sm:border-[var(--border-storefront)] h-full w-full max-w-md flex-col bg-[var(--surface-storefront)] shadow-xl border-l border-[var(--border-storefront)] transition-transform duration-300 ease-out"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[var(--border-storefront)] px-5 h-16">
