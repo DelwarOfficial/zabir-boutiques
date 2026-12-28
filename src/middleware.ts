@@ -16,6 +16,7 @@ import { isLocalHttpDev } from './lib/staff-cookies';
 import { validateCsrfDoubleSubmit } from './lib/csrf';
 import { getRequiredStaffPermission } from './lib/staff-route-rbac';
 import { trackMetric } from './lib/analytics';
+import { nowSql } from './lib/dates';
 import { env as cloudflareEnv } from 'cloudflare:workers';
 import { generatePublicCSP, generateStaffCSP } from './lib/security/csp';
 
@@ -129,16 +130,62 @@ function originAllowed(request: Request, publicSiteUrl?: string): boolean {
 
 async function rateLimit(context: Parameters<MiddlewareHandler>[0], pathname: string): Promise<Response | null> {
   const rule = RATE_LIMITS.find(item => item.pattern.test(pathname));
-  const cache = (cloudflareEnv as { CACHE?: KVNamespace }).CACHE;
-  if (!rule || !cache) return null;
+  if (!rule) return null;
 
+  const runtime = cloudflareEnv as { CACHE?: KVNamespace; DB?: D1Database };
   // K-27: X-Forwarded-For is client-settable; CF-Connecting-IP is set by
   // Cloudflare's edge and cannot be forged by the client. Trusting XFF as
   // a fallback let a caller spoof a fresh IP per request to bypass this
   // very rate limiter.
   const ip = context.request.headers.get('CF-Connecting-IP') ?? 'unknown';
   const windowId = Math.floor(Date.now() / (rule.windowSeconds * 1000));
-  const key = `rl:${pathname}:${ip}:${windowId}`;
+  const key = `rl:${pathname}:${ip}`;
+
+  // RT-27: critical rules count through an atomic D1 upsert. The KV
+  // get-then-put below is a read-modify-write race (a burst overshoots the
+  // limit), and a deployment without a CACHE binding previously had NO
+  // limiting at all on these routes.
+  if (rule.critical && runtime.DB) {
+    try {
+      const row = await runtime.DB.prepare(
+        `INSERT INTO rate_limit_counters (key, window_id, count, updated_at)
+         VALUES (?1, ?2, 1, ?3)
+         ON CONFLICT(key, window_id) DO UPDATE SET count = count + 1, updated_at = excluded.updated_at
+         RETURNING count`,
+      ).bind(key, windowId, nowSql()).first<{ count: number }>();
+      const count = row?.count ?? 0;
+      if (count > rule.limit) {
+        return Response.json(
+          { error: 'Rate limit exceeded' },
+          { status: 429, headers: { 'Retry-After': String(rule.windowSeconds) } },
+        );
+      }
+      if (count === 1) {
+        // First request of this window: drop this key's stale windows so
+        // counters do not accumulate for one-off visitors.
+        await runtime.DB.prepare(
+          `DELETE FROM rate_limit_counters WHERE key = ?1 AND window_id < ?2`,
+        ).bind(key, windowId - 1).run().catch(() => {});
+      }
+      return null;
+    } catch (err) {
+      safeLog.warn('[rate-limit] d1-error', { error: err instanceof Error ? err.message : String(err), pathname });
+      // Fall through to the KV path rather than hard-failing the route.
+    }
+  }
+
+  const cache = runtime.CACHE;
+  if (!cache) {
+    // Fail closed for critical routes with neither D1 counter nor KV —
+    // an unenforced limit on checkout/login is worse than a 503.
+    if (rule.critical) {
+      return Response.json(
+        { error: 'Service temporarily unavailable. Please try again.' },
+        { status: 503, headers: { 'Retry-After': '30' } },
+      );
+    }
+    return null;
+  }
 
   try {
     const current = Number(await cache.get(key) ?? '0');

@@ -448,6 +448,19 @@ export async function createInvoice(
   const invoiceInsert = batchResult[0];
   if (invoiceInsert.meta.changes === 0) {
     await compensateDirectSales(env, directSales, invoiceId, input.cashierId, "d1_invoice_write_failed");
+    // RT-30 (no-DO path): this batch's guarded deducts may still have
+    // applied even though we lost the idempotency race — the winning
+    // batch deducted too. Undo our deducts so the stock moves exactly once.
+    if (!env.VARIANT_INVENTORY_DO && deductStmts.length > 0) {
+      await db.batch(
+        lines.map((l) =>
+          db.prepare(
+            `UPDATE inventory_items SET quantity = quantity + ?1, updated_at = ?2 WHERE variant_id = ?3 AND quantity >= 0`,
+          ).bind(l.quantity, now, l.variantId),
+        ),
+        { atomic: true },
+      ).catch(() => {});
+    }
     // Replay: the same idempotency_key already created this invoice.
     // Return the original row so the cashier UI doesn't double-post.
     const existing = await db
@@ -474,6 +487,24 @@ export async function createInvoice(
         status: "paid",
         alreadyProcessed: true,
       };
+    }
+  }
+
+  // RT-30 (no-DO path): a guarded deduct that matched 0 rows does not roll
+  // back the batch. Verify every deduct applied; if any failed, remove the
+  // just-created invoice (children CASCADE) — no paid invoice may exist
+  // without its stock movement.
+  if (!env.VARIANT_INVENTORY_DO && deductStmts.length > 0) {
+    const deductStart = 1 + insertItemStmts.length + insertPaymentStmts.length;
+    const failedDeduct = deductStmts.some(
+      (_, i) => batchResult[deductStart + i]?.meta.changes !== 1,
+    );
+    if (failedDeduct) {
+      await db.batch(
+        [db.prepare(`DELETE FROM invoices WHERE id = ?1`).bind(invoiceId)],
+        { atomic: true },
+      ).catch(() => {});
+      return { ok: false, code: "OUT_OF_STOCK" };
     }
   }
 

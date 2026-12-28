@@ -85,6 +85,15 @@ export const CRON_HANDLERS: Record<string, CronHandler> = {
       const { processPendingDeletions } = await import('./customer-deletion');
       await processPendingDeletions(env.DB, nowSql());
 
+      // RT-27: drop expired rate-limit counter windows so the table stays
+      // proportional to recent traffic.
+      await env.DB.prepare(
+        `DELETE FROM rate_limit_counters WHERE updated_at < datetime('now', '-1 day')`,
+      ).run().catch(async (err) => {
+        const { safeLog } = await import('./pii-scrubber');
+        safeLog.warn('[cron] rate-limit counter cleanup failed', { error: err instanceof Error ? err.message : String(err) });
+      });
+
       // K-36: was never wired to any cron at all. rotateCsrfKey() is a
       // safe daily call — it internally gates on a 30-day interval via
       // site_settings and no-ops otherwise.
