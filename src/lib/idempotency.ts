@@ -65,8 +65,11 @@ export async function claimIdempotency(
     // treating it as expired and gone. Delete the stale row first — guarded
     // so a still-live claim from another in-flight request is never
     // touched, only one that is genuinely past its own expires_at.
+    // Phase 5: a 'failed' row is also resubmittable — the 402→partial_prepay
+    // retry reuses the same client key with a changed payload, and the
+    // previous attempt already released every side effect.
     await db.prepare(
-      `DELETE FROM checkout_idempotency WHERE idempotency_key = ?1 AND expires_at < ?2`
+      `DELETE FROM checkout_idempotency WHERE idempotency_key = ?1 AND (expires_at < ?2 OR status = 'failed')`
     ).bind(key, now).run();
     try {
       await db.prepare(

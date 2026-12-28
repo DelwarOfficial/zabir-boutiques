@@ -76,10 +76,12 @@ function collectInlineScriptHashes(root) {
       while ((match = SCRIPT_BLOCK_RE.exec(source)) !== null) {
         const body = match[1].trim();
         if (!body) continue;
-        // Hash the raw inner content. Browsers hash the *executed* script
-        // text, which for a <script>block is the inner HTML — the same
-        // bytes that appear in the served page.
-        hashes.push(sha256Base64(Buffer.from(body, "utf8")));
+        // Browsers hash the EXACT bytes between <script> and </script>
+        // (leading/trailing whitespace included). Hash both the raw inner
+        // content and the trimmed variant so the strict raw hash always
+        // matches in the browser while historical trimmed entries stay valid.
+        hashes.push(sha256Base64(Buffer.from(match[1], "utf8")));
+        if (body !== match[1]) hashes.push(sha256Base64(Buffer.from(body, "utf8")));
       }
     }
   }
@@ -111,7 +113,10 @@ export function collectInlineStyleBlockHashes(root) {
       while ((match = STYLE_BLOCK_RE.exec(source)) !== null) {
         const body = match[1].trim();
         if (!body) continue;
-        hashes.push(sha256Base64(Buffer.from(body, "utf8")));
+        // Same raw-vs-trimmed reasoning as script blocks: browsers hash the
+        // exact bytes between the tags.
+        hashes.push(sha256Base64(Buffer.from(match[1], "utf8")));
+        if (body !== match[1]) hashes.push(sha256Base64(Buffer.from(body, "utf8")));
       }
     }
   }

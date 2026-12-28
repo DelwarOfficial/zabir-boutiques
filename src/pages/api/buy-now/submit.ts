@@ -215,7 +215,7 @@ export async function POST(context: APIContext): Promise<Response> {
   }
 
   const existing = await checkIdempotency(env.DB, idempotencyKey);
-  if (existing.exists && existing.payloadHash && existing.payloadHash !== payloadHash) {
+  if (existing.exists && existing.status !== 'failed' && existing.payloadHash && existing.payloadHash !== payloadHash) {
     return Response.json({ ok: false, code: 'IDEMPOTENCY_PAYLOAD_MISMATCH', message: 'This request key was already used for a different order.' }, { status: 409 });
   }
   if (existing.exists && existing.status === 'complete' && existing.responseBody) {
