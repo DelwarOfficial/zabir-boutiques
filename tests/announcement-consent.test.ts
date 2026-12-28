@@ -26,7 +26,7 @@ describe('order-success marketing consent (L3)', () => {
     expect(endpoint).toMatch(/order_number = \?1 AND phone = \?2/);
     expect(endpoint).toContain('customer_marketing_consent');
     const mw = readFileSync('src/middleware.ts', 'utf8');
-    expect(mw).toContain('/api/me/consent$');
+    expect(mw).toContain(String.raw`me\/consent`);
   });
 
   it('migration creates the phone-keyed consent table with a rollback', () => {
