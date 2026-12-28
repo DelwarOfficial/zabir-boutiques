@@ -26,7 +26,7 @@ import { recordMediaObject } from "../media-access";
  */
 export const BACKUP_SIGNATURE_FALLBACK = "fallback-signature-secret";
 
-const TABLES = [
+const BACKUP_TABLES = [
   "schema_migrations",
   "staff_users",
   "staff_sessions",
@@ -94,7 +94,12 @@ const TABLES = [
   "goods_receipts",
   "pos_cash_drawer_sessions",
   "courier_cod_remittance",
+  // RT-12 (phase 8): created by migration 0077 — was silently missing from
+  // the manifest, making every backup an incomplete restore point.
+  "rate_limit_counters",
 ];
+
+export { BACKUP_TABLES };
 
 /** AES-256-GCM encrypt with random 12-byte IV. Output layout: [iv(12) | ciphertext | tag(16)]. */
 async function encryptAesGcm(key: CryptoKey, plaintext: Uint8Array): Promise<Uint8Array> {
@@ -138,7 +143,7 @@ export async function backupD1ToR2(
   stmts.push(`PRAGMA foreign_keys = OFF;`);
   stmts.push(`BEGIN TRANSACTION;`);
 
-  for (const table of TABLES) {
+  for (const table of BACKUP_TABLES) {
     try {
       const rows = await db.prepare(`SELECT * FROM ${table}`).all<Record<string, unknown>>();
       const result = rows.results ?? [];
