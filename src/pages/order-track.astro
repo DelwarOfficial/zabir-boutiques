@@ -13,17 +13,18 @@ import RootLayout from "@/layouts/RootLayout.astro";
       Track order
     </span>
     <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">Where's my order?</h1>
-    <p class="mt-2 text-sm leading-6 text-[var(--muted)]">Enter your phone number and order number to track delivery status. We normalize your number to the local 01X format before lookup.</p>
+    <p class="mt-2 text-sm leading-6 text-[var(--muted)]">See your latest delivery status. Use the phone number from checkout and the order number on your confirmation.</p>
     <form class="mt-6 grid gap-4" method="post" action="/api/orders/track">
       <label class="block">
         <span class="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Phone Number</span>
-        <input name="phone" type="tel" class="control" placeholder="017XXXXXXXX" autocomplete="tel" required />
+        <input name="phone" type="tel" inputmode="tel" class="control" placeholder="017XXXXXXXX" autocomplete="tel" required />
       </label>
       <label class="block">
         <span class="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Order Number</span>
-        <input name="order_number" type="text" class="control" placeholder="ZB-20260606-A1B2C3" autocomplete="off" required />
+        <input name="order_number" type="text" class="control" placeholder="ZB-20260606-A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="tracking-number-help" required />
+        <span id="tracking-number-help" class="mt-2 block text-xs leading-5 text-[var(--muted)]">Find this on your order confirmation.</span>
       </label>
-      <button type="submit" class="press tap-44 w-full h-12 rounded-full bg-[var(--brand)] text-white font-extrabold text-sm inline-flex items-center justify-center gap-2">
+      <button type="submit" class="press tap-44 w-full h-12 rounded-full bg-[var(--brand)] text-[var(--bg)] font-extrabold text-sm inline-flex items-center justify-center gap-2">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
         Track Order
       </button>

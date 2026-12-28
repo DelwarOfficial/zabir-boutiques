@@ -42,17 +42,62 @@ function setupSidebar(): void {
     return;
   }
 
-  const setOpen = (open: boolean) => {
+  let previousOverflow = document.body.style.overflow;
+  const links = () => Array.from(sidebar.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+  const setOpen = (open: boolean, restoreFocus = true) => {
+    open = open && window.innerWidth < 768;
+    const wasOpen = sidebar.classList.contains('open');
     sidebar.classList.toggle('open', open);
     backdrop.classList.toggle('open', open);
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    sidebar.toggleAttribute('inert', !open && window.innerWidth < 768);
+    if (open && !wasOpen) {
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      links()[0]?.focus();
+    } else if (!open && wasOpen) {
+      document.body.style.overflow = previousOverflow;
+      if (restoreFocus) toggle.focus();
+    }
   };
 
+  setOpen(false, false);
   toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('open')));
+  document.getElementById('sidebar-close')?.addEventListener('click', () => setOpen(false));
   backdrop.addEventListener('click', () => setOpen(false));
   sidebar.addEventListener('click', (event) => {
-    if (window.innerWidth <= 768 && event.target instanceof HTMLAnchorElement) {
+    if (window.innerWidth < 768 && event.target instanceof Element && event.target.closest('a[href]')) {
       setOpen(false);
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (!sidebar.classList.contains('open')) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+    } else if (event.key === 'Tab') {
+      const items = links();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !sidebar.contains(document.activeElement))) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !sidebar.contains(document.activeElement))) {
+        event.preventDefault();
+        first?.focus();
+      }
+    }
+  });
+  window.addEventListener('resize', () => {
+    const active = document.activeElement;
+    if (window.innerWidth >= 768) {
+      setOpen(false, false);
+      if (active === toggle || active === document.getElementById('sidebar-close')) {
+        sidebar.querySelector<HTMLAnchorElement>('a[href]')?.focus();
+      }
+    } else if (!sidebar.classList.contains('open')) {
+      if (sidebar.contains(active)) toggle.focus();
+      setOpen(false, false);
     }
   });
 }

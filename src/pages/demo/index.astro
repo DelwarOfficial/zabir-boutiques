@@ -20,7 +20,7 @@ if (!DEMO_CATALOG_ENABLED) {
 
 <RootLayout title="Demo catalog (dev) | Zabir Boutiques" description="Development-only preview of Facebook photos as demo products.">
   <nav class="text-[11px] uppercase tracking-[0.18em] font-bold text-[var(--muted)]" aria-label="Breadcrumb">
-    <a href="/" class="hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
+    <a href="/" class="tap-44 inline-flex items-center hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
     <span class="text-[var(--ink-storefront)]">Demo catalog</span>
   </nav>
 
@@ -28,7 +28,7 @@ if (!DEMO_CATALOG_ENABLED) {
     <p class="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--brand-storefront)]">Dev preview · not published</p>
     <h1 class="mt-1 text-3xl font-black text-[var(--ink-storefront)]">Demo catalog — Facebook photos</h1>
     <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
-      12 demo products built from photos collected on our Facebook page. Names, prices, variants and
+      {demoProducts.length} demo products built from photos collected on our Facebook page. Names, prices, variants and
       stock are placeholders — this page exists only in the dev server and creates no orders.
     </p>
   </section>
@@ -53,7 +53,7 @@ if (!DEMO_CATALOG_ENABLED) {
           </div>
           <div class="p-3">
             <h2 class="line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--ink-storefront)]">{product.title}</h2>
-            <p class="mt-1 text-[10px] text-[var(--muted)]">
+            <p class="mt-1 break-words text-xs leading-5 text-[var(--muted)]">
               {"albumName" in product && product.albumName ? `Album: ${product.albumName}` : `Source: fbid=${product.fbid}`}
             </p>
           </div>

@@ -11,10 +11,14 @@ const { menu } = Astro.props;
 
 <div id="sidebar-backdrop" class="staff-backdrop md:hidden" aria-hidden="true"></div>
 <nav id="sidebar" class="staff-sidebar md:sticky md:top-[60px] md:self-start md:h-[calc(100dvh-60px)]" aria-label="Staff navigation">
+  <div class="flex items-center justify-between gap-2 px-4 pb-2 md:hidden">
+    <span class="font-bold">Staff navigation</span>
+    <button id="sidebar-close" type="button" class="press tap-44 rounded-full border border-line bg-surface text-xl" aria-label="Close navigation">×</button>
+  </div>
   <ul class="m-0 list-none p-0">
     {menu.map((item) => (
       <li>
-        <a href={item.href} class={item.active ? "active" : ""}>
+        <a href={item.href} aria-current={item.active ? "page" : undefined} class={item.active ? "active" : ""}>
           <span class={`staff-sidebar-indicator h-1.5 w-1.5 rounded-full${item.active ? " is-active" : ""}`} aria-hidden="true"></span>
           {item.label}
         </a>

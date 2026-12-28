@@ -18,7 +18,7 @@ const hasActions = Astro.slots.has('actions');
     {subtitle && <p class="mt-1 mb-0 text-sm text-muted">{subtitle}</p>}
   </div>
   {hasActions && (
-    <div class="flex items-center gap-2 flex-wrap shrink-0">
+    <div class="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
       <slot name="actions" />
     </div>
   )}
