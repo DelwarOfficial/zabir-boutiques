@@ -39,7 +39,15 @@ async function syncVariantsFromD1(env: Env, variantIds: string[]): Promise<void>
       )
       .bind(variantId)
       .first<{ quantity: number; reserved_quantity: number; sold_quantity: number }>();
-    if (row) await doSyncFromD1(env, variantId, row.quantity, row.reserved_quantity, row.sold_quantity);
+    if (row) {
+      // RT-22: D1 is authoritative and already committed; a DO sync failure
+      // must never fail (or strand) the reservation. The DO rehydrates
+      // from D1 on cold start and the D1 atomic guard still prevents
+      // oversell with a stale DO.
+      await doSyncFromD1(env, variantId, row.quantity, row.reserved_quantity, row.sold_quantity).catch(() => {
+        console.warn('[inventory] DO sync failed (non-fatal, D1 authoritative)', { variantId });
+      });
+    }
   }));
 }
 

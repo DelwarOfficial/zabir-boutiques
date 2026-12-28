@@ -10,10 +10,37 @@ const continueOnError = process.argv.includes('--continue-on-error');
 const fromArg = process.argv.find((arg) => arg.startsWith('--from='));
 const fromVersion = fromArg?.slice('--from='.length);
 
-const files = readdirSync(dir)
+const allFiles = readdirSync(dir)
   .filter((file) => /^\d{4}_.+\.sql$/.test(file))
   .filter((file) => !fromVersion || file >= fromVersion)
   .sort();
+
+// RT-32: skip migrations already recorded in schema_migrations when the
+// ledger is readable. Replaying rebuild migrations (0013/0017/0018/0027)
+// against an evolved schema fails on column-count mismatches, so a
+// ledger-aware runner is the safe default; unreadable ledger falls back
+// to the previous replay-everything behavior.
+function appliedVersions(): Set<string> {
+  try {
+    const out = execSync(
+      `npx wrangler d1 execute ${dbName} ${mode} --json --command "SELECT version FROM schema_migrations"`,
+      { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    const parsed = JSON.parse(out);
+    const rows = parsed?.[0]?.results ?? [];
+    return new Set(rows.map((r: { version: string }) => r.version));
+  } catch {
+    return new Set();
+  }
+}
+
+const applied = appliedVersions();
+const files = process.argv.includes('--all')
+  ? allFiles
+  : allFiles.filter((file) => !applied.has(file.replace(/\.sql$/, '')));
+if (files.length < allFiles.length) {
+  console.log(`Skipping ${allFiles.length - files.length} already-applied migration(s) from schema_migrations ledger.`);
+}
 
 let failures = 0;
 const tmpDir = mkdtempSync(join(tmpdir(), 'd1-migrate-'));

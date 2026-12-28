@@ -19,7 +19,7 @@ import { writeAuditLog } from "../lib/audit";
 import { trackMetric } from "../lib/analytics";
 import { safeLog } from "../lib/pii-scrubber";
 import { sendAbandonedCartEmail, sendTransactionalEmail } from "../lib/email";
-import { claimReservationsForRelease, confirmReservedVariants, releaseReservedVariants } from '../lib/inventory';
+import { claimReservationsForRelease, confirmReservationsForOrder, releaseReservedVariants } from '../lib/inventory';
 import { compressImage, downloadCompressed, generateThumbnail, thumbnailR2Key } from '../lib/tinify';
 
 // ─── payment-webhooks ─────────────────────────────────────────────────────
@@ -367,8 +367,8 @@ export async function handleFraudAuditBatch(
       const decision = decideFraudRisk(score);
       const now = nowSql();
       const order = await env.DB.prepare(
-        `SELECT id, status FROM orders WHERE id = ?1`,
-      ).bind(msg.body.orderId).first<{ id: string; status: string }>();
+        `SELECT id, status, payment_status FROM orders WHERE id = ?1`,
+      ).bind(msg.body.orderId).first<{ id: string; status: string; payment_status: string }>();
       if (!order) {
         msg.ack();
         continue;
@@ -380,20 +380,27 @@ export async function handleFraudAuditBatch(
         .run();
 
       if (decision === 'approved' && order.status === 'pending_review') {
-        const reservations = await env.DB.prepare(
-          `SELECT id, variant_id, quantity FROM stock_reservations WHERE order_id = ?1 AND status = 'active'`,
-        ).bind(msg.body.orderId).all<{ id: string; variant_id: string; quantity: number }>();
-        const items = (reservations.results ?? []).map((row) => ({ variantId: row.variant_id, qty: row.quantity, reservationId: row.id }));
-        const confirmed = await confirmReservedVariants(env, items, now);
-        if (confirmed.ok) {
-          await env.DB.batch([
-            env.DB.prepare(`UPDATE orders SET status = 'staff_confirmed', updated_at = ?2 WHERE id = ?1 AND status = 'pending_review'`).bind(msg.body.orderId, now),
-            env.DB.prepare(`INSERT INTO order_status_history (id, order_id, from_status, to_status, note, created_at) VALUES (?1, ?2, 'pending_review', 'staff_confirmed', 'fraud-audit auto-approved', ?3)`).bind(crypto.randomUUID(), msg.body.orderId, now),
-          ], { atomic: true });
+        // RT-26: route through the verified confirm helper (claim -> deduct
+        // -> confirm -> guarded order flip) instead of the older separate
+        // deduct+flip sequence that could move stock under a cancelled order.
+        const orderUpdate = env.DB.prepare(`UPDATE orders SET status = 'staff_confirmed', updated_at = ?2 WHERE id = ?1 AND status = 'pending_review'`).bind(msg.body.orderId, now);
+        const historyInsert = env.DB.prepare(`INSERT INTO order_status_history (id, order_id, from_status, to_status, note, created_at) VALUES (?1, ?2, 'pending_review', 'staff_confirmed', 'fraud-audit auto-approved', ?3)`).bind(crypto.randomUUID(), msg.body.orderId, now);
+        const confirmed = await confirmReservationsForOrder(env as any, msg.body.orderId, now, [orderUpdate, historyInsert]);
+        if (!confirmed.ok) {
+          safeLog.warn("[fraud-audit-consumer] auto-confirm not applied", { orderId: msg.body.orderId, reason: confirmed.reason });
         }
       }
 
-      if (decision === 'blocked' && (order.status === 'pending_review' || order.status === 'pending_payment')) {
+      if (decision === 'blocked' && order.payment_status === 'partially_paid' && (order.status === 'pending_review' || order.status === 'pending_payment')) {
+        // RT-05/RT-26: a captured advance must go through the staff cancel
+        // refund path — never auto-cancelled here with the money stranded.
+        const firstRes = await env.DB.prepare(
+          `SELECT variant_id FROM stock_reservations WHERE order_id = ?1 LIMIT 1`,
+        ).bind(msg.body.orderId).first<{ variant_id: string }>();
+        await env.DB.prepare(
+          `INSERT INTO low_stock_alerts (id, variant_id, message, created_at) VALUES (?1, ?2, ?3, ?4)`,
+        ).bind(crypto.randomUUID(), firstRes?.variant_id ?? 'unknown', 'fraud-audit blocked a partially_paid order. Staff must cancel via the refund path.', now).run().catch(() => {});
+      } else if (decision === 'blocked' && (order.status === 'pending_review' || order.status === 'pending_payment')) {
         const reservations = await env.DB.prepare(
           `SELECT id, variant_id, quantity FROM stock_reservations WHERE order_id = ?1 AND status = 'active'`,
         ).bind(msg.body.orderId).all<{ id: string; variant_id: string; quantity: number }>();

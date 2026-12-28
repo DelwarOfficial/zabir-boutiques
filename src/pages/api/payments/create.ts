@@ -81,8 +81,35 @@ export async function POST(context: APIContext): Promise<Response> {
     return Response.json({ error: 'Order has no valid email on file', code: 'ORDER_EMAIL_MISSING' }, { status: 409 });
   }
 
+  // RT-20: persist the local payment row BEFORE calling the provider, so a
+  // created charge always has a local record to bind/reconcile against and
+  // concurrent requests cannot both create provider charges (the partial
+  // unique index admits exactly one active row; losers reuse it).
+  const insertResult = await env.DB.prepare(
+    `INSERT OR IGNORE INTO payments (id, order_id, invoice_id, provider, amount_paisa, status, idempotency_key, created_at, updated_at)
+     VALUES (?1, ?2, ?3, 'uddoktapay', ?4, 'created', ?5, ?6, ?6)`
+  ).bind(paymentId, orderId, invoiceId, paymentAmountPaisa, idempotencyKey, now).run();
+
+  if (insertResult.meta.changes === 0) {
+    const conflictRow = await env.DB.prepare(
+      `SELECT id, checkout_url, invoice_id FROM payments
+       WHERE order_id = ?1 AND status IN ('created','pending','processing')
+       ORDER BY created_at DESC LIMIT 1`
+    ).bind(orderId).first<{ id: string; checkout_url: string | null; invoice_id: string }>();
+    if (conflictRow?.checkout_url) {
+      return Response.json(
+        { ok: true, payment_id: conflictRow.id, checkout_url: conflictRow.checkout_url, invoice_id: conflictRow.invoice_id, reused: true },
+        { status: 200 }
+      );
+    }
+    return Response.json({ error: 'Payment creation already in progress', code: 'PAYMENT_IN_PROGRESS' }, { status: 409 });
+  }
+
   const checkout = await createPaymentCheckout(env, {
-    paymentId,
+    // RT-20b: metadata.payment_id must be the local invoice_id — the binder
+    // looks payments up by invoice_id. Passing the row PK here made every
+    // charge created via this endpoint unbindable (PAYMENT_NOT_FOUND).
+    paymentId: invoiceId,
     invoiceId,
     amountPaisa: paymentAmountPaisa,
     customerName: order.name,
@@ -100,31 +127,15 @@ export async function POST(context: APIContext): Promise<Response> {
 
   if (!checkout.ok || !checkout.paymentUrl) {
     safeLog.error('[payments/create] provider error', { body: checkout.rawResponse, errorCode: checkout.errorCode, provider: checkout.provider });
+    await env.DB.prepare(
+      `UPDATE payments SET status = 'failed', updated_at = ?2 WHERE invoice_id = ?1 AND status = 'created'`
+    ).bind(invoiceId, now).run().catch(() => {});
     return Response.json({ error: 'Payment provider error' }, { status: 502 });
   }
 
-  // Use INSERT OR IGNORE with unique index protection: if a concurrent request
-  // already inserted a payment row for this order, this insert is silently
-  // skipped and we return the existing payment below.
-  const insertResult = await env.DB.prepare(
-    `INSERT OR IGNORE INTO payments (id, order_id, invoice_id, provider, amount_paisa, status, checkout_url, idempotency_key, created_at, updated_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, 'pending', ?6, ?7, ?8, ?8)`
-  ).bind(paymentId, orderId, invoiceId, checkout.provider, paymentAmountPaisa, checkout.paymentUrl, idempotencyKey, now).run();
-
-  if (insertResult.meta.changes === 0) {
-    // Another request created the payment row first. Fetch and return it.
-    const conflictRow = await env.DB.prepare(
-      `SELECT id, checkout_url, invoice_id FROM payments
-       WHERE order_id = ?1 AND status IN ('created','pending','processing')
-       ORDER BY created_at DESC LIMIT 1`
-    ).bind(orderId).first<{ id: string; checkout_url: string | null; invoice_id: string }>();
-    if (conflictRow?.checkout_url) {
-      return Response.json(
-        { ok: true, payment_id: conflictRow.id, checkout_url: conflictRow.checkout_url, invoice_id: conflictRow.invoice_id, reused: true },
-        { status: 200 }
-      );
-    }
-  }
+  await env.DB.prepare(
+    `UPDATE payments SET provider = ?2, status = 'pending', checkout_url = ?3, updated_at = ?4 WHERE invoice_id = ?1 AND status = 'created'`
+  ).bind(invoiceId, checkout.provider, checkout.paymentUrl, now).run();
 
   await env.DB.prepare(
     `UPDATE orders SET payment_status = 'pending', updated_at = ?2 WHERE id = ?1`

@@ -67,8 +67,13 @@ const variants = await env.DB.prepare(
   // Enhance create order form: collect variant qtys + send as proper JSON + CSRF header
   const customerForm = document.querySelector('form[action="/api/staff/orders/create"]');
   if (customerForm) {
+    let pendingKey: string | null = null;
     customerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitBtn = customerForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      if (submitBtn?.disabled) return;
+      if (submitBtn) submitBtn.disabled = true;
+      if (!pendingKey) pendingKey = crypto.randomUUID();
       const formData = new FormData(customerForm as HTMLFormElement);
       const items: Array<{variantId: string; qty: number}> = [];
       document.querySelectorAll('.variant-qty').forEach((inp: any) => {
@@ -89,11 +94,13 @@ const variants = await env.DB.prepare(
         : (function () { try { return sessionStorage.getItem('zb-csrf') || ''; } catch (_) { return ''; } })();
       const res = await fetch('/api/staff/orders/create', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Idempotency-Key': pendingKey },
         body: JSON.stringify(body)
       });
       const json: any = await res.json().catch(() => ({}));
+      if (submitBtn) submitBtn.disabled = false;
       if (res.ok && json.ok) {
+        pendingKey = null;
         alert('Order created: ' + json.order_number);
         window.location.href = '/staff/sales/orders';
       } else {

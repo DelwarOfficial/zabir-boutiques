@@ -256,6 +256,29 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const prepaymentRequired = totalQuantity > 2 && paymentMethod === "cod";
   const advancePaisa = prepaymentRequired ? ((totalPaisa + 1) >> 1) : 0;
 
+  // RT-25: keep the CartDO contact current so abandoned-cart recovery has
+  // a phone/email to work with (debounced; fire-and-forget is fine here).
+  useEffect(() => {
+    if (!normalizedPhone.ok) return;
+    const t = setTimeout(() => {
+      void fetch('/api/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          action: 'contact',
+          customerContact: {
+            name: name.trim(),
+            phone: normalizedPhone.phone,
+            email: normalizedEmail.ok ? normalizedEmail.email : '',
+            consent_status: consentChecked ? 'allowed' : 'unknown',
+          },
+        }),
+      }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(t);
+  }, [name, normalizedPhone, normalizedEmail, consentChecked]);
+
   const contactValid = name.trim().length >= 2 && normalizedPhone.ok && normalizedEmail.ok;
   const deliveryValid = address.trim().length >= 8;
   const canSubmit = cart.items.length > 0 && contactValid && deliveryValid && !isPending;

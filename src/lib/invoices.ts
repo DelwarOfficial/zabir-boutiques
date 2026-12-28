@@ -247,9 +247,14 @@ export async function createInvoice(
       sku: s.sku,
     };
   });
-  for (let i = 0; i < input.items.length; i++) {
-    const s = snapshots.get(input.items[i].variantId)!;
-    const requested = input.items[i].quantity;
+  // RT-30: aggregate duplicate lines per variant before comparing to stock
+  // (per-line checks pass 4+4 against stock 5, then oversell).
+  const requestedByVariant = new Map<string, number>();
+  for (const it of input.items) {
+    requestedByVariant.set(it.variantId, (requestedByVariant.get(it.variantId) ?? 0) + it.quantity);
+  }
+  for (const [variantId, requested] of requestedByVariant) {
+    const s = snapshots.get(variantId)!;
     if ((s.stock_quantity ?? 0) < requested) {
       return { ok: false, code: "OUT_OF_STOCK" };
     }

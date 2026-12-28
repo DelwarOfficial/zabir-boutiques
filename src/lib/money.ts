@@ -118,12 +118,20 @@ export async function releaseCouponUsageAtomic(
      WHERE idempotency_key = ?1 AND claim_token = ?2`
   ).bind(idempotencyKey, claim.claimToken).run();
   if (result.meta.changes !== 1) return false;
-  await db.prepare(
-    `UPDATE coupons
-     SET used_count = used_count - 1
-     WHERE code = ?1 AND used_count > 0`
-  ).bind(claim.code).run();
-  return true;
+  try {
+    const decremented = await db.prepare(
+      `UPDATE coupons
+       SET used_count = used_count - 1
+       WHERE code = ?1 AND used_count > 0`
+    ).bind(claim.code).run();
+    if (decremented.meta.changes !== 1) throw new Error('coupon decrement matched 0 rows');
+    return true;
+  } catch {
+    // RT-23: restore the claim so the release stays retryable instead of
+    // permanently consuming the coupon slot on a transient failure.
+    await recordCouponClaim(db, idempotencyKey, claim).catch(() => {});
+    return false;
+  }
 }
 
 /**

@@ -17,6 +17,7 @@ export interface IdempotencyRecord {
   status: "processing" | "complete" | "failed";
   orderId?: string;
   responseBody?: string;
+  payloadHash?: string;
   expiresAt: number; // epoch ms
 }
 
@@ -60,6 +61,7 @@ export class IdempotencyDO implements DurableObject, IdempotencyDOContract {
       key?: string;
       orderId?: string;
       responseBody?: string;
+      payloadHash?: string;
     };
     const key = body.key;
     if (!key) {
@@ -78,6 +80,7 @@ export class IdempotencyDO implements DurableObject, IdempotencyDOContract {
         status: "complete",
         orderId: body.orderId,
         responseBody: body.responseBody,
+        payloadHash: body.payloadHash ?? this.cache.get(key)?.payloadHash,
         expiresAt: now + 24 * 60 * 60 * 1000,
       });
       await this.persist();
@@ -92,6 +95,9 @@ export class IdempotencyDO implements DurableObject, IdempotencyDOContract {
 
     if (action === "peek") {
       const peekExisting = this.cache.get(key);
+      if (peekExisting && peekExisting.expiresAt > Date.now() && body.payloadHash && peekExisting.payloadHash && body.payloadHash !== peekExisting.payloadHash) {
+        return Response.json({ ok: false, code: "PAYLOAD_MISMATCH" }, { status: 409 });
+      }
       if (peekExisting && peekExisting.expiresAt > Date.now()) {
         if (peekExisting.status === "complete") {
           return Response.json({
@@ -111,6 +117,9 @@ export class IdempotencyDO implements DurableObject, IdempotencyDOContract {
     // claim
     const now = Date.now();
     const existing = this.cache.get(key);
+    if (existing && existing.expiresAt > now && body.payloadHash && existing.payloadHash && body.payloadHash !== existing.payloadHash) {
+      return Response.json({ ok: false, code: "PAYLOAD_MISMATCH" }, { status: 409 });
+    }
     if (existing && existing.expiresAt > now) {
       if (existing.status === "complete") {
         return Response.json({
@@ -124,7 +133,10 @@ export class IdempotencyDO implements DurableObject, IdempotencyDOContract {
     }
     this.cache.set(key, {
       status: "processing",
-      expiresAt: now + 24 * 60 * 60 * 1000,
+      payloadHash: body.payloadHash,
+      // RT-18: processing claims expire in 30m (mirrors D1); only completed
+      // keys replay for 24h. A crashed attempt must not lock the key a day.
+      expiresAt: now + 30 * 60 * 1000,
     });
     await this.persist();
     return Response.json({ ok: true, claimed: true });

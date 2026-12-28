@@ -15,6 +15,7 @@ import { normalizeBangladeshPhone } from '../../../../lib/phone';
 import { reserveVariants, releaseReservedVariants, confirmReservationsForOrder } from '../../../../lib/inventory';
 import { insertReservedOrderWithRetry } from '../../../../lib/orders';
 import { upsertCustomerFromOrder } from '../../../../lib/customers';
+import { checkIdempotency, claimIdempotency, completeIdempotency, failIdempotency, hashIdempotencyPayload } from '../../../../lib/idempotency';
 import { loadVariantSnapshots, calculateAuthoritativeSubtotal, calculateDeliveryPaisa, resolveShippingZone, type CheckoutCartItem } from '../../../../lib/checkout-pricing';
 import { assertPaisa, applyCouponAtomic, releaseCouponUsageAtomic, recordCouponClaim, type CouponClaim } from '../../../../lib/money';
 import { checkFraudBD, decideFraudRisk } from '../../../../lib/fraud';
@@ -30,11 +31,19 @@ const VALID_CHANNELS: OrderChannel[] = ['in_store', 'phone', 'messenger', 'whats
 export async function POST(context: APIContext): Promise<Response> {
   const env = getEnv(context);
   const now = nowSql();
-  // Per-request idempotency key for coupon-claim lifecycle. The staff order
-  // create endpoint does not have a client-supplied idempotency key, so we
-  // mint a fresh one for this request to keep the coupon release idempotent
-  // even if the worker retries mid-failure.
-  const orderIdempotencyKey = `staff-orders-create:${crypto.randomUUID()}`;
+  // Per-request idempotency key for coupon-claim lifecycle. When the client
+  // supplies an Idempotency-Key (RT-19), the scoped key below also dedupes
+  // the whole order creation; otherwise a fresh key keeps coupon release
+  // idempotent even if the worker retries mid-failure.
+  let orderIdempotencyKey = `staff-orders-create:${crypto.randomUUID()}`;
+  let claimHeld = false;
+  let scopedClaimKey: string | null = null;
+  const releaseStaffClaim = async () => {
+    if (claimHeld && scopedClaimKey) {
+      await failIdempotency(env.DB, scopedClaimKey).catch(() => {});
+      claimHeld = false;
+    }
+  };
 
   let user;
   try {
@@ -90,6 +99,35 @@ export async function POST(context: APIContext): Promise<Response> {
     return Response.json({ ok: false, code: 'INVALID_CART', message: 'Cart contains invalid items.' }, { status: 400 });
   }
 
+  // RT-19: durable client-idempotency claim before any side effect
+  // (coupon, reservation, order insert), scoped per staff user.
+  const clientKey = (context.request.headers.get('Idempotency-Key') || (typeof body.idempotency_key === 'string' ? body.idempotency_key : null))?.trim() || null;
+  if (clientKey) {
+    scopedClaimKey = `staff-create:${user.id}:${clientKey}`;
+    orderIdempotencyKey = scopedClaimKey;
+    const payloadHash = await hashIdempotencyPayload({
+      channel, phone: phoneResult.phone, name: body.name, address: body.address, items,
+      payment_method: body.payment_method, coupon_code: body.coupon_code,
+    });
+    const existing = await checkIdempotency(env.DB, scopedClaimKey);
+    if (existing.exists) {
+      if (existing.payloadHash && existing.payloadHash !== payloadHash) {
+        return Response.json({ ok: false, code: 'IDEMPOTENCY_PAYLOAD_MISMATCH', message: 'This request key was already used for a different order.' }, { status: 409 });
+      }
+      if (existing.status === 'complete' && existing.responseBody) {
+        return Response.json(JSON.parse(existing.responseBody), { status: 200 });
+      }
+      if (existing.status === 'processing') {
+        return Response.json({ ok: false, code: 'CHECKOUT_PROCESSING', message: 'This order is already being created.' }, { status: 409 });
+      }
+    }
+    const claimed = await claimIdempotency(env.DB, scopedClaimKey, now, payloadHash);
+    if (!claimed) {
+      return Response.json({ ok: false, code: 'CHECKOUT_PROCESSING', message: 'This order is already being created.' }, { status: 409 });
+    }
+    claimHeld = true;
+  }
+
   // Load pricing from D1
   let subtotalPaisa: number;
   let deliveryPaisa: number;
@@ -109,6 +147,7 @@ export async function POST(context: APIContext): Promise<Response> {
     resolvedShippingZone = resolveShippingZone(String(body.address ?? ''), typeof body.shipping_zone === 'string' ? body.shipping_zone : undefined);
     deliveryPaisa = isInStore ? 0 : await calculateDeliveryPaisa(env.DB, resolvedShippingZone, subtotalPaisa);
   } catch (err) {
+    await releaseStaffClaim();
     safeLog.error('[staff/orders/create] Pricing error', { error: err instanceof Error ? err.message : String(err) });
     return Response.json({ ok: false, code: 'PRICING_ERROR', message: 'Could not price the cart.' }, { status: 409 });
   }
@@ -117,6 +156,7 @@ export async function POST(context: APIContext): Promise<Response> {
   const couponCode = typeof body.coupon_code === 'string' ? body.coupon_code.trim() : '';
   if (couponCode) {
     if (!isOwnerTier(user.role)) {
+      await releaseStaffClaim();
       return Response.json({
         ok: false,
         code: 'COUPON_OWNER_ONLY',
@@ -125,6 +165,7 @@ export async function POST(context: APIContext): Promise<Response> {
     }
     const couponResult = await applyCouponAtomic(env.DB, couponCode, subtotalPaisa, now);
     if (!couponResult.ok) {
+      await releaseStaffClaim();
       return Response.json({ ok: false, code: couponResult.reason, message: 'Coupon could not be applied.' }, { status: 409 });
     }
     couponClaim = couponResult.claim;
@@ -156,6 +197,7 @@ export async function POST(context: APIContext): Promise<Response> {
     fraudDecision = decideFraudRisk(score);
     if (fraudDecision === 'blocked') {
       if (couponClaim) await releaseCouponUsageAtomic(env.DB, orderIdempotencyKey, couponClaim);
+      await releaseStaffClaim();
       return Response.json({ ok: false, code: 'FRAUD_BLOCKED', message: 'This order has been flagged.' }, { status: 403 });
     }
   }
@@ -164,6 +206,7 @@ export async function POST(context: APIContext): Promise<Response> {
   const reserveResult = await reserveVariants(env as unknown as Parameters<typeof reserveVariants>[0], items, now);
   if (!reserveResult.ok) {
     if (couponClaim) await releaseCouponUsageAtomic(env.DB, orderIdempotencyKey, couponClaim);
+    await releaseStaffClaim();
     const failedIndex = items.findIndex(i => i.variantId === reserveResult.failedVariantId);
     return Response.json({ ok: false, code: 'OUT_OF_STOCK', message: 'One item is out of stock.', failed_cart_index: failedIndex >= 0 ? failedIndex : -1 }, { status: 409 });
   }
@@ -255,17 +298,23 @@ export async function POST(context: APIContext): Promise<Response> {
       userAgent: userAgent(context.request)
     });
 
-    return Response.json({
+    const response = {
       ok: true,
       order_id: orderId,
       order_number: orderNumber,
       status,
       prepayment: prepayment.required ? { advance_paisa: prepayment.advancePaisa, balance_paisa: prepayment.balancePaisa, message: prepayment.message } : null
-    }, { status: 201 });
+    };
+    if (claimHeld && scopedClaimKey) {
+      await completeIdempotency(env.DB, scopedClaimKey, orderId, JSON.stringify(response));
+      claimHeld = false;
+    }
+    return Response.json(response, { status: 201 });
   } catch (err) {
     if (!orderPersisted) {
       await releaseReservedVariants(env as unknown as Parameters<typeof releaseReservedVariants>[0], items, now);
       if (couponClaim) await releaseCouponUsageAtomic(env.DB, orderIdempotencyKey, couponClaim);
+      await releaseStaffClaim();
     }
     safeLog.error('[staff/orders/create] Error', { error: err instanceof Error ? err.message : String(err) });
     return Response.json({ ok: false, code: 'ORDER_FAILED', message: 'Internal error creating order.' }, { status: 500 });

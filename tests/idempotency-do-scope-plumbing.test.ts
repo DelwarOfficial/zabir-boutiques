@@ -54,16 +54,16 @@ describe('N-2 Case C: IdempotencyDO object ID includes the checkout-session scop
 
   it('checkout.ts passes the cart sessionId as scope at every doPeek/doClaim/doComplete/doFail call site', () => {
     const src = readFileSync(resolve('./src/pages/api/checkout.ts'), 'utf8');
-    expect(src).toContain('doPeek(env, sessionId, idempotencyKey)');
-    expect(src).toContain('doClaim(env, sessionId, idempotencyKey)');
+    expect(src).toContain('doPeek(env, sessionId, idempotencyKey, payloadHash)');
+    expect(src).toContain('doClaim(env, sessionId, idempotencyKey, payloadHash)');
     expect(src).not.toMatch(/doPeek\(env, idempotencyKey\)/);
     expect(src).not.toMatch(/doClaim\(env, idempotencyKey\)/);
   });
 
   it('buy-now/submit.ts passes the buy-now sessionId as scope at every call site', () => {
     const src = readFileSync(resolve('./src/pages/api/buy-now/submit.ts'), 'utf8');
-    expect(src).toContain('doPeek(env, sessionId, idempotencyKey)');
-    expect(src).toContain('doClaim(env, sessionId, idempotencyKey)');
+    expect(src).toContain('doPeek(env, sessionId, idempotencyKey, payloadHash)');
+    expect(src).toContain('doClaim(env, sessionId, idempotencyKey, payloadHash)');
     expect(src).not.toMatch(/doPeek\(env, idempotencyKey\)/);
     expect(src).not.toMatch(/doFail\(env, idempotencyKey\)/);
   });

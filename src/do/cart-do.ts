@@ -349,6 +349,7 @@ export class CartDO implements DurableObject, CartDOContract {
       subtotalPaisa: 0,
       lastCartUpdateAt: cart.last_mutation_at,
       cartVersion: cart.cart_version,
+      customerContact: cart.customer_contact?.phone ?? null,
     };
     if (this.env.CART_ACTIVITY) {
       try {

@@ -19,12 +19,10 @@ export async function POST(context: APIContext): Promise<Response> {
   // K-10/N-22: this preview endpoint had zero rate limiting, letting a
   // client brute-force enumerate valid coupon codes at unlimited speed.
   // coupon-rate-limit.ts already existed for exactly this (5/min, 30-min
-  // lockout after 5 failures) but had no callers. Rate-limit key is the
-  // guest cart session cookie when present, otherwise client IP — either
-  // way it's per-client, not global.
-  const raw = context.request.headers.get('cookie') ?? '';
-  const cartSidMatch = raw.match(/(?:^|;\s*)zb_cart_sid=([^;]*)/);
-  const rateLimitKey = cartSidMatch ? decodeURIComponent(cartSidMatch[1]) : `ip:${clientIp(context.request) ?? 'unknown'}`;
+  // lockout after 5 failures) but had no callers. RT-24: key by IP only —
+  // the cart cookie is unsigned and freely rotatable, so a cookie-keyed
+  // bucket could be bypassed by changing the cookie per request.
+  const rateLimitKey = `ip:${clientIp(context.request) ?? 'unknown'}`;
 
   const rateLimit = await checkCouponRateLimit(env.DB, rateLimitKey);
   if (!rateLimit.allowed) {

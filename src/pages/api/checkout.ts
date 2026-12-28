@@ -13,7 +13,7 @@ import { releaseReservedVariants, reserveVariants } from '../../lib/inventory';
 import { insertReservedOrderWithRetry } from '../../lib/orders';
 import { upsertCustomerFromOrder } from '../../lib/customers';
 import { nowSql } from '../../lib/dates';
-import { checkIdempotency, claimIdempotency, completeIdempotency, failIdempotency, recordOrderInProgress } from '../../lib/idempotency';
+import { checkIdempotency, claimIdempotency, completeIdempotency, failIdempotency, hashIdempotencyPayload, recordOrderInProgress } from '../../lib/idempotency';
 import { doClaim, doComplete, doFail, doPeek, resolveCartStub } from '../../lib/do-client';
 import { assertPaisa, applyCouponAtomic, releaseCouponUsageAtomic, recordCouponClaim, type CouponClaim } from '../../lib/money';
 import { getVatRatePercent, calculateVatPaisa as calculateVatPaisaCanonical, allocateVatByLargestRemainder } from '../../lib/vat';
@@ -131,7 +131,20 @@ export async function POST(context: APIContext): Promise<Response> {
     return Response.json({ ok: false, code: 'MISSING_IDEMPOTENCY_KEY', message: 'Please try again.' }, { status: 400 });
   }
 
-  const peek = await doPeek(env, sessionId, idempotencyKey);
+  // RT-18: bind the key to this payload; reuse with a different payload is
+  // a conflict, not a silent replay of the first response.
+  const payloadHash = await hashIdempotencyPayload({
+    cart: body.cart,
+    customer: body.customer ?? { name: body.name, phone: body.phone, email: body.email, address: body.address },
+    payment_method: body.payment_method,
+    coupon_code: body.coupon_code,
+    shipping_zone: body.shipping_zone,
+  });
+
+  const peek = await doPeek(env, sessionId, idempotencyKey, payloadHash);
+  if (peek.code === 'PAYLOAD_MISMATCH') {
+    return Response.json({ ok: false, code: 'IDEMPOTENCY_PAYLOAD_MISMATCH', message: 'This request key was already used for a different order.' }, { status: 409 });
+  }
   if (peek.replay && peek.responseBody) {
     return replayResponse(peek.responseBody);
   }
@@ -141,6 +154,9 @@ export async function POST(context: APIContext): Promise<Response> {
 
   const existing = await checkIdempotency(env.DB, idempotencyKey);
   if (existing.exists) {
+    if (existing.payloadHash && existing.payloadHash !== payloadHash) {
+      return Response.json({ ok: false, code: 'IDEMPOTENCY_PAYLOAD_MISMATCH', message: 'This request key was already used for a different order.' }, { status: 409 });
+    }
     if (existing.status === 'complete' && existing.responseBody) {
       return replayResponse(existing.responseBody);
     }
@@ -240,7 +256,10 @@ export async function POST(context: APIContext): Promise<Response> {
   }
 
   // Master Plan §6.1 step 6: atomic idempotency claim before mutations.
-  const doClaimRes = await doClaim(env, sessionId, idempotencyKey);
+  const doClaimRes = await doClaim(env, sessionId, idempotencyKey, payloadHash);
+  if (doClaimRes.code === 'PAYLOAD_MISMATCH') {
+    return Response.json({ ok: false, code: 'IDEMPOTENCY_PAYLOAD_MISMATCH', message: 'This request key was already used for a different order.' }, { status: 409 });
+  }
   if (doClaimRes.replay && doClaimRes.responseBody) {
     return replayResponse(doClaimRes.responseBody);
   }
@@ -249,7 +268,12 @@ export async function POST(context: APIContext): Promise<Response> {
   }
   claimHeld = true;
 
-  await claimIdempotency(env.DB, idempotencyKey, now);
+  const d1Claimed = await claimIdempotency(env.DB, idempotencyKey, now, payloadHash);
+  if (!d1Claimed) {
+    await doFail(env, sessionId, idempotencyKey).catch(() => {});
+    claimHeld = false;
+    return processingResponse();
+  }
 
   try {
     if (parsed.couponCode) {
@@ -476,7 +500,7 @@ export async function POST(context: APIContext): Promise<Response> {
       ...(checkoutUrl ? { checkout_url: checkoutUrl } : {}),
     };
     await completeIdempotency(env.DB, idempotencyKey, orderId, JSON.stringify(response));
-    await doComplete(env, sessionId, idempotencyKey, orderId, JSON.stringify(response));
+    await doComplete(env, sessionId, idempotencyKey, orderId, JSON.stringify(response), payloadHash);
     claimHeld = false;
 
     // Mark cart_activity as converted (AUDIT-B-004/B-002)
@@ -506,7 +530,7 @@ export async function POST(context: APIContext): Promise<Response> {
         `UPDATE orders SET advance_paisa = ?2, balance_paisa = ?3, updated_at = ?4 WHERE id = ?1`,
       ).bind(createdOrderId, advancePaisa, balancePaisa, now).run().catch(() => {});
       await completeIdempotency(env.DB, idempotencyKey, createdOrderId, JSON.stringify(response)).catch(() => {});
-      await doComplete(env, sessionId, idempotencyKey, createdOrderId, JSON.stringify(response)).catch(() => {});
+      await doComplete(env, sessionId, idempotencyKey, createdOrderId, JSON.stringify(response), payloadHash).catch(() => {});
       safeLog.error('[checkout] Recovered after post-order failure', { error: err instanceof Error ? err.message : String(err), orderId: createdOrderId });
       return Response.json(response, { status: 201 });
     }

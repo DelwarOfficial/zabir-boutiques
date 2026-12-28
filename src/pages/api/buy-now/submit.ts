@@ -12,7 +12,7 @@ import { releaseReservedVariants, reserveVariants } from '../../../lib/inventory
 import { insertReservedOrderWithRetry } from '../../../lib/orders';
 import { upsertCustomerFromOrder } from '../../../lib/customers';
 import { nowSql } from '../../../lib/dates';
-import { checkIdempotency, claimIdempotency, completeIdempotency, failIdempotency, recordOrderInProgress } from '../../../lib/idempotency';
+import { checkIdempotency, claimIdempotency, completeIdempotency, failIdempotency, hashIdempotencyPayload, recordOrderInProgress } from '../../../lib/idempotency';
 import { doClaim, doComplete, doFail, doPeek, resolveDirectCheckoutStub } from '../../../lib/do-client';
 import { assertPaisa } from '../../../lib/money';
 import {
@@ -187,8 +187,24 @@ export async function POST(context: APIContext): Promise<Response> {
     }
   }
 
+  // RT-18: bind the key to this payload (item/customer/payment).
+  const payloadHash = await hashIdempotencyPayload({
+    sessionId,
+    variantId: targetVariantId,
+    quantity: targetQuantity,
+    name: nameInput,
+    phone: phoneResult.ok ? phoneResult.phone : phoneInput,
+    email: customerEmail,
+    address: addressInput,
+    payment_method: paymentMethodRaw,
+    shipping_zone: shippingZoneHint,
+  });
+
   // Peek idempotency
-  const peek = await doPeek(env, sessionId, idempotencyKey);
+  const peek = await doPeek(env, sessionId, idempotencyKey, payloadHash);
+  if (peek.code === 'PAYLOAD_MISMATCH') {
+    return Response.json({ ok: false, code: 'IDEMPOTENCY_PAYLOAD_MISMATCH', message: 'This request key was already used for a different order.' }, { status: 409 });
+  }
   if (peek.replay && peek.responseBody) {
     try { return Response.json(JSON.parse(peek.responseBody), { status: 200 }); } catch {
       return Response.json({ ok: false, code: 'DUPLICATE' }, { status: 409 });
@@ -199,6 +215,9 @@ export async function POST(context: APIContext): Promise<Response> {
   }
 
   const existing = await checkIdempotency(env.DB, idempotencyKey);
+  if (existing.exists && existing.payloadHash && existing.payloadHash !== payloadHash) {
+    return Response.json({ ok: false, code: 'IDEMPOTENCY_PAYLOAD_MISMATCH', message: 'This request key was already used for a different order.' }, { status: 409 });
+  }
   if (existing.exists && existing.status === 'complete' && existing.responseBody) {
     try { return Response.json(JSON.parse(existing.responseBody), { status: 200 }); } catch {
       return Response.json({ ok: false, code: 'DUPLICATE' }, { status: 409 });
@@ -260,7 +279,10 @@ export async function POST(context: APIContext): Promise<Response> {
   }
 
   // Claim idempotency
-  const doClaimRes = await doClaim(env, sessionId, idempotencyKey);
+  const doClaimRes = await doClaim(env, sessionId, idempotencyKey, payloadHash);
+  if (doClaimRes.code === 'PAYLOAD_MISMATCH') {
+    return Response.json({ ok: false, code: 'IDEMPOTENCY_PAYLOAD_MISMATCH', message: 'This request key was already used for a different order.' }, { status: 409 });
+  }
   if (doClaimRes.replay && doClaimRes.responseBody) {
     try { return Response.json(JSON.parse(doClaimRes.responseBody), { status: 200 }); } catch {
       return Response.json({ ok: false, code: 'DUPLICATE' }, { status: 409 });
@@ -270,7 +292,11 @@ export async function POST(context: APIContext): Promise<Response> {
     return Response.json({ ok: false, code: 'CHECKOUT_PROCESSING' }, { status: 202 });
   }
 
-  await claimIdempotency(env.DB, idempotencyKey, now);
+  const d1Claimed = await claimIdempotency(env.DB, idempotencyKey, now, payloadHash);
+  if (!d1Claimed) {
+    await doFail(env, sessionId, idempotencyKey).catch(() => {});
+    return Response.json({ ok: false, code: 'CHECKOUT_PROCESSING' }, { status: 202 });
+  }
 
   let stockReserved = false;
   let createdOrderId: string | null = null;
@@ -332,7 +358,7 @@ export async function POST(context: APIContext): Promise<Response> {
       total_paisa: totalPaisa,
       advance_paisa: advancePaisa,
       balance_paisa: balancePaisa,
-      payment_method: paymentMethod,
+      payment_method: resolvedPaymentMethod,
       fraud_decision: fraudDecision,
     }, orderItems, now);
     createdOrderId = orderId;
@@ -440,7 +466,7 @@ export async function POST(context: APIContext): Promise<Response> {
       checkout_url: checkoutUrl,
     };
     await completeIdempotency(env.DB, idempotencyKey, orderId, JSON.stringify(response));
-    await doComplete(env, sessionId, idempotencyKey, orderId, JSON.stringify(response));
+    await doComplete(env, sessionId, idempotencyKey, orderId, JSON.stringify(response), payloadHash);
 
     // Enqueue order confirmation email
     await enqueueOrderEmail(env, orderId, 'order_confirmed').catch(() => {});
@@ -471,7 +497,7 @@ export async function POST(context: APIContext): Promise<Response> {
         ).bind(sessionId, nowStr).run().catch(() => {});
       }
       await completeIdempotency(env.DB, idempotencyKey, createdOrderId, JSON.stringify(response)).catch(() => {});
-      await doComplete(env, sessionId, idempotencyKey, createdOrderId, JSON.stringify(response)).catch(() => {});
+      await doComplete(env, sessionId, idempotencyKey, createdOrderId, JSON.stringify(response), payloadHash).catch(() => {});
       safeLog.error('[buy-now/submit] Recovered after post-order failure', { error: err instanceof Error ? err.message : String(err), orderId: createdOrderId });
       return Response.json(response, { status: 201 });
     }

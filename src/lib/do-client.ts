@@ -228,7 +228,7 @@ export interface ClaimResult {
   claimed?: true;
   replay?: true;
   status?: "absent";
-  code?: "PROCESSING";
+  code?: "PROCESSING" | "PAYLOAD_MISMATCH";
   orderId?: string;
   responseBody?: string;
 }
@@ -246,24 +246,24 @@ function idemObjectKey(scope: string, key: string): string {
 }
 
 /** Read-only idempotency check (Master Plan §6.1 step 1). Does not claim. */
-export async function doPeek(env: DoEnv, scope: string, key: string): Promise<ClaimResult> {
+export async function doPeek(env: DoEnv, scope: string, key: string, payloadHash?: string): Promise<ClaimResult> {
   if (!env.IDEMPOTENCY_DO) return { ok: true, status: "absent" };
   const id = env.IDEMPOTENCY_DO.idFromName(idemObjectKey(scope, key));
   const stub = env.IDEMPOTENCY_DO.get(id);
   const res = await stub.fetch("https://do/peek", {
     method: "POST",
-    body: JSON.stringify({ key }),
+    body: JSON.stringify({ key, payloadHash }),
   });
   return (await res.json()) as ClaimResult;
 }
 
-export async function doClaim(env: DoEnv, scope: string, key: string): Promise<ClaimResult> {
+export async function doClaim(env: DoEnv, scope: string, key: string, payloadHash?: string): Promise<ClaimResult> {
   if (!env.IDEMPOTENCY_DO) return { ok: true, claimed: true };
   const id = env.IDEMPOTENCY_DO.idFromName(idemObjectKey(scope, key));
   const stub = env.IDEMPOTENCY_DO.get(id);
   const res = await stub.fetch("https://do/claim", {
     method: "POST",
-    body: JSON.stringify({ key }),
+    body: JSON.stringify({ key, payloadHash }),
   });
   return (await res.json()) as ClaimResult;
 }
@@ -274,13 +274,14 @@ export async function doComplete(
   key: string,
   orderId: string,
   responseBody: string,
+  payloadHash?: string,
 ): Promise<void> {
   if (!env.IDEMPOTENCY_DO) return;
   const id = env.IDEMPOTENCY_DO.idFromName(idemObjectKey(scope, key));
   const stub = env.IDEMPOTENCY_DO.get(id);
   await stub.fetch("https://do/complete", {
     method: "POST",
-    body: JSON.stringify({ key, orderId, responseBody }),
+    body: JSON.stringify({ key, orderId, responseBody, payloadHash }),
   });
 }
 

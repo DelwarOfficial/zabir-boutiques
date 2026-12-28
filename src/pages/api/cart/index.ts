@@ -111,7 +111,7 @@ export async function POST(context: APIContext): Promise<Response> {
     quantity?: number;
     clientVersion?: number;
     couponCode?: string;
-    customerContact?: string;
+    customerContact?: { name?: string; phone?: string; email?: string; consent_status?: 'unknown' | 'allowed' | 'denied' };
     items?: Array<{ variantId: string; quantity: number }>;
   };
 
@@ -155,6 +155,15 @@ export async function POST(context: APIContext): Promise<Response> {
         cartResponse = await stub.fetch('https://do/clear', {
           method: 'POST',
           body: JSON.stringify({ clientVersion: body.clientVersion }),
+        });
+        break;
+      }
+      case 'contact': {
+        // RT-25: abandoned-cart recovery needs the checkout contact on the
+        // CartDO (its alarm projection writes phone/email/name to D1).
+        cartResponse = await stub.fetch('https://do/contact', {
+          method: 'POST',
+          body: JSON.stringify({ customerContact: body.customerContact ?? {}, clientVersion: body.clientVersion }),
         });
         break;
       }

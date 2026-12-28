@@ -145,6 +145,7 @@ const rows = variants.results ?? [];
       try { return sessionStorage.getItem('zb-csrf') || ''; } catch (_) { return ''; }
     }
 
+    let pendingKey: string | null = null;
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const items = [];
@@ -161,14 +162,16 @@ const rows = variants.results ?? [];
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Processing…';
+      if (!pendingKey) pendingKey = crypto.randomUUID();
       try {
         const res = await fetch('/api/staff/orders/create', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrf() },
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrf(), 'Idempotency-Key': pendingKey },
           body: JSON.stringify({ channel: 'in_store', name, phone, note, items })
         });
         const json = await res.json().catch(() => ({}));
         if (res.ok && json.ok) {
+          pendingKey = null;
           showMsg('Sale completed: ' + json.order_number, true);
           setTimeout(() => { window.location.href = '/api/staff/orders/' + json.order_id + '/invoice'; }, 500);
         } else {
