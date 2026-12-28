@@ -171,10 +171,10 @@ export function MobileMenu({ categories }: Props) {
           <div className="border-t border-[var(--border-storefront)] pt-4 space-y-3">
             <h3 className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-[var(--muted)]">Store Location</h3>
             <p className="px-3 text-xs leading-relaxed text-[var(--ink-storefront-secondary)] font-medium">
-              10 Ground Floor, A.K Famous Tower,<br />Rankin Street, Wari, Dhaka
+              Shop 10 (Ground Floor), A.K Famous Tower,<br />41 Rankin Street, Wari, Dhaka-1203 [Aarong Building]
             </p>
             <a 
-              href="tel:+8801985516000"
+              href="tel:+8801968551989"
               className="flex h-11 items-center gap-2 px-3 text-xs font-bold text-[var(--brand-storefront)] rounded-xl hover:bg-[var(--surface-storefront-soft)] transition"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 5a2 2 0 012-2h3.28a1 1 0 01.94.725l.548 2.2a1 1 0 01-.321.988l-1.305.98a10.582 10.582 0 004.872 4.872l.98-1.305a1 1 0 01.988-.321l2.2.548a1 1 0 01.725.94V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>

@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
 import { formatPaisa } from "../lib/money";
 
-const FREE_SHIPPING_THRESHOLD = 500000;
-
-export function CartContent({ shippingCost: propShippingCost }: { shippingCost?: number }) {
+export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresholdPaisa: propThreshold }: { shippingCost?: number; freeDeliveryThresholdPaisa?: number }) {
   const cart = useLocalCart();
   const [mounted, setMounted] = useState(false);
   const shippingCost = (Number.isSafeInteger(propShippingCost) && propShippingCost! >= 0 ? propShippingCost! : 7000);
+  // Server-authoritative (L5): 0 or unset disables free delivery — no more
+  // hardcoded promise the checkout never honored.
+  const freeDeliveryThreshold = (Number.isSafeInteger(propThreshold) && propThreshold! > 0 ? propThreshold! : 0);
 
   useEffect(() => { setMounted(true); }, []);
 
@@ -39,7 +40,8 @@ export function CartContent({ shippingCost: propShippingCost }: { shippingCost?:
   }
 
   const subtotal = cart.subtotalPaisa;
-  const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
+  const freeShipping = freeDeliveryThreshold > 0 && subtotal >= freeDeliveryThreshold;
+  const remainingForFree = Math.max(0, freeDeliveryThreshold - subtotal);
   const total = freeShipping ? subtotal : subtotal + shippingCost;
 
   return (
@@ -101,10 +103,18 @@ export function CartContent({ shippingCost: propShippingCost }: { shippingCost?:
           <span className="text-[var(--muted)]">Shipping</span>
           <strong>{freeShipping ? <span className="text-[var(--success)]">FREE</span> : formatPaisa(shippingCost)}</strong>
         </div>
-        {!freeShipping && (
-          <p className="text-xs text-[var(--muted)]">
-            Free shipping on orders over {formatPaisa(FREE_SHIPPING_THRESHOLD)}.
-          </p>
+        {freeDeliveryThreshold > 0 && !freeShipping && (
+          <div>
+            <p className="text-xs text-[var(--muted)]">
+              Add {formatPaisa(remainingForFree)} more for free delivery (orders over {formatPaisa(freeDeliveryThreshold)}).
+            </p>
+            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-soft)]" role="progressbar" aria-valuemin={0} aria-valuemax={freeDeliveryThreshold} aria-valuenow={Math.min(subtotal, freeDeliveryThreshold)}>
+              <div className="h-full rounded-full bg-[var(--brand)]" style={{ width: `${Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100))}%` }}></div>
+            </div>
+          </div>
+        )}
+        {freeDeliveryThreshold === 0 && (
+          <p className="text-xs text-[var(--muted)]">Delivery charged by zone: Inside Dhaka ৳70 · Outside Dhaka ৳130.</p>
         )}
         <div className="flex justify-between gap-3 border-t border-[var(--line)] pt-3 text-base tabular">
           <span className="font-bold">Total</span>

@@ -340,22 +340,34 @@ export function resolveShippingZone(address: string, shippingZoneHint?: string):
 export async function calculateDeliveryPaisa(
   db: D1Database,
   shippingZone: string | 'inside_dhaka' | 'outside_dhaka',
-  _subtotalPaisa: Paisa
+  subtotalPaisa: Paisa
 ): Promise<Paisa> {
   const normalizedZone = shippingZone.toLowerCase();
   const isInsideDhaka = normalizedZone === 'inside_dhaka' || normalizedZone.includes('inside') || normalizedZone === 'dhaka';
   const settingKey = isInsideDhaka ? 'delivery_inside_dhaka_paisa' : 'delivery_outside_dhaka_paisa';
   const fallback = isInsideDhaka ? DELIVERY_DEFAULTS.insideDhakaPaisa : DELIVERY_DEFAULTS.outsideDhakaPaisa;
 
-  let rate: number = fallback;
-  try {
-    const row = await db.prepare(`SELECT value FROM site_settings WHERE key = ?1`).bind(settingKey).first<{ value: string }>();
-    if (row && row.value !== '') {
-      const parsed = Number(row.value);
-      if (Number.isSafeInteger(parsed) && parsed >= 0) rate = parsed;
+  async function readSetting(key: string): Promise<number | null> {
+    try {
+      const row = await db.prepare(`SELECT value FROM site_settings WHERE key = ?1`).bind(key).first<{ value: string }>();
+      if (row && row.value !== '') {
+        const parsed = Number(row.value);
+        if (Number.isSafeInteger(parsed) && parsed >= 0) return parsed;
+      }
+    } catch (err) {
+      try { const { safeLog } = await import('./pii-scrubber'); safeLog.warn('[checkout] site_settings delivery lookup failed, using default', { error: err instanceof Error ? err.message : String(err) }); } catch {}
     }
-  } catch (err) {
-    try { const { safeLog } = await import('./pii-scrubber'); safeLog.warn('[checkout] site_settings delivery lookup failed, using default', { error: err instanceof Error ? err.message : String(err) }); } catch {}
+    return null;
+  }
+
+  const rate = (await readSetting(settingKey)) ?? fallback;
+
+  // Free-delivery threshold (L5): server-authoritative — 0 disables it. When
+  // the subtotal meets the threshold the delivery charge is waived entirely,
+  // so the cart UI promise and the charged amount always agree.
+  const threshold = (await readSetting('commerce.free_delivery_threshold_paisa')) ?? 0;
+  if (threshold > 0 && subtotalPaisa >= threshold) {
+    return assertPaisa(0, 'delivery_paisa');
   }
 
   return assertPaisa(rate, 'delivery_paisa');

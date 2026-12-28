@@ -181,7 +181,7 @@ export async function GET(context: APIContext): Promise<Response> {
 <body>
   <div class="center" style="font-weight:700; font-size:14px;">${escapeHtml(siteName)}</div>
   <div class="center meta">${escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</div>
-  <div class="center meta">Wari, Dhaka — +880 1985-516000</div>
+  <div class="center meta">Shop 10 (Ground Floor), A.K Famous Tower, 41 Rankin Street, Wari, Dhaka-1203 [Aarong Building] — +880 1968-551989</div>
   <div class="sep"></div>
   <div class="row"><span>Receipt</span><span>${escapeHtml(invoice.receipt_no)}</span></div>
   <div class="row"><span>Date</span><span>${escapeHtml((invoice.paid_at ?? invoice.created_at).slice(0, 19))}</span></div>

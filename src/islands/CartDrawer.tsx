@@ -306,7 +306,7 @@ export function CartDrawer() {
             {/* Checkout CTA */}
             <a
               href="/checkout"
-              className="press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-storefront)] text-white text-sm font-extrabold shadow-[0_8px_24px_rgba(188,21,69,0.2)] hover:brightness-110 transition cursor-pointer"
+              className="press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-storefront)] text-white text-sm font-extrabold shadow-[0_8px_24px_rgba(138,90,18,0.25)] hover:brightness-110 transition cursor-pointer"
             >
               Proceed to checkout
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>

@@ -1,0 +1,64 @@
+---
+/**
+ * /demo — Facebook photo demo catalog [DEV-ONLY]
+ *
+ * Renders nothing in production builds (DEM0 gate below redirects home).
+ * Preview-only surface: no cart, no buy-now, no checkout affordances —
+ * enforced by tests/facebook-demo-catalog.test.ts.
+ */
+import RootLayout from "@/layouts/RootLayout.astro";
+import ProductImage from "@/components/product/ProductImage.astro";
+import { DEMO_CATALOG_ENABLED, ALL_FACEBOOK_DEMO_PRODUCTS } from "@/data/facebook-demo-products";
+
+const siteOrigin = Astro.site?.origin;
+const demoProducts = ALL_FACEBOOK_DEMO_PRODUCTS;
+
+if (!DEMO_CATALOG_ENABLED) {
+  return Astro.redirect("/");
+}
+---
+
+<RootLayout title="Demo catalog (dev) | Zabir Boutiques" description="Development-only preview of Facebook photos as demo products.">
+  <nav class="text-[11px] uppercase tracking-[0.18em] font-bold text-[var(--muted)]" aria-label="Breadcrumb">
+    <a href="/" class="hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
+    <span class="text-[var(--ink-storefront)]">Demo catalog</span>
+  </nav>
+
+  <section class="py-4 border-b border-[var(--border-storefront)]">
+    <p class="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--brand-storefront)]">Dev preview · not published</p>
+    <h1 class="mt-1 text-3xl font-black text-[var(--ink-storefront)]">Demo catalog — Facebook photos</h1>
+    <p class="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">
+      12 demo products built from photos collected on our Facebook page. Names, prices, variants and
+      stock are placeholders — this page exists only in the dev server and creates no orders.
+    </p>
+  </section>
+
+  <section class="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
+    {demoProducts.map((product) => {
+      return (
+        <a
+          href={`/demo/${product.slug}`}
+          class="group block overflow-hidden rounded-2xl border border-[var(--border-storefront)] bg-[var(--surface-storefront)] press"
+        >
+          <div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-storefront-soft)]">
+            <ProductImage
+              imageUrl={product.imageUrl}
+              alt={`${product.title} — photo from Zabir Boutiques Facebook page`}
+              layout="card"
+              siteOrigin={siteOrigin}
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </div>
+          <div class="p-3">
+            <h2 class="line-clamp-2 text-[13px] font-semibold leading-snug text-[var(--ink-storefront)]">{product.title}</h2>
+            <p class="mt-1 text-[10px] text-[var(--muted)]">
+              {"albumName" in product && product.albumName ? `Album: ${product.albumName}` : `Source: fbid=${product.fbid}`}
+            </p>
+          </div>
+        </a>
+      );
+    })}
+  </section>
+</RootLayout>

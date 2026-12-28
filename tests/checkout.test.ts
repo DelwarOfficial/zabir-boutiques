@@ -203,7 +203,9 @@ describe('calculateDeliveryPaisa — server-side', () => {
   });
 
   it('reads an integer-paisa rate from site_settings when present', async () => {
-    const db = makeDb(() => [{ value: '8000' }]);
+    // Key-aware handler: only the delivery-rate key returns a value; the
+    // free-delivery threshold key is absent in this scenario (L5).
+    const db = makeDb((sql, params) => (params[0] === 'commerce.free_delivery_threshold_paisa' ? [] : [{ value: '8000' }]));
     const delivery = await calculateDeliveryPaisa(db, 'inside', 10000);
     expect(delivery).toBe(8000);
   });

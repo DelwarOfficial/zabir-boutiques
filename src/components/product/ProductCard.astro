@@ -46,7 +46,11 @@ const { product, isIsland = false } = Astro.props;
   </a>
 
   <div class="px-3 sm:px-4 pb-3 sm:pb-4">
-    {isIsland ? (
+    {product.isDemo ? (
+      <span class="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold border border-[var(--border-storefront)] bg-[var(--brand-storefront-light)] text-[var(--brand-storefront)]" aria-label="Demo product — not orderable">
+        Demo — view only
+      </span>
+    ) : isIsland ? (
       <AddToCartButton
         client:idle
         productId={product.id}

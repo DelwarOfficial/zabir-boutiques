@@ -27,7 +27,7 @@ type CouponValidationResponse = {
 };
 
 
-export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhakaPaisa, vatRatePercent }: { turnstileSiteKey?: string; insideDhakaPaisa?: number; outsideDhakaPaisa?: number; vatRatePercent?: number }) {
+export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhakaPaisa, vatRatePercent, freeDeliveryThresholdPaisa }: { turnstileSiteKey?: string; insideDhakaPaisa?: number; outsideDhakaPaisa?: number; vatRatePercent?: number; freeDeliveryThresholdPaisa?: number }) {
   const cart = useLocalCart();
   const [isPending, startTransition] = useTransition();
   const [name, setName] = useState("");
@@ -103,6 +103,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
     inside_dhaka: (Number.isSafeInteger(insideDhakaPaisa) && insideDhakaPaisa! >= 0 ? insideDhakaPaisa! : 7000) as Paisa,
     outside_dhaka: (Number.isSafeInteger(outsideDhakaPaisa) && outsideDhakaPaisa! >= 0 ? outsideDhakaPaisa! : 13000) as Paisa,
   }), [insideDhakaPaisa, outsideDhakaPaisa]);
+  const freeDeliveryThreshold = (Number.isSafeInteger(freeDeliveryThresholdPaisa) && freeDeliveryThresholdPaisa! > 0 ? freeDeliveryThresholdPaisa! : 0);
   const idempotencyKeyRef = useRef<string | null>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetId = useRef<string | null>(null);
@@ -175,7 +176,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   // escalated to partial_prepay server-side, and the payment provider will
   // not accept a charge without a real email.
   const normalizedEmail = useMemo(() => normalizeEmail(email), [email]);
-  const shippingPaisa = shippingCosts[zone];
+  const shippingPaisa = (freeDeliveryThreshold > 0 && cart.subtotalPaisa >= freeDeliveryThreshold ? 0 : shippingCosts[zone]) as Paisa;
   // Server parity: /api/checkout computes VAT on the discounted consideration
   // (Math.max(0, subtotal - discount)) with the same canonical function, so
   // the displayed total matches the authoritative charge even with coupons.

@@ -17,12 +17,12 @@ const PUBLIC_KEYS = [
 const DEFAULTS: Record<string, string> = {
   'store.name': 'Zabir Boutiques',
   'store.tagline': 'Premium Pakistani & Indian Fashion',
-  'store.phone': '+8801712345678',
-  'store.email': 'info@zabirboutiques.com',
-  'store.address': 'House 12, Road 5, Gulshan 1, Dhaka 1212, Bangladesh',
+  'store.phone': '+8801968551989',
+  'store.email': 'zabirboutiques@gmail.com',
+  'store.address': 'Shop 10 (Ground Floor), A.K Famous Tower, 41 Rankin Street, Wari, Dhaka-1203, Bangladesh [Aarong Building]',
   'store.social_facebook': 'https://facebook.com/zabirboutiques',
   'store.social_instagram': 'https://instagram.com/zabirboutiques',
-  'store.social_whatsapp': 'https://wa.me/8801712345678',
+  'store.social_whatsapp': 'https://wa.me/8801985516000',
   'delivery_inside_dhaka_paisa': '70',
   'delivery_outside_dhaka_paisa': '150',
 };

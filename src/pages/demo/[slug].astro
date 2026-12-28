@@ -1,0 +1,89 @@
+---
+/**
+ * /demo/[slug] — demo product detail [DEV-ONLY]
+ *
+ * Preview-only detail page for Facebook-photo demo products:
+ * image, provenance link back to the Facebook post, demo-value notice.
+ * No cart / buy-now / checkout affordances (test-enforced).
+ */
+import RootLayout from "@/layouts/RootLayout.astro";
+import ProductImage from "@/components/product/ProductImage.astro";
+import { DEMO_CATALOG_ENABLED, FACEBOOK_PHOTO_PROVENANCE, facebookDemoProductBySlug } from "@/data/facebook-demo-products";
+
+const siteOrigin = Astro.site?.origin;
+
+const { slug } = Astro.params;
+const product = typeof slug === "string" ? facebookDemoProductBySlug(slug) : null;
+
+if (!DEMO_CATALOG_ENABLED || !product) {
+  return Astro.redirect("/demo");
+}
+
+const provenance = FACEBOOK_PHOTO_PROVENANCE.find((p) => p.fbid === product.fbid);
+---
+
+<RootLayout title={`${product.title} | Zabir Boutiques`} description="Development-only demo product preview.">
+  <nav class="text-[11px] uppercase tracking-[0.18em] font-bold text-[var(--muted)]" aria-label="Breadcrumb">
+    <a href="/" class="hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
+    <a href="/demo" class="hover:text-[var(--brand-storefront)]">Demo catalog</a> <span class="mx-1">/</span>
+    <span class="text-[var(--ink-storefront)]">{product.title}</span>
+  </nav>
+
+  <article class="mt-4 grid gap-6 md:grid-cols-[0.9fr_1fr]">
+    <div class="aspect-[4/5] overflow-hidden rounded-3xl bg-[var(--surface-storefront-soft)] shadow-md">
+      <ProductImage
+        imageUrl={product.imageUrl}
+        alt={`${product.title} — photo from Zabir Boutiques Facebook page`}
+        layout="detail"
+        siteOrigin={siteOrigin}
+        loading="eager"
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
+    </div>
+
+    <div>
+      <p class="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--brand-storefront)]">Demo · dev preview only</p>
+      <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[var(--ink-storefront)]">{product.title}</h1>
+
+      <dl class="mt-5 grid gap-2 text-sm">
+        <div class="flex gap-2">
+          <dt class="font-bold text-[var(--ink-storefront-secondary)] w-28 shrink-0">Category</dt>
+          <dd class="text-[var(--muted)]">{product.categorySlug} / {product.subcategorySlug} (placeholder)</dd>
+        </div>
+        <div class="flex gap-2">
+          <dt class="font-bold text-[var(--ink-storefront-secondary)] w-28 shrink-0">Price</dt>
+          <dd class="text-[var(--muted)]">৳{Math.floor(product.pricePaisa / 100)} — placeholder</dd>
+        </div>
+        <div class="flex gap-2">
+          <dt class="font-bold text-[var(--ink-storefront-secondary)] w-28 shrink-0">Variant / stock</dt>
+          <dd class="text-[var(--muted)]">{product.variantLabel}, {product.availableQuantity} — placeholders</dd>
+        </div>
+        {provenance && (
+          <div class="flex gap-2">
+            <dt class="font-bold text-[var(--ink-storefront-secondary)] w-28 shrink-0">Photo source</dt>
+            <dd>
+              {provenance.albumName && <span class="text-[var(--muted)]">Album: {provenance.albumName} — </span>}
+              <a href={provenance.sourceUrl} target="_blank" rel="noopener" class="break-all text-[var(--brand-storefront)] hover:underline">
+                Facebook post (fbid={product.fbid})
+              </a>
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <p class="mt-6 rounded-xl border border-[var(--border-storefront)] bg-[var(--surface-storefront-soft)] p-3.5 text-xs leading-6 text-[var(--muted)]">
+        This is a demo record assembled from a public photo on the Zabir Boutiques Facebook page.
+        Product details above are placeholders, this page is not part of the production site, and
+        demo items cannot be added to cart or ordered.
+      </p>
+
+      <a
+        href="/demo"
+        class="press tap-44 mt-6 inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border-storefront)] px-5 text-sm font-semibold text-[var(--ink-storefront)] hover:border-[var(--brand-storefront)] hover:text-[var(--brand-storefront)]"
+      >
+        ← Back to demo catalog
+      </a>
+    </div>
+  </article>
+</RootLayout>

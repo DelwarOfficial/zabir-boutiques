@@ -4,6 +4,7 @@ import RootLayout from "@/layouts/RootLayout.astro";
 import ProductCard from "@/components/product/ProductCard.astro";
 import ProductImage from "@/components/product/ProductImage.astro";
 import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "@/data/catalog";
+import { DEMO_CATALOG_ENABLED, FACEBOOK_DEMO_PRODUCTS } from "@/data/facebook-demo-products";
 
 const siteOrigin = Astro.site?.origin;
 const site = siteOrigin ?? 'https://zabirboutiques.com';
@@ -25,13 +26,15 @@ const organizationSchema = {
   "sameAs": ["https://www.facebook.com/zabirboutiques"],
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "10 (Ground Floor), A.K Famous Tower, Rankin Street, Wari",
+    "streetAddress": "Shop 10 (Ground Floor), A.K Famous Tower, 41 Rankin Street, Wari [Aarong Building]",
     "addressLocality": "Dhaka",
+    "postalCode": "1203",
     "addressCountry": "BD"
   },
   "contactPoint": {
     "@type": "ContactPoint",
-    "telephone": "+880-1985-516000",
+    "telephone": "+8801968551989",
+    "email": "zabirboutiques@gmail.com",
     "contactType": "customer service",
     "availableLanguage": ["Bengali", "English"]
   }
@@ -105,8 +108,8 @@ const websiteSchema = {
     </div>
 
     <div class="relative overflow-hidden">
-      <div class="aspect-[4/3] overflow-hidden rounded-3xl bg-[var(--surface-soft)] shadow-lg shine-card">
-        <img src="/assets/zb-hero.svg" alt="Zabir Boutiques collection display" width="1200" height="900" loading="eager" decoding="async" class="h-full w-full object-cover" fetchpriority="high" />
+      <div class="aspect-[4/5] overflow-hidden rounded-3xl bg-[var(--surface-soft)] shadow-lg shine-card">
+        <img src="/assets/hero/fb-1501311758845597.jpg" alt="Featured piece from the Zabir Boutiques Facebook collection" width="1152" height="2048" loading="eager" decoding="async" class="h-full w-full object-cover object-[center_20%]" fetchpriority="high" />
       </div>
       <div class="absolute -bottom-3 -right-3 h-24 w-24 rounded-2xl bg-[var(--brand)]/10 ring-8 ring-[var(--bg)] md:-bottom-4 md:-right-4 md:h-32 md:w-32 lg:h-40 lg:w-40" aria-hidden="true"></div>
       <!-- Hot-pick floating card -->
@@ -149,6 +152,41 @@ const websiteSchema = {
     </div>
   </section>
 
+  <!-- Demo catalog (dev-only): Facebook photos as preview products. No cart/checkout. -->
+  {DEMO_CATALOG_ENABLED && (
+    <section class="py-8 md:py-12">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand)]">Dev preview · Demo catalog</p>
+          <h2 class="font-heading mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight">From our Facebook page</h2>
+          <p class="mt-1 text-sm text-[var(--muted)]">Demo data only — not orderable, not published.</p>
+        </div>
+        <a href="/demo" class="shrink-0 press text-sm font-bold text-[var(--brand)] hover:text-[var(--brand-strong)]">View all 12 →</a>
+      </div>
+      <div class="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4">
+        {FACEBOOK_DEMO_PRODUCTS.slice(0, 4).map((product) => (
+          <a href={`/demo/${product.slug}`} class="group block overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] press">
+            <div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">
+              <img
+                src={product.imageUrl}
+                alt={`${product.title} — photo from Zabir Boutiques Facebook page`}
+                width="400"
+                height="500"
+                loading="lazy"
+                decoding="async"
+                class="h-full w-full object-cover transition-transform duration-500 will-change-transform group-hover:scale-105"
+              />
+            </div>
+            <div class="p-3">
+              <h3 class="line-clamp-1 text-[13px] font-semibold text-[var(--ink)]">{product.title}</h3>
+              <p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--brand)]">Demo — view only</p>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
   <!-- Categories -->
   <section class="py-8 md:py-12">
     <div class="mb-5">
@@ -190,8 +228,8 @@ const websiteSchema = {
           <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand)]">Visit us</p>
           <h2 class="font-heading mt-1 text-xl sm:text-2xl font-extrabold tracking-tight">Trusted local presence</h2>
           <p class="mt-2 max-w-lg text-sm leading-relaxed text-[var(--muted)]">
-            10 (Ground Floor), A.K Famous Tower, Rankin Street, Wari, Dhaka — near Aarong Building.
-            Call or WhatsApp +880 1985-516000 before pickup or urgent delivery.
+            Shop 10 (Ground Floor), A.K Famous Tower, 41 Rankin Street, Wari, Dhaka-1203 [Aarong Building].
+            Call +880 1968-551989 or WhatsApp +880 1985-516000 before pickup or urgent delivery.
           </p>
           <div class="mt-4 flex flex-wrap gap-2">
             <a href="https://www.facebook.com/zabirboutiques" class="press tap-44 inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 h-10 text-xs font-bold text-[var(--brand)] hover:border-[var(--brand)] hover:bg-[var(--brand-light)]">

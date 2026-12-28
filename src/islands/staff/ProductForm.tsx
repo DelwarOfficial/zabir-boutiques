@@ -164,7 +164,7 @@ export default function ProductForm() {
         </p>
         <div className="flex [gap:0.5rem] justify-center flex-wrap">
           <a href={`/staff/products/${form.slug || result.productId}/edit`}
-            className="[padding:0.5rem_1.2rem] [font-size:0.85rem] [font-weight:600] [border-radius:6px] [background:#6366f1] [color:#fff] no-underline">
+            className="[padding:0.5rem_1.2rem] [font-size:0.85rem] [font-weight:600] [border-radius:6px] [background:var(--brand)] [color:#fff] no-underline">
             Edit Product
           </a>
           <button onClick={() => window.location.reload()}
@@ -271,7 +271,7 @@ export default function ProductForm() {
           <div className={`${sectionHeadClass} flex justify-between items-center`}>
             <span>Variants ({variants.length})</span>
             <button onClick={addVariant}
-              className="flex items-center [gap:0.3rem] [padding:0.35rem_0.7rem] [font-size:0.78rem] [font-weight:600] cursor-pointer [border:1px_solid_#6366f1] [border-radius:6px] [background:#6366f1] [color:#fff]">
+              className="flex items-center [gap:0.3rem] [padding:0.35rem_0.7rem] [font-size:0.78rem] [font-weight:600] cursor-pointer [border:1px_solid_var(--brand)] [border-radius:6px] [background:var(--brand)] [color:#fff]">
               <PlusIcon /> Add Variant
             </button>
           </div>
@@ -297,7 +297,7 @@ export default function ProductForm() {
                           maxLength={100}
                           className="[width:110px] [padding:0.3rem_0.4rem] [font-size:0.75rem] [border:1px_solid_#d1d5db] [border-radius:4px] font-mono [outline:none]" />
                         <button onClick={() => autoFillSku(i)} title="Auto-fill SKU from slug+size+color"
-                          className="[padding:0.2rem] cursor-pointer [border:none] [background:none] [color:#6366f1] [font-size:0.7rem]">
+                          className="[padding:0.2rem] cursor-pointer [border:none] [background:none] [color:var(--brand)] [font-size:0.7rem]">
                           ↻
                         </button>
                       </div>
@@ -334,7 +334,7 @@ export default function ProductForm() {
           {/* ───── ACTIONS ───── */}
           <div className="[margin-top:1.25rem] [padding-top:0.75rem] [border-top:1px_solid_#e5e7eb] flex justify-end [gap:0.5rem]">
             <button onClick={() => { setError(''); setStep('review'); }}
-              className="[padding:0.55rem_1.2rem] [font-size:0.85rem] [font-weight:600] cursor-pointer [border:none] [border-radius:6px] [background:#6366f1] [color:#fff]">
+              className="[padding:0.55rem_1.2rem] [font-size:0.85rem] [font-weight:600] cursor-pointer [border:none] [border-radius:6px] [background:var(--brand)] [color:#fff]">
               Review &amp; Confirm
             </button>
           </div>

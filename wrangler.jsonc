@@ -63,12 +63,6 @@
     { "binding": "REPORTS", "bucket_name": "zabir-reports" }
   ],
 
-  // ── Workers AI ─────────────────────────────────────────────────────
-  "ai": {
-    "binding": "AI",
-    "remote": true
-  },
-
   // ── Analytics Engine ───────────────────────────────────────────────
   // Business metrics, AI cost, WAF events, money-tampering detection, and
   // rate-limit errors are written here via env.ANALYTICS.writeDataPoint.

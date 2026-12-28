@@ -5,25 +5,25 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: Georgia, "Times New Roman", serif;
 
-  /* Brand (from existing) */
-  --color-brand: #bc1545;
-  --color-brand-strong: #8a0c2f;
-  --color-brand-light: #ffeef2;
-  --color-accent: #a16207; /* alias for legacy admin pages */
-  --color-text: #1c1917; /* alias */
+  /* Brand — Black/Gold/White theme (deep gold, AA on white) */
+  --color-brand: #8a5a12;
+  --color-brand-strong: #7c4a12;
+  --color-brand-light: #faf3e3;
+  --color-accent: #8a5a12; /* alias for legacy admin pages */
+  --color-text: #171717; /* alias */
 
   /* Semantic design tokens (light) — now usable as Tailwind classes: bg-surface, text-ink, border-line, etc. */
-  --color-bg: #faf9f7;
-  --color-bg-subtle: #f5f3f0;
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f7f7f7;
   --color-surface: #ffffff;
-  --color-surface-soft: #f7f5f2;
+  --color-surface-soft: #f4f4f5;
   --color-surface-raised: #ffffff;
-  --color-ink: #1c1917;
-  --color-ink-secondary: #44403c;
-  --color-muted: #78716c;
-  --color-muted-soft: #a8a29e;
-  --color-line: #e7e5e4;
-  --color-line-soft: #f0eeec;
+  --color-ink: #171717;
+  --color-ink-secondary: #404040;
+  --color-muted: #737373;
+  --color-muted-soft: #a3a3a3;
+  --color-line: #e5e5e5;
+  --color-line-soft: #f0f0f0;
   /* Semantic text tokens: darkened so small text on the token's own 10%
      tint passes WCAG AA (4.5:1) — e.g. #16a34a on its tint was only 2.96:1. */
   --color-danger: #b91c1c;
@@ -61,49 +61,49 @@
 
 /* ─── Semantic Design Tokens (Light) ─── */
 :root {
-  --bg: #faf9f7;
-  --bg-subtle: #f5f3f0;
+  --bg: #ffffff;
+  --bg-subtle: #f7f7f7;
   --surface: #ffffff;
-  --surface-soft: #f7f5f2;
+  --surface-soft: #f4f4f5;
   --surface-raised: #ffffff;
-  --ink: #1c1917;
-  --ink-secondary: #44403c;
-  --muted: #78716c;
-  --muted-soft: #a8a29e;
-  --brand: #bc1545;
-  --brand-strong: #8a0c2f;
-  --brand-light: #ffeef2;
-  --brand-glow: rgba(188, 21, 69, 0.08);
-  --line: #e7e5e4;
-  --line-soft: #f0eeec;
+  --ink: #171717;
+  --ink-secondary: #404040;
+  --muted: #737373;
+  --muted-soft: #a3a3a3;
+  --brand: #8a5a12;
+  --brand-strong: #7c4a12;
+  --brand-light: #faf3e3;
+  --brand-glow: rgba(138, 90, 18, 0.08);
+  --line: #e5e5e5;
+  --line-soft: #f0f0f0;
   --danger: #dc2626;
   --success: #16a34a;
   --overlay: rgba(0, 0, 0, 0.4);
-  --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.04);
-  --shadow-md: 0 4px 20px rgba(28, 25, 23, 0.06);
-  --shadow-lg: 0 8px 40px rgba(28, 25, 23, 0.08);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.09);
   color-scheme: light;
 }
 
 /* ─── Semantic Design Tokens (Dark) ─── */
 [data-theme="dark"] {
-  --bg: #1a1816;
-  --bg-subtle: #211f1c;
-  --surface: #262320;
-  --surface-soft: #2e2b27;
-  --surface-raised: #333029;
-  --ink: #f5f5f4;
-  --ink-secondary: #d6d3d1;
-  --muted: #a8a29e;
-  --muted-soft: #78716c;
-  --brand: #f43f5e;
-  --brand-strong: #fda4af;
-  --brand-light: rgba(244, 63, 94, 0.12);
-  --accent: #f43f5e;
-  --text: #f5f5f4;
-  --brand-glow: rgba(244, 63, 94, 0.1);
-  --line: #3d3832;
-  --line-soft: #302c27;
+  --bg: #171717;
+  --bg-subtle: #1f1f1f;
+  --surface: #262626;
+  --surface-soft: #2e2e2e;
+  --surface-raised: #333333;
+  --ink: #f5f5f5;
+  --ink-secondary: #d4d4d4;
+  --muted: #a3a3a3;
+  --muted-soft: #737373;
+  --brand: #d9b26a;
+  --brand-strong: #e3c07f;
+  --brand-light: rgba(217, 178, 106, 0.12);
+  --accent: #d9b26a;
+  --text: #f5f5f5;
+  --brand-glow: rgba(217, 178, 106, 0.1);
+  --line: #3a3a3a;
+  --line-soft: #2c2c2c;
   --danger: #ef4444;
   --success: #22c55e;
   --overlay: rgba(0, 0, 0, 0.6);
@@ -113,17 +113,21 @@
   color-scheme: dark;
 
   /* Also register dark tokens in theme for class usage */
-  --color-bg: #1a1816;
-  --color-bg-subtle: #211f1c;
-  --color-surface: #262320;
-  --color-surface-soft: #2e2b27;
-  --color-surface-raised: #333029;
-  --color-ink: #f5f5f4;
-  --color-ink-secondary: #d6d3d1;
-  --color-muted: #a8a29e;
-  --color-muted-soft: #78716c;
-  --color-line: #3d3832;
-  --color-line-soft: #302c27;
+  --color-bg: #171717;
+  --color-bg-subtle: #1f1f1f;
+  --color-surface: #262626;
+  --color-surface-soft: #2e2e2e;
+  --color-surface-raised: #333333;
+  --color-ink: #f5f5f5;
+  --color-ink-secondary: #d4d4d4;
+  --color-muted: #a3a3a3;
+  --color-muted-soft: #737373;
+  --color-line: #3a3a3a;
+  --color-line-soft: #2c2c2c;
+  --color-brand: #d9b26a;
+  --color-brand-strong: #e3c07f;
+  --color-brand-light: rgba(217, 178, 106, 0.12);
+  --color-accent: #d9b26a;
   /* Dark-mode counterparts: lightened so small text on a 10% tint over the
      dark surface still passes 4.5:1 (#ef4444/#ea580c on tint were ~3.8-3.9:1). */
   --color-danger: #f87171;

@@ -1,18 +1,24 @@
+/*
+ * Zabir Boutiques theme: Black / Gold / White.
+ * Gold is deep bronze-gold for text/buttons on white (AA-checked) and
+ * bright gold on dark surfaces. Neutrals are pure black/white/grey —
+ * warmth comes only from the gold accent.
+ */
 :root {
   /* Storefront Design Tokens - Light Mode */
-  --brand-storefront: #bc1545;
-  --brand-storefront-hover: #8a0c2f;
-  --brand-storefront-light: #ffeef2;
-  --brand-storefront-glow: rgba(188, 21, 69, 0.08);
+  --brand-storefront: #8a5a12;
+  --brand-storefront-hover: #7c4a12;
+  --brand-storefront-light: #faf3e3;
+  --brand-storefront-glow: rgba(138, 90, 18, 0.08);
 
-  --bg-storefront: #faf9f7;
-  --bg-storefront-subtle: #f5f3f0;
+  --bg-storefront: #ffffff;
+  --bg-storefront-subtle: #f7f7f7;
   --surface-storefront: #ffffff;
-  --surface-storefront-soft: #f7f5f2;
-  --ink-storefront: #1c1917;
-  --ink-storefront-secondary: #44403c;
-  --border-storefront: #e7e5e4;
-  --border-storefront-soft: #f0eeec;
+  --surface-storefront-soft: #f4f4f5;
+  --ink-storefront: #171717;
+  --ink-storefront-secondary: #404040;
+  --border-storefront: #e5e5e5;
+  --border-storefront-soft: #f0f0f0;
 
   --success-storefront: #16a34a;
   --danger-storefront: #dc2626;
@@ -22,26 +28,26 @@
   --radius-storefront-md: 0.75rem;
   --radius-storefront-lg: 1.125rem;
 
-  --shadow-storefront-sm: 0 1px 3px rgba(28, 25, 23, 0.04);
-  --shadow-storefront-md: 0 4px 20px rgba(28, 25, 23, 0.06);
-  --shadow-storefront-lg: 0 8px 40px rgba(28, 25, 23, 0.08);
+  --shadow-storefront-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-storefront-md: 0 4px 20px rgba(0, 0, 0, 0.07);
+  --shadow-storefront-lg: 0 8px 40px rgba(0, 0, 0, 0.09);
 }
 
 [data-theme="dark"] {
   /* Storefront Design Tokens - Dark Mode */
-  --brand-storefront: #f43f5e;
-  --brand-storefront-hover: #fda4af;
-  --brand-storefront-light: rgba(244, 63, 94, 0.12);
-  --brand-storefront-glow: rgba(244, 63, 94, 0.1);
+  --brand-storefront: #d9b26a;
+  --brand-storefront-hover: #e3c07f;
+  --brand-storefront-light: rgba(217, 178, 106, 0.12);
+  --brand-storefront-glow: rgba(217, 178, 106, 0.1);
 
-  --bg-storefront: #1a1816;
-  --bg-storefront-subtle: #211f1c;
-  --surface-storefront: #262320;
-  --surface-storefront-soft: #2e2b27;
-  --ink-storefront: #f5f5f4;
-  --ink-storefront-secondary: #d6d3d1;
-  --border-storefront: #3d3832;
-  --border-storefront-soft: #302c27;
+  --bg-storefront: #171717;
+  --bg-storefront-subtle: #1f1f1f;
+  --surface-storefront: #262626;
+  --surface-storefront-soft: #2e2e2e;
+  --ink-storefront: #f5f5f5;
+  --ink-storefront-secondary: #d4d4d4;
+  --border-storefront: #3a3a3a;
+  --border-storefront-soft: #2c2c2c;
 
   --success-storefront: #22c55e;
   --danger-storefront: #ef4444;

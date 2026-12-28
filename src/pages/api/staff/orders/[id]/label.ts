@@ -60,8 +60,8 @@ export async function GET(context: APIContext): Promise<Response> {
     balancePaisa: order.balance_paisa,
     paymentStatus: order.payment_status,
     storeName: 'Zabir Boutiques',
-    storeAddress: 'Wari, Dhaka',
-    storePhone: '+880 1985-516000',
+    storeAddress: 'Shop 10 (Ground Floor), A.K Famous Tower, 41 Rankin Street, Wari, Dhaka-1203 [Aarong Building]',
+    storePhone: '+880 1968-551989',
   };
 
   if (provider) {
@@ -127,7 +127,7 @@ export async function GET(context: APIContext): Promise<Response> {
       <div class="status">${escapeHtml(paymentLabel)}</div>
     </div>
   </div>
-  <div class="footer">Zabir Boutiques — Wari, Dhaka — +880 1985-516000</div>
+  <div class="footer">Zabir Boutiques — Wari, Dhaka — +880 1968-551989</div>
 </div>
 <script>window.print();</script>
 </body>

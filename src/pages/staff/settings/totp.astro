@@ -24,7 +24,7 @@ let pending = '';
 if (!totpEnabled) {
   const generated = generateTotpSecret(email);
   secret = generated.secret;
-  qrDataUrl = await QRCode.toDataURL(generated.uri, { width: 280, margin: 1.5, color: { dark: "#1a1816", light: "#0000" } });
+  qrDataUrl = await QRCode.toDataURL(generated.uri, { width: 280, margin: 1.5, color: { dark: "#171717", light: "#0000" } });
   pending = await createPendingTotpEnvelope(user!.id, secret, env);
 }
 ---

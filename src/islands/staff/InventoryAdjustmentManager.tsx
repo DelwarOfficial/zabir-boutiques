@@ -180,11 +180,11 @@ export default function InventoryAdjustmentManager() {
       {/* Tab bar */}
       <div className="flex [gap:0] [border-bottom:2px_solid_var(--line,_#e5e7eb)] [margin-bottom:1rem]">
         <button onClick={() => setTab('variants')}
-          className={`[padding:0.6rem_1.2rem] [font-size:0.85rem] [font-weight:600] cursor-pointer [border:none] [background:none] [margin-bottom:-2px] ${tab === 'variants' ? '[border-bottom:2px_solid_var(--brand,_#6366f1)] [color:var(--brand,_#6366f1)]' : '[border-bottom:2px_solid_transparent] [color:var(--muted,_#6b7280)]'}`}>
+          className={`[padding:0.6rem_1.2rem] [font-size:0.85rem] [font-weight:600] cursor-pointer [border:none] [background:none] [margin-bottom:-2px] ${tab === 'variants' ? '[border-bottom:2px_solid_var(--brand,_#8a5a12)] [color:var(--brand,_#8a5a12)]' : '[border-bottom:2px_solid_transparent] [color:var(--muted,_#6b7280)]'}`}>
           Variants
         </button>
         <button onClick={() => setTab('movements')}
-          className={`[padding:0.6rem_1.2rem] [font-size:0.85rem] [font-weight:600] cursor-pointer [border:none] [background:none] [margin-bottom:-2px] ${tab === 'movements' ? '[border-bottom:2px_solid_var(--brand,_#6366f1)] [color:var(--brand,_#6366f1)]' : '[border-bottom:2px_solid_transparent] [color:var(--muted,_#6b7280)]'}`}>
+          className={`[padding:0.6rem_1.2rem] [font-size:0.85rem] [font-weight:600] cursor-pointer [border:none] [background:none] [margin-bottom:-2px] ${tab === 'movements' ? '[border-bottom:2px_solid_var(--brand,_#8a5a12)] [color:var(--brand,_#8a5a12)]' : '[border-bottom:2px_solid_transparent] [color:var(--muted,_#6b7280)]'}`}>
           Movement Log
         </button>
       </div>
@@ -205,7 +205,7 @@ export default function InventoryAdjustmentManager() {
               />
             </div>
             <button onClick={() => fetchVariants(1)}
-              className="[padding:0.45rem_0.9rem] [font-size:0.8rem] [font-weight:600] cursor-pointer [border:1px_solid_var(--brand,_#6366f1)] [border-radius:6px] [background:var(--brand,_#6366f1)] [color:#fff]">
+              className="[padding:0.45rem_0.9rem] [font-size:0.8rem] [font-weight:600] cursor-pointer [border:1px_solid_var(--brand,_#8a5a12)] [border-radius:6px] [background:var(--brand,_#8a5a12)] [color:#fff]">
               Search
             </button>
           </div>
@@ -236,7 +236,7 @@ export default function InventoryAdjustmentManager() {
                   <tr><td colSpan={7} className="[padding:2rem] text-center [color:var(--muted,_#6b7280)]">No variants found.</td></tr>
                 ) : variants.map(v => (
                   <tr key={v.id} className="[border-top:1px_solid_var(--line-soft,_#f3f4f6)]">
-                    <td className="[padding:0.5rem_0.6rem] [font-weight:500] [color:var(--brand,_#6366f1)]">{v.productName}</td>
+                    <td className="[padding:0.5rem_0.6rem] [font-weight:500] [color:var(--brand,_#8a5a12)]">{v.productName}</td>
                     <td className="[padding:0.5rem_0.6rem] font-mono [font-size:0.75rem]">{v.sku}</td>
                     <td className="[padding:0.5rem_0.6rem] [color:var(--muted,_#6b7280)]">{[v.size, v.color].filter(Boolean).join(' / ') || '—'}</td>
                     <td className={`[padding:0.5rem_0.6rem] text-right [font-weight:600] ${v.quantity === 0 ? '[color:#dc2626]' : '[color:#92400e]'}`}>{v.quantity}</td>
@@ -244,7 +244,7 @@ export default function InventoryAdjustmentManager() {
                     <td className={`[padding:0.5rem_0.6rem] text-right [font-weight:600] ${v.available <= 0 ? '[color:#dc2626]' : v.available <= 5 ? '[color:#f59e0b]' : '[color:#16a34a]'}`}>{v.available}</td>
                     <td className="[padding:0.5rem_0.6rem] text-right">
                       <button onClick={() => openAdjust(v)}
-                        className="[padding:0.3rem_0.7rem] [font-size:0.75rem] [font-weight:600] cursor-pointer [border:1px_solid_var(--brand,_#6366f1)] [border-radius:5px] [background:var(--brand,_#6366f1)] [color:#fff]">
+                        className="[padding:0.3rem_0.7rem] [font-size:0.75rem] [font-weight:600] cursor-pointer [border:1px_solid_var(--brand,_#8a5a12)] [border-radius:5px] [background:var(--brand,_#8a5a12)] [color:#fff]">
                         Adjust
                       </button>
                     </td>
@@ -285,7 +285,7 @@ export default function InventoryAdjustmentManager() {
               ))}
             </select>
             <button onClick={() => fetchMovements(1)}
-              className="[padding:0.4rem_0.8rem] [font-size:0.8rem] [font-weight:600] cursor-pointer [border:1px_solid_var(--brand,_#6366f1)] [border-radius:6px] [background:var(--brand,_#6366f1)] [color:#fff]">
+              className="[padding:0.4rem_0.8rem] [font-size:0.8rem] [font-weight:600] cursor-pointer [border:1px_solid_var(--brand,_#8a5a12)] [border-radius:6px] [background:var(--brand,_#8a5a12)] [color:#fff]">
               Filter
             </button>
           </div>
@@ -494,7 +494,7 @@ export default function InventoryAdjustmentManager() {
               {!confirmStep ? (
                 <button onClick={() => { if (delta === 0) { setAdjError('Adjustment amount cannot be zero'); return; } setConfirmStep(true); setAdjError(''); }}
                   disabled={delta === 0}
-                  className={`[padding:0.45rem_0.9rem] [font-size:0.8rem] [border:none] [border-radius:6px] [font-weight:600] ${delta !== 0 ? '[cursor:pointer] [background:var(--brand,_#6366f1)] [color:#fff]' : '[cursor:default] [background:#d1d5db] [color:#9ca3af]'}`}>
+                  className={`[padding:0.45rem_0.9rem] [font-size:0.8rem] [border:none] [border-radius:6px] [font-weight:600] ${delta !== 0 ? '[cursor:pointer] [background:var(--brand,_#8a5a12)] [color:#fff]' : '[cursor:default] [background:#d1d5db] [color:#9ca3af]'}`}>
                   Continue
                 </button>
               ) : (
@@ -521,7 +521,7 @@ export default function InventoryAdjustmentManager() {
               {adjSuccess.previousStock} → {adjSuccess.newStock} ({adjSuccess.delta > 0 ? '+' : ''}{adjSuccess.delta})
             </p>
             <button onClick={closeAdjust}
-              className="[margin-top:1rem] [padding:0.5rem_1.5rem] [font-size:0.85rem] cursor-pointer [border:none] [border-radius:6px] [background:var(--brand,_#6366f1)] [color:#fff] [font-weight:600]">
+              className="[margin-top:1rem] [padding:0.5rem_1.5rem] [font-size:0.85rem] cursor-pointer [border:none] [border-radius:6px] [background:var(--brand,_#8a5a12)] [color:#fff] [font-weight:600]">
               Done
             </button>
           </div>

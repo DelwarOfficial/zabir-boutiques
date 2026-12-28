@@ -4,12 +4,15 @@ import { CartContent } from "@/islands/CartContent";
 import { env } from "cloudflare:workers";
 
 let shippingCost: number | undefined;
+let freeDeliveryThresholdPaisa: number | undefined;
 try {
   const row = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'delivery_inside_dhaka_paisa'`).first<{ value: string }>();
   if (row) { const v = Number(row.value); if (Number.isSafeInteger(v) && v >= 0) shippingCost = v; }
+  const threshold = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'commerce.free_delivery_threshold_paisa'`).first<{ value: string }>();
+  if (threshold) { const v = Number(threshold.value); if (Number.isSafeInteger(v) && v >= 0) freeDeliveryThresholdPaisa = v; }
 } catch {}
 ---
 
 <RootLayout title="Shopping Cart | Zabir Boutiques">
-  <CartContent client:load shippingCost={shippingCost} />
+  <CartContent client:load shippingCost={shippingCost} freeDeliveryThresholdPaisa={freeDeliveryThresholdPaisa} />
 </RootLayout>

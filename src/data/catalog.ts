@@ -1,4 +1,5 @@
 import { DEMO_PRODUCTS, type DemoProduct } from './demo-products';
+import { FACEBOOK_ALBUM_PRODUCTS } from './facebook-demo-products';
 import { STORE_TAXONOMY, type StoreCategory } from './category-taxonomy';
 
 type CategorySnapshot = {
@@ -67,8 +68,13 @@ const validProductSnapshot = productSnapshot?.every(row =>
   Number.isSafeInteger(row.available_quantity)
 );
 
+// Dev fallback: real snapshot (production) or placeholder + Facebook-photo
+// demo products for live category testing. Demo items carry isDemo: true —
+// no order affordances anywhere (ProductCard/PDP render a demo chip instead).
+const DEV_FALLBACK_PRODUCTS: DemoProduct[] = [...DEMO_PRODUCTS, ...FACEBOOK_ALBUM_PRODUCTS];
+
 export const CATALOG_CATEGORIES = categorySnapshot?.length && validCategorySnapshot ? categoriesFromSnapshot(categorySnapshot) : STORE_TAXONOMY;
-export const CATALOG_PRODUCTS = productSnapshot?.length && validProductSnapshot ? productsFromSnapshot(productSnapshot) : DEMO_PRODUCTS;
+export const CATALOG_PRODUCTS = productSnapshot?.length && validProductSnapshot ? productsFromSnapshot(productSnapshot) : DEV_FALLBACK_PRODUCTS;
 
 export function productsForCatalogCategory(categorySlug: string) {
   return CATALOG_PRODUCTS.filter((product) => product.categorySlug === categorySlug || product.subcategorySlug === categorySlug);

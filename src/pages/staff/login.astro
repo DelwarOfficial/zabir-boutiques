@@ -17,22 +17,22 @@ const cspNonce = Astro.locals.cspNonce;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.ico" />
-    <meta name="theme-color" content="#faf9f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1a1816" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)" />
     <title>Staff Login — Zabir Boutiques</title>
     {TURNSTILE_SITE_KEY ? (
       <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer nonce={cspNonce}></script>
     ) : null}
     <style is:global>
       :root {
-        --bg: #f5f4f0; --surface: #fff; --line: #e6e3dd; --ink: #1a1816;
-        --ink-secondary: #6b6560; --muted: #9c9490; --brand: #b8860b; --brand-hover: #a0750a;
-        --success: #16a34a; --error: #dc2626; --step-active: #b8860b; --step-done: #16a34a;
+        --bg: #ffffff; --surface: #fff; --line: #e5e5e5; --ink: #171717;
+        --ink-secondary: #404040; --muted: #737373; --brand: #8a5a12; --brand-hover: #7c4a12;
+        --success: #16a34a; --error: #dc2626; --step-active: #8a5a12; --step-done: #16a34a;
       }
       [data-theme="dark"] {
-        --bg: #12100e; --surface: #1e1c1a; --line: #2d2926; --ink: #e8e4df;
-        --ink-secondary: #9c9490; --muted: #6b6560; --brand: #d4a017; --brand-hover: #c4940e;
-        --success: #22c55e; --error: #ef4444; --step-active: #d4a017; --step-done: #22c55e;
+        --bg: #171717; --surface: #262626; --line: #3a3a3a; --ink: #f5f5f5;
+        --ink-secondary: #a3a3a3; --muted: #737373; --brand: #d9b26a; --brand-hover: #e3c07f;
+        --success: #22c55e; --error: #ef4444; --step-active: #d9b26a; --step-done: #22c55e;
       }
       *, *::before, *::after { box-sizing: border-box; }
       body {
@@ -41,7 +41,7 @@ const cspNonce = Astro.locals.cspNonce;
         display:flex; align-items:center; justify-content:center;
         min-height:100vh; -webkit-font-smoothing: antialiased;
       }
-      input:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(184,134,11,0.15); }
+      input:focus { border-color: var(--brand) !important; box-shadow: 0 0 0 3px rgba(138,90,18,0.15); }
       .step-indicator { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:1.5rem; }
       .step-dot { width:8px; height:8px; border-radius:50%; background:var(--line); transition:all 0.3s; }
       .step-dot.active { background:var(--step-active); transform:scale(1.3); }
@@ -55,8 +55,8 @@ const cspNonce = Astro.locals.cspNonce;
       .digit-box { width:48px; height:56px; text-align:center; font-size:1.5rem; font-weight:700;
         border:2px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink);
         outline:none; transition:all 0.15s; caret-color:var(--brand); }
-      .digit-box:focus { border-color:var(--brand); box-shadow:0 0 0 3px rgba(184,134,11,0.15); transform:translateY(-2px); }
-      .digit-box.filled { border-color:var(--brand); background:rgba(184,134,11,0.06); }
+      .digit-box:focus { border-color:var(--brand); box-shadow:0 0 0 3px rgba(138,90,18,0.15); transform:translateY(-2px); }
+      .digit-box.filled { border-color:var(--brand); background:rgba(138,90,18,0.06); }
       .pulse { animation:pulse 0.3s ease; }
       @keyframes pulse { 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
       .shake { animation:shake 0.3s ease; }

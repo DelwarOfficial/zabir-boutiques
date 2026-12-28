@@ -11,6 +11,8 @@ export type DemoProduct = {
   variantId: string;
   variantLabel: string;
   availableQuantity: number;
+  /** True for Facebook-photo demo items: catalog surfaces show a demo chip and no order affordances. */
+  isDemo?: boolean;
 };
 
 export const DEMO_PRODUCTS: DemoProduct[] = [

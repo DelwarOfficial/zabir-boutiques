@@ -13,13 +13,14 @@ export function getStaticPaths() {
 }
 
 const { product } = Astro.props;
+const isDemo = product.isDemo === true;
 const lowStock = product.availableQuantity > 0 && product.availableQuantity <= 3;
 const outOfStock = product.availableQuantity <= 0;
 const SITE = Astro.site?.origin ?? "https://zabirboutiques.com";
 const ogImage = ogImageFromProduct(product.imageUrl, SITE);
 
-// Generate dummy gallery images for showcase
-const galleryImages = [
+// Demo products show only their own Facebook photo — never unrelated placeholders.
+const galleryImages = isDemo ? [product.imageUrl] : [
   product.imageUrl,
   "/assets/product-pakistani.svg",
   "/assets/product-indian.svg"
@@ -54,17 +55,17 @@ const breadcrumbJsonLd = JSON.stringify({
 ---
 
 <RootLayout title={`${product.title} | Zabir Boutiques`} activeCategory={product.categorySlug} ogImage={ogImage} description={product.title}>
-  <script type="application/ld+json" set:html={productJsonLd} />
+  {!isDemo && <script type="application/ld+json" set:html={productJsonLd} />}
   <script type="application/ld+json" set:html={breadcrumbJsonLd} />
   
   <article class="grid gap-5 md:grid-cols-[0.9fr_1fr] fade-up">
     <!-- Left: Gallery Island -->
-    <div class="md:sticky md:top-32 self-start">
+    <div class="md:sticky md:top-32 self-start min-w-0">
       <ProductGallery client:idle imageUrls={galleryImages} title={product.title} />
     </div>
 
     <!-- Right: Product info -->
-    <div class="md:py-2">
+    <div class="md:py-2 min-w-0">
       <nav class="text-[11px] uppercase tracking-[0.18em] font-bold text-[var(--muted)]" aria-label="Breadcrumb">
         <a href="/" class="hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
         <a href={`/categories/${product.categorySlug}`} class="hover:text-[var(--brand-storefront)]">{product.categorySlug.replace(/-/g, " ")}</a>
@@ -80,7 +81,14 @@ const breadcrumbJsonLd = JSON.stringify({
         {outOfStock ? "Out of stock" : lowStock ? `Only ${product.availableQuantity} in stock — order soon` : `${product.availableQuantity} in stock`}
       </p>
 
+      {isDemo && (
+        <p class="mt-3 rounded-xl border border-[var(--border-storefront)] bg-[var(--brand-light)] p-3 text-xs font-semibold text-[var(--brand-storefront)]">
+          Demo product — assembled from our Facebook page for live testing. Not orderable; details are placeholders.
+        </p>
+      )}
+
       <!-- Variant Selector Island -->
+      {!isDemo && (
       <VariantSelector 
         client:idle 
         productId={product.id}
@@ -89,7 +97,9 @@ const breadcrumbJsonLd = JSON.stringify({
         basePricePaisa={product.pricePaisa}
         baseAvailableQuantity={product.availableQuantity}
       />
+      )}
 
+      {!isDemo && (
       <div class="mt-6 hidden md:grid grid-cols-2 gap-4">
         <button
           type="button"
@@ -108,6 +118,7 @@ const breadcrumbJsonLd = JSON.stringify({
           <span>Buy Now</span>
         </a>
       </div>
+      )}
 
       <div class="mt-8 grid gap-3 text-sm leading-6 text-[var(--muted)] stagger">
         <p class="shell-card p-3.5 flex gap-2 items-start text-xs">
@@ -129,6 +140,7 @@ const breadcrumbJsonLd = JSON.stringify({
   </article>
 
   <!-- Mobile Sticky Bottom CTA -->
+  {!isDemo && (
   <div class="sticky-cta md:hidden">
     <div class="flex items-center gap-3">
       <div class="min-w-0 flex-1">
@@ -159,6 +171,7 @@ const breadcrumbJsonLd = JSON.stringify({
       </div>
     </div>
   </div>
+  )}
 
   <script is:inline define:vars={{ product }}>
     (function() {
