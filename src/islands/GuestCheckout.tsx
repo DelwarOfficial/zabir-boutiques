@@ -454,8 +454,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               placeholder="017XXXXXXXX"
               autoComplete="tel"
               className="control sm:max-w-xs"
-              aria-label="Phone used for a previous order"
-            />
+              aria-label="Phone used for a previous order"            />
             <button type="button" onClick={startExpress} disabled={expressPending} className="press tap-44 inline-flex h-11 items-center rounded-full border border-[var(--brand)] px-5 text-sm font-bold text-[var(--brand)] disabled:opacity-50">
               {expressPending ? "Sending…" : "Send code"}
             </button>
@@ -496,6 +495,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   onChange={(event) => setPhone(event.target.value)}
                   inputMode="tel"
                   autoComplete="tel"
+                  aria-label="Customer phone"
                   placeholder="017XXXXXXXX"
                 />
                 <span className={`mt-1 block text-xs font-semibold ${normalizedPhone.ok ? "text-[var(--success)]" : phone ? "text-[var(--danger)]" : "text-[var(--muted)]"}`}>

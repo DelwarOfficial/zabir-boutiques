@@ -47,12 +47,15 @@ describe('upsertCustomerFromOrder (C1)', () => {
 });
 
 describe('customers migration + wiring (C1)', () => {
-  it('migration 0073 exists with backfill + rollback', () => {
-    expect(existsSync('db/migrations/0073_customers_backfill.sql')).toBe(true);
+  it('migrations 0073/0074 exist with backfill + rollback', () => {
+    expect(existsSync('db/migrations/0073_customers_table.sql')).toBe(true);
+    expect(existsSync('db/migrations/0074_customers_backfill_seed.sql')).toBe(true);
     expect(existsSync('db/migrations/rollback/0073_rollback_customers_backfill.sql')).toBe(true);
-    const sql = readFileSync('db/migrations/0073_customers_backfill.sql', 'utf8');
-    expect(sql).toContain('CREATE TABLE IF NOT EXISTS customers');
+    expect(existsSync('db/migrations/rollback/0074_rollback_customers_backfill_seed.sql')).toBe(true);
+    const sql = readFileSync('db/migrations/0074_customers_backfill_seed.sql', 'utf8');
     expect(sql).toContain('FROM orders o');
+    const table = readFileSync('db/migrations/0073_customers_table.sql', 'utf8');
+    expect(table).toContain('CREATE TABLE IF NOT EXISTS customers');
   });
   it('checkout imports the upsert', () => {
     expect(readFileSync('src/pages/api/checkout.ts', 'utf8')).toContain('upsertCustomerFromOrder');

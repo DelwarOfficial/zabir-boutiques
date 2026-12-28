@@ -47,8 +47,8 @@ const CART_ITEM = {
 let checkoutResponse: any;
 
 function fillContact() {
+  fireEvent.change(screen.getByLabelText('Customer phone'), { target: { value: '01712345678' } });
   fireEvent.change(screen.getByPlaceholderText('Ayesha Rahman'), { target: { value: 'Ayesha Rahman' } });
-  fireEvent.change(screen.getByPlaceholderText('017XXXXXXXX'), { target: { value: '01712345678' } });
   // N-28: email is required — a COD order can be escalated to partial_prepay
   // and the payment provider rejects a charge without an email.
   fireEvent.change(screen.getByPlaceholderText('ayesha@example.com'), { target: { value: 'ayesha@example.com' } });
