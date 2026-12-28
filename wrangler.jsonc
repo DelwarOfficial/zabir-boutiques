@@ -63,6 +63,13 @@
     { "binding": "REPORTS", "bucket_name": "zabir-reports" }
   ],
 
+  // ── Workers AI ─────────────────────────────────────────────────────
+  // Remote-only binding (always runs on Cloudflare's edge, never locally).
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  },
+
   // ── Analytics Engine ───────────────────────────────────────────────
   // Business metrics, AI cost, WAF events, money-tampering detection, and
   // rate-limit errors are written here via env.ANALYTICS.writeDataPoint.
