@@ -23,6 +23,8 @@ export function trackFunnel(name: FunnelEvent, valueTaka: number): void {
       headers: { 'Content-Type': 'application/json' },
       body: payload,
       keepalive: true,
+    }).catch(() => {
+      // analytics must never break the purchase path
     });
   } catch {
     // analytics must never break the purchase path
