@@ -100,6 +100,17 @@ declare global {
     /** HttpOnly CSRF token injected by StaffLayout (double-submit header value). */
     __ZB_CSRF__?: string;
     showToast?: (message: string, variant?: 'success' | 'error' | 'info', duration?: number) => void;
+    /** Guest-cart local mirror writer, defined by RootLayout's inline shell script. */
+    addItemToLocalCart?: (item: {
+      productId: string;
+      variantId: string;
+      title: string;
+      imageUrl: string;
+      variantLabel: string;
+      unitPricePaisa: number;
+      quantity: number;
+      availableQuantity?: number;
+    }) => void;
   }
 
   namespace App {

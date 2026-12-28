@@ -56,7 +56,7 @@ const products = await d1Query(
      p.id,
      p.slug,
      p.name,
-     parent.slug AS category_slug,
+     COALESCE(parent.slug, c.slug) AS category_slug,
      c.slug AS subcategory_slug,
      COALESCE(v.price_paisa, p.price_paisa) AS price_paisa,
      COALESCE('/cdn-cgi/image/fit=cover,width=512/' || pi.r2_key, NULL) AS image_url,

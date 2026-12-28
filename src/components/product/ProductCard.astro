@@ -64,16 +64,16 @@ const { product, isIsland = false } = Astro.props;
     ) : (
       <button
         type="button"
-        onclick={`window.addItemToLocalCart && window.addItemToLocalCart({
-          productId: '${product.id}',
-          variantId: '${product.variantId}',
-          title: '${product.title.replace(/'/g, "\\'")}',
-          imageUrl: '${product.imageUrl}',
-          variantLabel: '${product.variantLabel}',
-          unitPricePaisa: ${product.pricePaisa},
+        data-add-to-cart={JSON.stringify({
+          productId: product.id,
+          variantId: product.variantId,
+          title: product.title,
+          imageUrl: product.imageUrl,
+          variantLabel: product.variantLabel,
+          unitPricePaisa: product.pricePaisa,
           quantity: 1,
-          availableQuantity: ${product.availableQuantity}
-        })`}
+          availableQuantity: product.availableQuantity,
+        })}
         disabled={product.availableQuantity <= 0}
         class="press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-all duration-200 border border-[var(--border-storefront)] bg-[var(--surface-storefront)] text-[var(--ink-storefront)] hover:border-[var(--brand-storefront)] hover:text-[var(--brand-storefront)] hover:bg-[var(--brand-storefront-light)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       >

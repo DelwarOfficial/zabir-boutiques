@@ -17,9 +17,9 @@ import BrandLogo from "@/components/BrandLogo.astro";
     <!-- Left Menu Trigger & Logo -->
     <div class="flex shrink-0 items-center gap-1 sm:gap-2 min-w-0">
       <!-- Hamburger Menu (Mobile Only) -->
-      <button 
-        type="button" 
-        onclick="window.dispatchEvent(new CustomEvent('zb-menu-open'))"
+      <button
+        type="button"
+        id="header-menu-btn"
          class="tap-44 lg:hidden grid place-items-center rounded-full text-[var(--ink-secondary)] hover:text-[var(--brand-storefront)] transition cursor-pointer"
         aria-label="Open navigation menu"
       >
@@ -127,7 +127,6 @@ import BrandLogo from "@/components/BrandLogo.astro";
       <button 
         id="header-cart-btn"
         type="button"
-        onclick="window.dispatchEvent(new CustomEvent('zb-cart-open'))"
         class="tap-44 relative grid place-items-center rounded-full text-[var(--ink-secondary)] hover:text-[var(--brand-storefront)] transition cursor-pointer"
         aria-label="Open cart drawer"
       >
@@ -144,6 +143,11 @@ import BrandLogo from "@/components/BrandLogo.astro";
     </div>
   </div>
 </header>
+
+<!-- Shell events (menu/cart buttons): external module so strict CSP allows it -->
+<script>
+  import '@/scripts/storefront-events';
+</script>
 
 <script is:inline>
   (function () {

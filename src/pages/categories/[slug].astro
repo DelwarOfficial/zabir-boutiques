@@ -85,7 +85,6 @@ const breadcrumbSchema = {
       <label for="sort-select" class="text-xs font-bold text-[var(--muted)] uppercase tracking-wider">Sort:</label>
       <select 
         id="sort-select" 
-        onchange="const u = new URL(location); u.searchParams.set('sort', this.value); location.href = u.search;"
         class="tap-44 h-11 px-3 text-xs font-bold rounded-lg border border-[var(--border-storefront)] bg-[var(--surface-storefront)] text-[var(--ink-storefront-secondary)] outline-none focus:border-[var(--brand-storefront)] cursor-pointer"
       >
         <option value="newest" selected={sortBy === "newest"}>Newest</option>

@@ -3,7 +3,7 @@
  * Set CLOUDFLARE_VITE_FORCE_LOCAL=true so CI and offline builds do not require `wrangler login`.
  */
 import { execSync } from 'node:child_process';
-import { appendFileSync, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
@@ -14,10 +14,11 @@ execSync('npx astro build', { stdio: 'inherit', env: process.env });
 // Worker middleware, so they previously shipped with no CSP/security
 // headers at all. CSP hash-sources must match the bytes the browser
 // executes, and Astro rewrites inline script whitespace when compiling —
-// so the only trustworthy source is the built HTML itself. Hash every
-// inline <script>/<style> body from dist/client/**/*.html (raw bytes),
-// and union with the plugin's source-derived hashes for SSR pages.
-const hashesPath = 'src/generated/csp-hashes.ts';
+// so the only trustworthy source is the built HTML itself.
+// Cloudflare's _headers caps a single line at 2000 chars, so CSP is
+// emitted per exact path (each page's own served-byte hashes) instead of
+// one site-wide line; the /* section carries only the non-CSP headers so
+// multiple matching rules never emit two conflicting CSP headers.
 const headersPath = 'dist/client/_headers';
 
 function walkHtml(dir, out = []) {
@@ -33,48 +34,35 @@ function sha256Base64(value) {
   return `'sha256-${createHash('sha256').update(Buffer.from(value, 'utf8')).digest('base64')}'`;
 }
 
-const scriptHashes = new Set();
-const styleHashes = new Set();
-if (existsSync('dist/client')) {
+/** dist/client/.../index.html → request paths that serve this file. */
+function urlPathsForFile(file) {
+  const rel = file.slice('dist/client'.length).replace(/\\/g, '/');
+  if (rel === '/index.html') return ['/', '/index.html'];
+  const dir = rel.slice(0, -'/index.html'.length);
+  return [dir, `${dir}/`];
+}
+
+const securityHeaders = [
+  'X-Content-Type-Options: nosniff',
+  'X-Frame-Options: DENY',
+  'Referrer-Policy: strict-origin-when-cross-origin',
+  'Strict-Transport-Security: max-age=31536000; includeSubDomains; preload',
+];
+
+if (existsSync(headersPath) && existsSync('dist/client')) {
   const scriptRe = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
   const styleRe = /<style(?![^>]*\bhref=)[^>]*>([\s\S]*?)<\/style>/gi;
-  for (const file of walkHtml('dist/client')) {
-    const html = readFileSync(file, 'utf8');
-    let m;
-    scriptRe.lastIndex = 0;
-    while ((m = scriptRe.exec(html)) !== null) {
-      if (m[1].trim()) scriptHashes.add(sha256Base64(m[1]));
-    }
-    styleRe.lastIndex = 0;
-    while ((m = styleRe.exec(html)) !== null) {
-      if (m[1].trim()) styleHashes.add(sha256Base64(m[1]));
-    }
-    if (file.endsWith('index.html') && join(file) === join('dist', 'client', 'index.html')) {
-      // served-bytes walk verified separately; no debug output in normal builds
-    }
-  }
-}
-
-if (existsSync(hashesPath) && existsSync(headersPath)) {
-  const source = readFileSync(hashesPath, 'utf8');
-  const section = (name) => {
-    const start = source.indexOf(`export const ${name}`);
-    if (start === -1) return [];
-    const end = source.indexOf('];', start);
-    const body = source.slice(start, end === -1 ? undefined : end);
-    return body.match(/'sha256-[^']+'/g) ?? [];
-  };
-  for (const h of section('CSP_SCRIPT_HASHES')) scriptHashes.add(h);
-  for (const h of section('CSP_STYLE_HASHES')) styleHashes.add(h);
-}
-
-if (existsSync(headersPath)) {
-  const csp = [
+  // Workers assets _headers cannot match the root document via "/" or
+  // "/index.html" (verified in production), so the homepage's served-byte
+  // policy becomes the /* fallback; every other page detaches it and sets
+  // its own per-path policy.
+  const rootFile = join('dist/client', 'index.html');
+  const cspFor = (scriptHashes, styleHashes) => [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-hashes' ${[...scriptHashes].join(' ')}`,
+    `script-src 'self' 'unsafe-hashes' https://static.cloudflareinsights.com ${[...scriptHashes].join(' ')}`,
     `style-src 'self' 'unsafe-hashes' ${[...styleHashes].join(' ')}`,
     "img-src 'self' https://cdn.zabirboutiques.com https://*.r2.dev data: blob:",
-    "connect-src 'self' https://api.uddoktapay.com https://uddoktapay.com https://securepay.sslcommerz.com https://api.fraudbd.com https://api.resend.com https://*.r2.cloudflarestorage.com",
+    "connect-src 'self' https://api.uddoktapay.com https://uddoktapay.com https://securepay.sslcommerz.com https://api.fraudbd.com https://api.resend.com https://*.r2.cloudflarestorage.com https://static.cloudflareinsights.com",
     "frame-src 'self' https://challenges.cloudflare.com https://securepay.sslcommerz.com https://uddoktapay.com",
     "font-src 'self'",
     "object-src 'none'",
@@ -86,6 +74,40 @@ if (existsSync(headersPath)) {
     "frame-ancestors 'none'",
     'upgrade-insecure-requests',
   ].join('; ');
-  appendFileSync(headersPath, `\n/*\n  Content-Security-Policy: ${csp}\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload\n`);
-  console.log(`[build] appended static security headers (${scriptHashes.size} script hashes, ${styleHashes.size} style hashes) to dist/client/_headers`);
+  const emitSection = (paths, csp) => {
+    const lines = paths;
+    const headers = [];
+    if (csp === null) headers.push('! Content-Security-Policy');
+    else headers.push(`Content-Security-Policy: ${csp}`);
+    headers.push(...securityHeaders);
+    appendFileSync(headersPath, `\n${lines.join('\n')}\n${headers.map(h => `  ${h}`).join('\n')}`);
+  };
+  let appended = 0;
+  for (const file of walkHtml('dist/client')) {
+    const html = readFileSync(file, 'utf8');
+    const scriptHashes = new Set();
+    const styleHashes = new Set();
+    let m;
+    scriptRe.lastIndex = 0;
+    while ((m = scriptRe.exec(html)) !== null) {
+      if (m[1].trim()) scriptHashes.add(sha256Base64(m[1]));
+    }
+    styleRe.lastIndex = 0;
+    while ((m = styleRe.exec(html)) !== null) {
+      if (m[1].trim()) styleHashes.add(sha256Base64(m[1]));
+    }
+    const csp = cspFor(scriptHashes, styleHashes);
+    if (csp.length > 2000) {
+      console.warn(`[build] CSP for ${file} exceeds the 2000-char _headers line limit (${csp.length}); skipped — move inline scripts on this page into external files.`);
+      continue;
+    }
+    if (file === rootFile) {
+      appendFileSync(headersPath, `\n/*\n  Content-Security-Policy: ${csp}\n${securityHeaders.map(h => `  ${h}`).join('\n')}`);
+    } else {
+      emitSection(urlPathsForFile(file), null);
+      appendFileSync(headersPath, `\n${urlPathsForFile(file).join('\n')}\n  Content-Security-Policy: ${csp}`);
+    }
+    appended++;
+  }
+  console.log(`[build] appended static security headers for ${appended} page(s) to dist/client/_headers`);
 }

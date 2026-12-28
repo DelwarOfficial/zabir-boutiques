@@ -133,6 +133,10 @@ describe('Facebook album demo products (category fill)', () => {
   });
 
   it('fills category pages in dev via the catalog fallback — look pool stays off category pages', () => {
+    // A production snapshot build writes src/data/products-snapshot.json
+    // (gitignored); when present, the real catalog wins even in dev and
+    // the demo fallback correctly stays out of the way.
+    if (existsSync('src/data/products-snapshot.json')) return;
     const catalogById = new Map(CATALOG_PRODUCTS.map((p) => [p.id, p]));
     for (const product of FACEBOOK_ALBUM_PRODUCTS) {
       const inCatalog = catalogById.get(product.id);
