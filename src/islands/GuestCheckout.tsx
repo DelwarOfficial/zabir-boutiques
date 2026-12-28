@@ -84,9 +84,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: expressPhone, code: expressCode }),
       });
-      const confirmData = await confirmRes.json().catch(() => ({} as any));
-      if (!confirmData.ok || !confirmData.token) {
-        setExpressState({ type: "error", message: confirmData.code === 'EXPIRED' ? 'Code expired — resend.' : confirmData.code === 'TOO_MANY_ATTEMPTS' ? 'Too many attempts.' : 'Wrong code — check and retry.' });
+      const confirmData = (await confirmRes.json().catch(() => null)) as null | { ok?: boolean; token?: string; code?: string };
+      if (!confirmData?.ok || !confirmData.token) {
+        setExpressState({ type: "error", message: confirmData?.code === 'EXPIRED' ? 'Code expired — resend.' : confirmData?.code === 'TOO_MANY_ATTEMPTS' ? 'Too many attempts.' : 'Wrong code — check and retry.' });
         return;
       }
       const profileRes = await fetch("/api/me/checkout-profile", {
