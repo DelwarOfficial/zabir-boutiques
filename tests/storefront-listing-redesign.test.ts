@@ -177,6 +177,11 @@ describe('listing pages', () => {
     expect(read('src/components/product/OtherCollections.astro')).toContain('data-reveal-group');
   });
 
+  it('keep a space between a sentence and the link inside it (Astro drops a line break there)', () => {
+    expect(category).toMatch(/নেই। <a /);
+    expect(category).toMatch(/<span data-filter-name><\/span> · <a /);
+  });
+
   it('give the page a title at display size with a sentence that says what it is, and an action on the first screen', () => {
     const intro = read('src/components/product/CollectionIntro.astro');
     expect(intro).toContain('text-[clamp(');

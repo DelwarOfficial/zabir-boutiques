@@ -88,8 +88,7 @@ const breadcrumbSchema = {
           <h2 id="catalog-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)] scroll-mt-8">পণ্য</h2>
           <p lang="bn" data-reveal class="mt-1 text-base text-[var(--ink)]"><span data-catalog-count>{countText}</span></p>
           <p lang="bn" data-filter-note hidden class="mt-1 text-base text-[var(--ink)]">
-            ফিল্টার: <span data-filter-name></span> ·
-            <a href={`/categories/${category.slug}`} class="tap-44 underline underline-offset-4">ফিল্টার মুছুন</a>
+            ফিল্টার: <span data-filter-name></span> · <a href={`/categories/${category.slug}`} class="tap-44 underline underline-offset-4">ফিল্টার মুছুন</a>
           </p>
         </div>
         <div data-reveal class="flex items-center gap-3">
@@ -105,8 +104,7 @@ const breadcrumbSchema = {
       </div>
 
       <p lang="bn" data-filter-empty hidden class="mt-6 max-w-md text-xl leading-relaxed text-[var(--ink)]">
-        এই ফিল্টারে এখনো কোনো পণ্য নেই।
-        <a href={`/categories/${category.slug}`} class="tap-44 inline-flex items-center underline underline-offset-4">পুরো কালেকশন দেখুন</a>
+        এই ফিল্টারে এখনো কোনো পণ্য নেই। <a href={`/categories/${category.slug}`} class="tap-44 inline-flex items-center underline underline-offset-4">পুরো কালেকশন দেখুন</a>
       </p>
     </section>
   ) : (
