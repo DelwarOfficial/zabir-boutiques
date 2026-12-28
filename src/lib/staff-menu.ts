@@ -21,6 +21,7 @@ const ALL: MenuItem[] = [
   { label: 'Dashboard', href: '/staff', roles: ['owner-tier', 'manager', 'staff', 'viewer'] },
   { label: 'Orders', href: '/staff/orders', roles: ['owner-tier', 'manager', 'staff'] },
   { label: 'Products', href: '/staff/products', roles: ['owner-tier', 'manager'] },
+  { label: 'Reviews', href: '/staff/reviews', roles: ['owner-tier', 'manager'] },
   { label: 'New Product', href: '/staff/products/new', roles: ['owner-tier', 'manager'] },
   { label: 'Inventory', href: '/staff/inventory', roles: ['owner-tier', 'manager'] },
   { label: 'Fraud Review', href: '/staff/fraud', roles: ['owner-tier', 'manager'] },

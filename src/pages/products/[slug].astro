@@ -13,6 +13,7 @@ export function getStaticPaths() {
 }
 
 const { product } = Astro.props;
+const cspNonce = Astro.locals.cspNonce;
 const isDemo = product.isDemo === true;
 const lowStock = product.availableQuantity > 0 && product.availableQuantity <= 3;
 const outOfStock = product.availableQuantity <= 0;
@@ -136,8 +137,90 @@ const breadcrumbJsonLd = JSON.stringify({
       </div>
 
       <ProductDetails description={product.title} />
+
+      <!-- Reviews (C2): approved reviews fetched client-side; PDP is prerendered. -->
+      <section id="product-reviews" class="mt-8 border-t border-[var(--line)] pt-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold">Reviews</h2>
+          <span id="reviews-average" class="text-xs font-bold text-[var(--muted)]"></span>
+        </div>
+        <div id="reviews-list" class="mt-3 space-y-3"></div>
+        <p id="reviews-empty" class="hidden rounded-xl border border-dashed border-[var(--line)] p-4 text-center text-sm font-semibold text-[var(--muted)]">
+          No reviews yet — bought this piece? Your review helps others.
+        </p>
+        <form id="review-form" class="mt-4 grid gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-4" novalidate>
+          <p class="text-xs font-bold text-[var(--muted)]">Write a review (verified delivered orders only)</p>
+          <input id="review-phone" class="control" type="tel" placeholder="017XXXXXXXX" autocomplete="tel" required />
+          <input id="review-order" class="control" type="text" placeholder="Order number (ZB-…)" required />
+          <input id="review-name" class="control" type="text" placeholder="Your name" />
+          <select id="review-rating" class="control" aria-label="Rating">
+            <option value="5">★★★★★ Excellent</option>
+            <option value="4">★★★★ Good</option>
+            <option value="3">★★★ Average</option>
+            <option value="2">★★ Poor</option>
+            <option value="1">★ Bad</option>
+          </select>
+          <textarea id="review-body" class="control min-h-20" placeholder="Fabric, fit, delivery — how was it?" required></textarea>
+          <p id="review-status" class="hidden text-xs font-bold"></p>
+          <button type="submit" class="press tap-44 h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-sm font-bold text-[var(--ink)] hover:border-[var(--brand)]">Submit review</button>
+        </form>
+      </section>
     </div>
   </article>
+
+  <script is:inline nonce={cspNonce}>
+    (function () {
+      var slug = document.querySelector('meta[name="product-slug"]');
+      var path = location.pathname.split('/').pop();
+      function render(data) {
+        var list = document.getElementById('reviews-list');
+        if (!list) return;
+        if (!data.ok || !data.reviews || data.reviews.length === 0) {
+          var empty = document.getElementById('reviews-empty');
+          if (empty) empty.classList.remove('hidden');
+          return;
+        }
+        var avg = document.getElementById('reviews-average');
+        if (avg && data.average) avg.textContent = '★ ' + data.average + ' · ' + data.reviews.length + ' review' + (data.reviews.length === 1 ? '' : 's');
+        list.innerHTML = data.reviews.map(function (r) {
+          var stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+          return '<div class="rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-3">' +
+            '<p class="text-xs font-bold">' + stars + ' · ' + r.name + '</p>' +
+            '<p class="mt-1 text-sm leading-6 text-[var(--muted)]">' + r.body.replace(/[<>&]/g, '') + '</p>' +
+            '</div>';
+        }).join('');
+      }
+      fetch('/api/products/' + path + '/reviews').then(function (r) { return r.json(); }).then(render).catch(function () {});
+      var form = document.getElementById('review-form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var status = document.getElementById('review-status');
+          var btn = form.querySelector('button[type="submit"]');
+          if (btn) btn.disabled = true;
+          fetch('/api/products/' + path + '/reviews', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              phone: (document.getElementById('review-phone') || {}).value || '',
+              order_number: (document.getElementById('review-order') || {}).value || '',
+              name: (document.getElementById('review-name') || {}).value || '',
+              rating: Number((document.getElementById('review-rating') || {}).value || 0),
+              body: (document.getElementById('review-body') || {}).value || '',
+            }),
+          }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
+            if (status) {
+              status.textContent = res.ok ? (res.d.message || 'Submitted!') : (res.d.error || 'Failed');
+              status.classList.remove('hidden');
+              status.className = status.className.replace('text-[var(--danger)]', '') + (res.ok ? ' text-[var(--success)]' : ' text-[var(--danger)]');
+            }
+            if (res.ok) form.reset();
+            if (btn) btn.disabled = false;
+          }).catch(function () { if (btn) btn.disabled = false; });
+        });
+      }
+    })();
+  </script>
 
   <!-- Mobile Sticky Bottom CTA -->
   {!isDemo && (

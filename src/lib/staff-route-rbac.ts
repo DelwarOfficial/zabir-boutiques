@@ -33,6 +33,7 @@ export function getRequiredStaffPermission(pathname: string, method: string): Pe
   if (p.includes('/api-code')) return isMut ? 'api_code.update' : 'api_code.read';
   if (p.includes('/uploads')) return 'media.upload';
   if (p.includes('/ai/')) return 'products.manage';
+  if (p.includes('/reviews')) return 'products.manage';
   if (p.includes('/roles')) return 'roles.manage';
   if (p.includes('/users')) return 'staff.manage';
   if (p.includes('/settings')) return 'settings.manage';
