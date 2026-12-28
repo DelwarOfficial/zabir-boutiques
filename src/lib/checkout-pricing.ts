@@ -53,8 +53,14 @@ export function parseCheckoutCart(body: Record<string, unknown>): ParsedCheckout
   }
 
   const paymentRaw = (body.payment_method ?? 'cod').toString();
+  // RT-06: 'in_store' is a staff-only exemption (no prepayment/COD limits).
+  // The public parser must reject it outright instead of downgrading or
+  // honouring it — staff order creation branches on channel separately.
+  if (paymentRaw === 'in_store') {
+    return { error: 'Invalid payment method.', code: 'INVALID_PAYMENT_METHOD' };
+  }
   const paymentMethod =
-    paymentRaw === 'uddoktapay' || paymentRaw === 'partial_prepay' || paymentRaw === 'in_store'
+    paymentRaw === 'uddoktapay' || paymentRaw === 'partial_prepay'
       ? paymentRaw
       : 'cod';
 

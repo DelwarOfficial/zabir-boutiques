@@ -128,7 +128,7 @@ export async function reconcilePendingPayments(
          AND p.invoice_id IS NOT NULL
        LIMIT 50`,
     )
-    .bind(staleCutoff, abandonedCutoff)
+    .bind(abandonedCutoff, staleCutoff)
     .all<{ order_id: string; invoice_id: string; provider: string }>();
   for (const row of stale.results ?? []) {
     result.checked += 1;

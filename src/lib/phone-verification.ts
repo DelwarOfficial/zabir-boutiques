@@ -68,11 +68,15 @@ export interface SendOtpResult {
 
 export interface SendOtpFailure {
   ok: false;
-  code: 'INVALID_PHONE' | 'RATE_LIMITED' | 'INTERNAL_ERROR';
+  code: 'INVALID_PHONE' | 'RATE_LIMITED' | 'INTERNAL_ERROR' | 'PROVIDER_NOT_CONFIGURED';
 }
 
 type SendPhoneOtpOptions = {
   allowDevCode?: boolean;
+  /** Real SMS/provider delivery. When present, the code is handed to it and
+   *  never returned to the caller. When absent and allowDevCode is false,
+   *  sending fails closed instead of silently pretending delivery happened. */
+  deliver?: (phone: string, code: string) => Promise<boolean>;
 };
 
 /**
@@ -86,6 +90,12 @@ export async function sendPhoneOtp(
 ): Promise<SendOtpResult | SendOtpFailure> {
   const normalized = normalizeBangladeshPhone(rawPhone);
   if (!normalized.ok) return { ok: false, code: 'INVALID_PHONE' };
+
+  // RT-09: never report success when nobody can deliver the code. A real
+  // provider callback (deliver) or the explicit local-dev code path must exist.
+  if (!options.deliver && !options.allowDevCode) {
+    return { ok: false, code: 'PROVIDER_NOT_CONFIGURED' };
+  }
 
   // Rate limit: max 3 OTPs per phone per 10 minutes
   const recentCount = await db.prepare(
@@ -107,10 +117,20 @@ export async function sendPhoneOtp(
      VALUES (?1, ?2, ?3, 0, ?4, ?5, ?6)`
   ).bind(id, normalized.phone, codeHash, MAX_ATTEMPTS, now, expiresAt).run();
 
-  const result: SendOtpResult = { ok: true, ttl_seconds: Math.floor(OTP_TTL_MS / 1000) };
-  if (options.allowDevCode) {
-    result.dev_code = code;
+  if (options.deliver) {
+    const delivered = await options.deliver(normalized.phone, code).catch(() => false);
+    if (!delivered) {
+      // Invalidate the undelivered code so a later guess cannot use it.
+      await db.prepare(
+        `UPDATE customer_phone_otps SET consumed_at = datetime('now') WHERE id = ?1`
+      ).bind(id).run().catch(() => {});
+      return { ok: false, code: 'INTERNAL_ERROR' };
+    }
+    return { ok: true, ttl_seconds: Math.floor(OTP_TTL_MS / 1000) };
   }
+
+  const result: SendOtpResult = { ok: true, ttl_seconds: Math.floor(OTP_TTL_MS / 1000) };
+  result.dev_code = code;
   return result;
 }
 

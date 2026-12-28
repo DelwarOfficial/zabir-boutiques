@@ -21,10 +21,16 @@ export async function POST(context: APIContext): Promise<Response> {
     return Response.json({ ok: false, code: 'PHONE_REQUIRED' }, { status: 400 });
   }
 
-  const allowDevCode = (env as unknown as { ALLOW_DEV_PHONE_OTP?: string }).ALLOW_DEV_PHONE_OTP === '1';
+  // RT-09: dev codes are a local-development convenience only. On any
+  // non-localhost host the endpoint fails closed (503) until a real SMS
+  // provider is wired in — returning codes to anonymous callers in
+  // production would let anyone verify any phone number.
+  const host = new URL(context.request.url).hostname;
+  const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  const allowDevCode = isLocalHost && (env as unknown as { ALLOW_DEV_PHONE_OTP?: string }).ALLOW_DEV_PHONE_OTP === '1';
   const result = await sendPhoneOtp(env.DB, body.phone, { allowDevCode });
   if (!result.ok) {
-    const status = result.code === 'INVALID_PHONE' ? 400 : result.code === 'RATE_LIMITED' ? 429 : 500;
+    const status = result.code === 'INVALID_PHONE' ? 400 : result.code === 'RATE_LIMITED' ? 429 : result.code === 'PROVIDER_NOT_CONFIGURED' ? 503 : 500;
     return Response.json({ ok: false, code: result.code }, { status });
   }
 
