@@ -19,6 +19,7 @@ import { trackMetric } from './lib/analytics';
 import { nowSql } from './lib/dates';
 import { env as cloudflareEnv } from 'cloudflare:workers';
 import { generatePublicCSP, generateStaffCSP } from './lib/security/csp';
+import { CSP_SERVED_SCRIPT_HASHES, CSP_SERVED_STYLE_HASHES } from './generated/csp-served-hashes';
 
 const STAFF_MUTATION_PATHS = new RegExp('^(?:/api/staff/|/staff/)');
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -222,8 +223,15 @@ function withSecurityHeaders(response: Response, nonce: string, request: Request
   }
 
   const isStaff = pathname ? /^\/staff(?:\/|$)/.test(pathname) || /^\/api\/staff/.test(pathname) : false;
-  const scriptHashes = [...getCspScriptHashes()];
-  const styleHashes = [...getCspStyleHashes()];
+  // Served-byte hashes (union of prerendered pages) take priority — they
+  // match what browsers actually execute, unlike source-scanned hashes
+  // (Astro dedents inline scripts between source and served HTML).
+  const scriptHashes = CSP_SERVED_SCRIPT_HASHES.length
+    ? [...CSP_SERVED_SCRIPT_HASHES]
+    : [...getCspScriptHashes()];
+  const styleHashes = CSP_SERVED_STYLE_HASHES.length
+    ? [...CSP_SERVED_STYLE_HASHES]
+    : [...getCspStyleHashes()];
   const csp = isStaff ? generateStaffCSP(nonce, localDev, scriptHashes, styleHashes) : generatePublicCSP(nonce, localDev, scriptHashes, styleHashes);
 
   headers.set('Content-Security-Policy', csp);

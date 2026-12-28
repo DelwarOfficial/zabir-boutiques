@@ -30,6 +30,9 @@ import { DirectCheckoutSessionDO } from "./do/direct-checkout-session-do";
 import { ProviderHealthDO } from "./do/provider-health-do";
 import { InvoiceCounterDO } from "./do/invoice-counter-do";
 import { safeLog } from "./lib/pii-scrubber";
+import { generateRandomHex } from "./lib/security";
+import { generateStaticPageCSP, generateStaffCSP } from "./lib/security/csp";
+import { CSP_SERVED_SCRIPT_HASHES, CSP_SERVED_STYLE_HASHES } from "./generated/csp-served-hashes";
 import type { Env } from "./env";
 
 // Required by Cloudflare: DO classes must be top-level exports.
@@ -75,7 +78,40 @@ export default {
   async fetch(request, env, ctx) {
     const handler = (astroHandler as ExportedHandler<Env>).fetch;
     if (!handler) throw new Error("Astro SSR handler does not export fetch");
-    return handler.call(astroHandler, request, env, ctx);
+    const response = await handler.call(astroHandler, request, env, ctx);
+
+    // RT-11: with runWorkerFirst, requests for prerendered pages and static
+    // assets reach the worker, but the runtime serves matched assets before
+    // Astro's middleware pipeline — so those responses leave without
+    // security headers. Attach them here for any response the pipeline did
+    // not already cover.
+    if (response.headers.has("Content-Security-Policy")) return response;
+
+    const url = new URL(request.url);
+    const isStaff = /^\/staff(?:\/|$)/.test(url.pathname) || /^\/api\/staff/.test(url.pathname);
+    const scriptHashes = [...CSP_SERVED_SCRIPT_HASHES];
+    const styleHashes = [...CSP_SERVED_STYLE_HASHES];
+    // Prerendered pages have baked nonces that cannot match a fresh runtime
+    // nonce, so the wrapper policy is hash-only (no nonce, no strict-dynamic).
+    const csp = isStaff
+      ? generateStaffCSP(generateRandomHex(16), false, scriptHashes, styleHashes)
+      : generateStaticPageCSP(false, scriptHashes, styleHashes);
+
+    const headers = new Headers(response.headers);
+    headers.set("Content-Security-Policy", csp);
+    headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
+    headers.set("X-Content-Type-Options", "nosniff");
+    headers.set("X-Frame-Options", "DENY");
+    if (url.pathname.startsWith("/_astro/")) {
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    }
+
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   },
   async scheduled(event, env, ctx) {
     safeLog.info("[cron] Triggered", { cron: event.cron });

@@ -12,6 +12,10 @@ export default defineConfig({
   adapter: cloudflare({
     runtime: { mode: "advanced" },
     imageService: { build: "compile", runtime: "passthrough" },
+    // Builds run offline (no CF API token); remote binding proxying is only
+    // needed in authenticated dev sessions. Deployed Workers get real
+    // bindings from cloudflare.config.ts regardless of this flag.
+    remoteBindings: false,
   }),
   prefetch: {
     prefetchAll: false,

@@ -36,6 +36,37 @@ export function generatePublicCSP(nonce: string, localDev: boolean, scriptHashes
   return directives.join('; ');
 }
 
+/**
+ * CSP for PRERENDERED pages served through the worker wrapper (RT-11).
+ * No per-request nonce exists on baked HTML, so the policy is hash-only:
+ * 'self' covers /_astro/*.js island bundles, 'unsafe-hashes' + served-byte
+ * hashes cover inline scripts, and dynamic imports from allowed scripts
+ * pass because strict-dynamic is deliberately absent.
+ */
+export function generateStaticPageCSP(localDev: boolean, scriptHashes: string[], styleHashes: string[] = []): string {
+  const scriptSrc = localDev
+    ? "'self' 'unsafe-inline'"
+    : ["'self'", "'unsafe-hashes'", "https://static.cloudflareinsights.com", ...scriptHashes].join(' ');
+  const directives = [
+    "default-src 'self'",
+    `script-src ${scriptSrc}`,
+    buildStyleSrc(localDev, styleHashes),
+    "img-src 'self' https://cdn.zabirboutiques.com https://*.r2.dev data: blob:",
+    "connect-src 'self' https://api.uddoktapay.com https://uddoktapay.com https://securepay.sslcommerz.com https://api.fraudbd.com https://api.resend.com https://*.r2.cloudflarestorage.com https://static.cloudflareinsights.com",
+    "frame-src 'self' https://challenges.cloudflare.com https://securepay.sslcommerz.com https://uddoktapay.com",
+    "font-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self' https://uddoktapay.com https://securepay.sslcommerz.com",
+    "media-src 'self' https://cdn.zabirboutiques.com",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "frame-ancestors 'none'",
+  ];
+  if (!localDev) directives.push('upgrade-insecure-requests');
+  return directives.join('; ');
+}
+
 export function generateStaffCSP(nonce: string, localDev: boolean, scriptHashes: string[], styleHashes: string[] = []): string {
   const scriptSrc = localDev
     ? "'self' 'unsafe-inline'"
