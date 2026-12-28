@@ -3,8 +3,8 @@
  * products.manage RBAC enforced here; staff mutations also pass CSRF middleware.
  */
 import type { APIContext } from 'astro';
-import { getEnv } from '../../../../lib/env';
-import { getCurrentStaffUser, can } from '../../../../lib/rbac';
+import { getEnv } from '../../../../../lib/env';
+import { getCurrentStaffUser, can } from '../../../../../lib/rbac';
 import { nowSql } from '../../../../../lib/dates';
 import { safeLog } from '../../../../../lib/pii-scrubber';
 
