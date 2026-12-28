@@ -4,8 +4,8 @@
  */
 export const LOW_STOCK = 3;
 
-export const IN_STOCK = "স্টকে আছে";
-export const SOLD_OUT = "স্টকে নেই";
+export const IN_STOCK = "In stock";
+export const SOLD_OUT = "Out of stock";
 
 /**
  * The stock words for a quantity. `inStockLabel` is what to say while the
@@ -14,6 +14,6 @@ export const SOLD_OUT = "স্টকে নেই";
  */
 export function stockLabel(quantity: number, inStockLabel = ""): string {
   if (quantity <= 0) return SOLD_OUT;
-  if (quantity <= LOW_STOCK) return `মাত্র ${quantity}টি আছে`;
+  if (quantity <= LOW_STOCK) return `Only ${quantity} left`;
   return inStockLabel;
 }

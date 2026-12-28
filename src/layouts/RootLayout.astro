@@ -76,12 +76,12 @@ const pageBottom = bottomNav ? "pb-[calc(5.5rem_+_env(safe-area-inset-bottom))] 
       </main>
 
       <!-- PWA install hint (PwaInstallHint): native HTML/JS, in the page flow so it never covers content -->
-      <div id="pwa-install-hint" class="hidden" role="region" aria-label="অ্যাপে যোগ করুন">
-        <div lang="bn" data-reveal class="bg-[var(--surface-soft)]">
+      <div id="pwa-install-hint" class="hidden" role="region" aria-label="Add to home screen">
+        <div lang="en" data-reveal class="bg-[var(--surface-soft)]">
           <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-16">
             <div>
-              <p class="text-base font-bold text-[var(--ink)]">অ্যাপে যোগ করুন</p>
-              <p class="mt-1 text-base text-[var(--ink-secondary)]">হোম স্ক্রিনে যোগ করলে দোকানে এক ট্যাপে ঢোকা যায়।</p>
+              <p class="text-base font-bold text-[var(--ink)]">Add to home screen</p>
+              <p class="mt-1 text-base text-[var(--ink-secondary)]">Add the shop to your home screen and open it in one tap.</p>
             </div>
             <div class="flex shrink-0 gap-2">
               <button
@@ -89,14 +89,14 @@ const pageBottom = bottomNav ? "pb-[calc(5.5rem_+_env(safe-area-inset-bottom))] 
                 type="button"
                 class="tap-44 h-12 cursor-pointer rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)]"
               >
-                যোগ করুন
+                Add
               </button>
               <button
                 id="pwa-dismiss-btn"
                 type="button"
                 class="tap-44 h-12 cursor-pointer rounded-full bg-transparent px-6 text-base font-semibold text-[var(--ink)] underline underline-offset-4"
               >
-                এখন না
+                Not now
               </button>
             </div>
           </div>
@@ -172,7 +172,7 @@ const pageBottom = bottomNav ? "pb-[calc(5.5rem_+_env(safe-area-inset-bottom))] 
             } catch (e) {}
 
             if (typeof window.showToast === 'function') {
-              window.showToast(item.title + " কার্টে যোগ হয়েছে", 'success');
+              window.showToast(item.title + " added to your cart", 'success');
             }
 
             var clientVersion = parseInt(localStorage.getItem('zb_cart_version') || '-1', 10);

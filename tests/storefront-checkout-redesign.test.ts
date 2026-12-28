@@ -10,13 +10,15 @@ const skeleton = read('src/components/checkout/CheckoutSkeleton.astro');
 const OFF_SCALE = /uppercase|text-\[(?:[0-9]|1[0-2])(?:\.\d+)?px\]|\btext-xs\b|\btext-sm\b|\btext-2xl\b|\btext-4xl\b|\btext-5xl\b/;
 const CHROME = /shell-card|rounded-(?:xl|2xl|3xl|lg|md)\b|shadow-(?:sm|md|lg|xl)\b|shadow-\[|ring-1|border-[bt]\b|backdrop-blur|\bfade-in\b|\bfade-up\b|\bstagger\b|\bpop\b|pulse-ring|\bchip\b|className="control|animate-pulse/;
 const SYMBOL_ICON = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/u;
-const ENGLISH = /Place order without login|Guest checkout|Cash on Delivery by default|No OTP|My orders|Customer Name|Phone Number|Email Address|Shipping Address|Payment Method|Review &amp; Place Order|>Contact<|>Delivery<|>Payment<|Cart Summary|Your offline cart is empty|Subtotal|\bShipping\b|Discount \(|>Total<|Reserving stock|Place Order|Redirecting to payment|Receipt will be sent|Confirmed from your address|COD by default|In-store pickup|aria-label="(Customer phone|Verification code|Increase quantity|Decrease quantity|Remove item|Maximum available quantity|Phone used for a previous order)"/;
+const BANGLA = /[\u0980-\u09F2\u09F4-\u09FF\u0964]/;
 
-describe('checkout speaks Bangla and keeps what the tests already hold', () => {
-  it('carries no English customer copy', () => {
-    expect(island).not.toMatch(ENGLISH);
-    expect(island).toContain('অর্ডার করুন');
-    expect(island).toContain('কার্ট খালি');
+describe('checkout speaks plain English and keeps what the tests already hold', () => {
+  it('carries no Bangla and names the two things the shopper came for', () => {
+    expect(island).not.toMatch(BANGLA);
+    expect(island).toContain('Place your order');
+    expect(island).toContain('Your cart is empty');
+    // The old engineering-flavoured and made-up lines stay out.
+    expect(island).not.toMatch(/Place order without login|No OTP|offline cart|Reserving stock|In-store pickup/);
   });
 
   it('keeps to the page type scale with no card chrome or symbol icons', () => {
@@ -30,13 +32,13 @@ describe('checkout speaks Bangla and keeps what the tests already hold', () => {
   it('never prints a delivery charge or a delivery promise of its own', () => {
     expect(island).not.toMatch(/৳\s?\d|In-store pickup|Inside Dhaka ৳|A\.K Famous/);
     // The success screen says what the system does: the receipt email.
-    expect(island).toContain('ইমেইলে পাঠানো হবে');
-    expect(island).not.toMatch(/এসএমএস\/WhatsApp-এ পৌঁছে যাবে/);
+    expect(island).toContain('on its way to your email');
+    expect(island).not.toMatch(/confirmation by (SMS|WhatsApp)/);
   });
 
   it('keeps every string and expression the checkout tests are written against', () => {
     for (const kept of [
-      'অর্ডার সফল!', 'অর্ডার ট্র্যাক করুন', 'আগে অর্ডার করেছেন?', 'নতুন পোশাক ও অফারের খবর', '/api/me/consent',
+      'Order placed!', 'Track order', 'Ordered before?', 'news of new arrivals and offers', '/api/me/consent',
       'coupon_code: couponCode || undefined', 'buildWhatsAppOrderUrl', 'begin_checkout', "'purchase'",
       'calculateVatPaisa(Math.max(0, cart.subtotalPaisa - couponDiscount)', 'freeDeliveryThreshold', 'orderableOnServer',
     ]) {
@@ -49,10 +51,10 @@ describe('checkout speaks Bangla and keeps what the tests already hold', () => {
     expect(island).not.toContain('style={{');
   });
 
-  it('names its quantity buttons in Bangla', () => {
-    expect(island).toMatch(/["']একটি বাড়ান["']/);
-    expect(island).toMatch(/["']একটি কমান["']/);
-    expect(island).toMatch(/["']বাদ দিন["']/);
+  it('names its quantity buttons in English', () => {
+    expect(island).toMatch(/["']Increase quantity["']/);
+    expect(island).toMatch(/["']Decrease quantity["']/);
+    expect(island).toMatch(/["']Remove item["']/);
   });
 });
 
@@ -79,9 +81,9 @@ describe('checkout page', () => {
     expect(bar).toBeLessThan(formClose);
   });
 
-  it('tells the shopper about the phone number in Bangla', () => {
+  it('tells the shopper about the phone number in plain English', () => {
     const phone = read('src/lib/phone.ts');
-    expect(phone).not.toMatch(/Example: 017|Valid number|Use 013-019/);
-    expect(phone).toContain('উদাহরণ: 017XXXXXXXX');
+    expect(phone).not.toMatch(BANGLA);
+    expect(phone).toContain('Example: 017XXXXXXXX');
   });
 });

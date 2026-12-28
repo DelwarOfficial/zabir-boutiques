@@ -16,11 +16,15 @@ const OFF_SCALE = /uppercase|text-\[(?:[0-9]|1[0-2])px\]|\btext-xs\b|\btext-sm\b
 const CHROME = /rounded-(?:xl|2xl|3xl)\b|shadow-(?:sm|md|lg|xl)\b|shadow-\[|border-t\b|★|☆/;
 
 describe('product page: language and honesty', () => {
-  it('speaks Bangla to the customer, not the team', () => {
-    expect(pdp).not.toMatch(/Add to cart|Buy Now|Out of stock|in stock|More from the collection|Shop this collection|Write a review|Submit review|No reviews yet|Need Help\?|Shipping & Delivery/);
+  const BANGLA = /[\u0980-\u09F2\u09F4-\u09FF\u0964]/;
+
+  it('speaks plain English to the customer, not the team, and has no Bangla left', () => {
     for (const file of [pdp, purchaseInfo, read('src/islands/VariantSelector.tsx')]) {
-      expect(file).not.toMatch(/Exact product photo unavailable|Chat on WhatsApp|Color:|Size:/);
+      expect(file).not.toMatch(BANGLA);
+      expect(file).not.toMatch(/Exact product photo unavailable|Chat on WhatsApp|Need Help\?|Shipping & Delivery|Premium fabric/);
     }
+    expect(pdp).toContain('Add to cart');
+    expect(pdp).toContain('Buy now');
   });
 
   it('never shows engineering copy', () => {
@@ -48,7 +52,7 @@ describe('product page: language and honesty', () => {
     expect(pdp).not.toContain('ProductDetails');
     expect(pdp).not.toContain('product-tabs');
     expect(purchaseInfo).not.toContain('role="tablist"');
-    expect(purchaseInfo).toContain('ক্যাশ অন ডেলিভারি');
+    expect(purchaseInfo).toContain('Cash on delivery');
     expect(purchaseInfo).not.toContain('shell-card');
   });
 
@@ -57,10 +61,10 @@ describe('product page: language and honesty', () => {
   });
 
   it('keeps a space between a sentence and the link inside it (Astro drops a line break there)', () => {
-    expect(purchaseInfo).toMatch(/জানতে\{' '\}\s*<a[\s>]/);
-    expect(pdp).toMatch(/পেজের\{' '\}\s*<a[\s>]/);
+    expect(purchaseInfo).toMatch(/product\{' '\}\s*<a[\s>]/);
+    expect(pdp).toMatch(/from the\{' '\}\s*<a[\s>]/);
     // A flex container does not render the spaces between its own children.
-    expect(pdp).toMatch(/<span lang="en">\{albumName\}<\/span>\{' '\}অ্যালবাম/);
+    expect(pdp).toMatch(/<span lang="en">\{albumName\}<\/span> album/);
     expect(pdp).not.toMatch(/<a[^>]*inline-flex[^>]*><span lang="en">\{albumName\}/);
   });
 });
@@ -102,7 +106,7 @@ describe('product page: layout and scale', () => {
 
   it('keeps the photo caption to the one honest sentence, so nothing small sits above a heading', () => {
     expect(pdp).not.toMatch(/<figcaption[^>]*>[\s\S]{0,200}<a /);
-    expect(pdp).toContain('অ্যালবাম');
+    expect(pdp).toContain('album');
   });
 
   it('never repeats the main photo in the rest of the collection', () => {
@@ -140,14 +144,14 @@ describe('product page: order buttons', () => {
     expect(pdp).not.toContain('define:vars');
   });
 
-  it('tells a demo product apart in Bangla and never offers it for order', () => {
-    expect(pdp).toContain('ডেমো');
+  it('tells a demo product apart in plain words and never offers it for order', () => {
+    expect(pdp).toContain('Demo');
     expect(pdp).toContain('!isDemo && (');
   });
 
-  it('says thank you in Bangla when something is added to the cart', () => {
+  it('says thank you in plain English when something is added to the cart', () => {
     expect(layout).not.toContain('to cart!');
-    expect(layout).toContain('কার্টে যোগ হয়েছে');
+    expect(layout).toContain('added to your cart');
   });
 
   it('names the collection, not its slug, in the search-engine breadcrumb', () => {
@@ -158,9 +162,9 @@ describe('product page: order buttons', () => {
 
 describe('stock words', () => {
   it('come from the real quantity only', () => {
-    expect(stockLabel(0, 'স্টকে আছে')).toBe('স্টকে নেই');
-    expect(stockLabel(2, 'স্টকে আছে')).toBe('মাত্র 2টি আছে');
-    expect(stockLabel(100, 'স্টকে আছে')).toBe('স্টকে আছে');
+    expect(stockLabel(0, 'In stock')).toBe('Out of stock');
+    expect(stockLabel(2, 'In stock')).toBe('Only 2 left');
+    expect(stockLabel(100, 'In stock')).toBe('In stock');
     // A card has nothing to say while the product is in stock.
     expect(stockLabel(100)).toBe('');
     expect(read('src/components/product/StockBadge.astro')).toContain('stockLabel(');
@@ -175,15 +179,15 @@ describe('product view (a variant change updates the page without a reload)', ()
       <article data-product-view data-product-id="p1" data-product-slug="bin-sayed-three-piece">
         <span data-pdp-variant>M</span>
         <p data-pdp-price>৳4,999</p>
-        <p data-pdp-stock>স্টকে আছে</p>
-        <button type="button" data-add-to-cart='{"productId":"p1","variantId":"v1","title":"Bin Sayed Three-Piece","imageUrl":"/x.jpg","variantLabel":"M","unitPricePaisa":499900,"quantity":1,"availableQuantity":100}'><span data-add-label>কার্টে যোগ করুন</span></button>
-        <a data-pdp-buy href="/buy-now/bin-sayed-three-piece?variantId=v1">এখনই কিনুন</a>
+        <p data-pdp-stock>In stock</p>
+        <button type="button" data-add-to-cart='{"productId":"p1","variantId":"v1","title":"Bin Sayed Three-Piece","imageUrl":"/x.jpg","variantLabel":"M","unitPricePaisa":499900,"quantity":1,"availableQuantity":100}'><span data-add-label>Add to cart</span></button>
+        <a data-pdp-buy href="/buy-now/bin-sayed-three-piece?variantId=v1">Buy now</a>
       </article>
       <section>rest of the page</section>
       <div class="sticky-cta">
         <p data-pdp-price>৳4,999</p>
-        <button type="button" data-add-to-cart='{"productId":"p1","variantId":"v1","title":"Bin Sayed Three-Piece","imageUrl":"/x.jpg","variantLabel":"M","unitPricePaisa":499900,"quantity":1,"availableQuantity":100}'><span data-add-label>যোগ</span></button>
-        <a data-pdp-buy href="/buy-now/bin-sayed-three-piece?variantId=v1">কিনুন</a>
+        <button type="button" data-add-to-cart='{"productId":"p1","variantId":"v1","title":"Bin Sayed Three-Piece","imageUrl":"/x.jpg","variantLabel":"M","unitPricePaisa":499900,"quantity":1,"availableQuantity":100}'><span data-add-label>Add</span></button>
+        <a data-pdp-buy href="/buy-now/bin-sayed-three-piece?variantId=v1">Buy now</a>
       </div>
       </main>`;
   };
@@ -200,7 +204,7 @@ describe('product view (a variant change updates the page without a reload)', ()
 
     expect([...document.querySelectorAll('[data-pdp-price]')].map((n) => n.textContent)).toEqual(['৳5,499', '৳5,499']);
     expect(document.querySelector('[data-pdp-variant]')?.textContent).toBe('L');
-    expect(document.querySelector('[data-pdp-stock]')?.textContent).toBe('মাত্র 2টি আছে');
+    expect(document.querySelector('[data-pdp-stock]')?.textContent).toBe('Only 2 left');
     for (const item of payloads()) expect(item).toMatchObject({ productId: 'p1', variantId: 'v2', variantLabel: 'L', unitPricePaisa: 549900, availableQuantity: 2, title: 'Bin Sayed Three-Piece', imageUrl: '/x.jpg' });
     for (const link of buyLinks()) expect(link.getAttribute('href')).toBe('/buy-now/bin-sayed-three-piece?variantId=v2');
   });
@@ -208,10 +212,10 @@ describe('product view (a variant change updates the page without a reload)', ()
   it('locks both actions when the chosen variant is sold out, and unlocks them again', () => {
     bindProductView();
     change({ productId: 'p1', variantId: 'v3', variantLabel: 'XL', availableQuantity: 0, pricePaisa: 499900 });
-    expect(document.querySelector('[data-pdp-stock]')?.textContent).toBe('স্টকে নেই');
+    expect(document.querySelector('[data-pdp-stock]')?.textContent).toBe('Out of stock');
     for (const button of addButtons()) {
       expect(button.disabled).toBe(true);
-      expect(button.querySelector('[data-add-label]')?.textContent).toBe('স্টকে নেই');
+      expect(button.querySelector('[data-add-label]')?.textContent).toBe('Out of stock');
     }
     for (const link of buyLinks()) {
       expect(link.hasAttribute('href')).toBe(false);
@@ -220,8 +224,8 @@ describe('product view (a variant change updates the page without a reload)', ()
 
     change({ productId: 'p1', variantId: 'v1', variantLabel: 'M', availableQuantity: 100, pricePaisa: 499900 });
     for (const button of addButtons()) expect(button.disabled).toBe(false);
-    expect(addButtons()[0].querySelector('[data-add-label]')?.textContent).toBe('কার্টে যোগ করুন');
-    expect(addButtons()[1].querySelector('[data-add-label]')?.textContent).toBe('যোগ');
+    expect(addButtons()[0].querySelector('[data-add-label]')?.textContent).toBe('Add to cart');
+    expect(addButtons()[1].querySelector('[data-add-label]')?.textContent).toBe('Add');
     for (const link of buyLinks()) expect(link.hasAttribute('href')).toBe(true);
   });
 
@@ -231,7 +235,7 @@ describe('product view (a variant change updates the page without a reload)', ()
     expect(document.querySelector('[data-pdp-variant]')?.textContent).toBe('M');
     change({ productId: 'p1', variantId: 'v4', variantLabel: 'S', availableQuantity: 5, pricePaisa: -5 });
     expect(document.querySelector('[data-pdp-price]')?.textContent).toBe('৳4,999');
-    expect(document.querySelector('[data-pdp-stock]')?.textContent).toBe('স্টকে আছে');
+    expect(document.querySelector('[data-pdp-stock]')?.textContent).toBe('In stock');
   });
 
   it('can be applied straight to a root, and leaves a page without a product alone', () => {

@@ -41,7 +41,7 @@ describe('order-success marketing consent (L3)', () => {
   it('offers consent on the checkout success screen only', () => {
     const island = readFileSync('src/islands/GuestCheckout.tsx', 'utf8');
     expect(island).toContain('/api/me/consent');
-    expect(island).toMatch(/নতুন পোশাক ও অফারের খবর/);
+    expect(island).toMatch(/news of new arrivals and offers/);
   });
 });
 

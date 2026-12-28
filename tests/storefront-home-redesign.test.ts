@@ -42,26 +42,26 @@ describe('delivery note', () => {
   const settings = { delivery_inside_dhaka_paisa: '7000', delivery_outside_dhaka_paisa: '13000' };
 
   it('states the real charge for each zone from settings', () => {
-    expect(deliveryNote(settings, 'inside')).toBe('ঢাকার ভিতরে ডেলিভারি চার্জ ৳70');
-    expect(deliveryNote(settings, 'outside')).toBe('ঢাকার বাইরে ডেলিভারি চার্জ ৳130');
+    expect(deliveryNote(settings, 'inside')).toBe('Delivery within Dhaka ৳70');
+    expect(deliveryNote(settings, 'outside')).toBe('Delivery outside Dhaka ৳130');
   });
 
   it('reads free delivery as free', () => {
-    expect(deliveryNote({ delivery_inside_dhaka_paisa: '0' }, 'inside')).toBe('ঢাকার ভিতরে ফ্রি ডেলিভারি');
+    expect(deliveryNote({ delivery_inside_dhaka_paisa: '0' }, 'inside')).toBe('Free delivery within Dhaka');
   });
 
   it('falls back to a true sentence when the charge is missing or not a whole number', () => {
     for (const bad of [{}, { delivery_inside_dhaka_paisa: '' }, { delivery_inside_dhaka_paisa: 'free' }, { delivery_inside_dhaka_paisa: '-5' }]) {
-      expect(deliveryNote(bad, 'inside')).toBe('ডেলিভারি চার্জ চেকআউটে দেখানো হয়');
+      expect(deliveryNote(bad, 'inside')).toBe('Delivery charge shown at checkout');
     }
   });
 
   it('does not print a charge that can only be a units mistake (migration 0037 seeded 70 and 150 as paisa)', () => {
-    expect(deliveryNote({ delivery_inside_dhaka_paisa: '70' }, 'inside')).toBe('ডেলিভারি চার্জ চেকআউটে দেখানো হয়');
-    expect(deliveryNote({ delivery_outside_dhaka_paisa: '150' }, 'outside')).toBe('ডেলিভারি চার্জ চেকআউটে দেখানো হয়');
+    expect(deliveryNote({ delivery_inside_dhaka_paisa: '70' }, 'inside')).toBe('Delivery charge shown at checkout');
+    expect(deliveryNote({ delivery_outside_dhaka_paisa: '150' }, 'outside')).toBe('Delivery charge shown at checkout');
     // Free is a real choice, and a real fee is shown.
-    expect(deliveryNote({ delivery_inside_dhaka_paisa: '0' }, 'inside')).toBe('ঢাকার ভিতরে ফ্রি ডেলিভারি');
-    expect(deliveryNote({ delivery_inside_dhaka_paisa: '6000' }, 'inside')).toBe('ঢাকার ভিতরে ডেলিভারি চার্জ ৳60');
+    expect(deliveryNote({ delivery_inside_dhaka_paisa: '0' }, 'inside')).toBe('Free delivery within Dhaka');
+    expect(deliveryNote({ delivery_inside_dhaka_paisa: '6000' }, 'inside')).toBe('Delivery within Dhaka ৳60');
   });
 
   it('shows two different zone charges side by side, but a shared sentence only once', () => {
@@ -119,13 +119,13 @@ describe('shared chrome is plain and readable', () => {
     expect(shell('BottomNav.astro')).toContain('safe-bottom');
   });
 
-  it('the install prompt sits in the page flow, in Bangla, instead of over the content', () => {
+  it('the install prompt sits in the page flow, in plain English, instead of over the content', () => {
     const root = read('src/layouts/RootLayout.astro');
     const start = root.indexOf('id="pwa-install-hint"');
     const prompt = root.slice(start, root.indexOf('id="pwa-install-btn"'));
     expect(prompt).not.toMatch(/\bfixed\b/);
     expect(prompt).not.toMatch(/shadow-|border/);
-    expect(root).toContain('অ্যাপে যোগ করুন');
+    expect(root).toContain('Add to home screen');
   });
 
   it('phones get the real search field in the header; nothing links to the missing /categories/all page', () => {
@@ -161,8 +161,8 @@ describe('product cards', () => {
     expect(card).not.toMatch(/shine-card|ring-1|shadow-|border-\[/);
     expect(card).not.toMatch(/text-\[(?:[0-9]|1[0-2])px\]|\btext-xs\b/);
     // Short enough to fit a half-width phone card without clipping.
-    expect(card).toContain('যোগ করুন');
-    expect(card).not.toContain('কার্টে যোগ করুন');
+    expect(card).toContain("'Add to cart'");
+    expect(card).not.toMatch(/[\u0980-\u09FF]/);
   });
 
   it('show price, saving and stock as plain readable text', () => {

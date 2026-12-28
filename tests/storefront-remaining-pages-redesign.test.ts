@@ -15,15 +15,14 @@ const checkout = read('src/islands/GuestCheckout.tsx');
 
 const OFF_SCALE = /uppercase|text-\[(?:[0-9]|1[0-2])(?:\.\d+)?px\]|\btext-xs\b|\btext-sm\b|\btext-2xl\b|\btext-4xl\b|\btext-5xl\b/;
 const CHROME = /shell-card|rounded-(?:xl|2xl|3xl|lg|md)\b|shadow-(?:sm|md|lg|xl)\b|shadow-\[|\bchip\b|\bfade-up\b|\bstagger\b|→|bg-brand/;
-const ENGLISH = /Shop Pakistani and Indian fashion|Follow Zabir Boutiques on Facebook|ground floor|Where's my order|Track Order|See your latest delivery status|Find this on your order confirmation|Phone Number|Order Number|My orders|Find my order|Order lookup|Have your order number ready|Order details|Delivery progress|No account needed|>Terms<|>Privacy Policy<|>Return Policy<|Return requests are reviewed|We collect only the information|Orders are subject to product|This page could not be found|Something went wrong on our end|Go Home|>404<|>500</;
 
 const pages = { about, track, orders, terms, privacy, returns, notFound, serverError };
 
 describe('the remaining storefront pages', () => {
-  it('speak Bangla to the customer', () => {
+  it('speak plain English to the customer, with no Bangla left', () => {
     for (const [name, file] of Object.entries(pages)) {
-      expect(file, `${name}: English copy`).not.toMatch(ENGLISH);
-      expect(file, `${name}: Bangla present`).toMatch(/[\u0980-\u09FF]/);
+      expect(file, `${name}: Bangla left`).not.toMatch(/[\u0980-\u09F2\u09F4-\u09FF\u0964]/);
+      expect(file, `${name}: an English title`).toMatch(/<h1 lang="en"[^>]*>[A-Za-z][^<]*<\/h1>/);
     }
   });
 
@@ -74,11 +73,11 @@ describe('looking up an order', () => {
     expect(notFound).toContain('href="/#collections"');
   });
 
-  it('the track page still explains a payment outcome, in Bangla, under the same nonce', () => {
+  it('the track page still explains a payment outcome, in plain English, under the same nonce', () => {
     expect(track).toContain('id="payment-outcome"');
     expect(track).toContain('nonce={cspNonce}');
     for (const outcome of ['paid', 'pending', 'failed', 'cancelled']) expect(track).toContain(`${outcome}:`);
-    expect(track).not.toMatch(/Payment received|Payment is still processing|Payment could not be verified|Payment was cancelled/);
+    expect(track).not.toMatch(/Payment received — thank you\.|Payment is still processing\. Check back|Payment could not be verified\. If money|Payment was cancelled\. You can retry/);
   });
 
   it('the checkout hands the order number over under the name the track page reads', () => {

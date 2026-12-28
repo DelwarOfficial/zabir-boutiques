@@ -14,16 +14,16 @@ const events = read('src/scripts/storefront-events.ts');
 const OFF_SCALE = /uppercase|text-\[(?:[0-9]|1[0-2])(?:\.\d+)?px\]|\btext-xs\b|\btext-sm\b|\btext-2xl\b|\btext-4xl\b|\btext-5xl\b/;
 // Cards, lines, glows and pictographs have no place in the cart.
 const CHROME = /shell-card|rounded-(?:xl|2xl)\b|shadow-(?:sm|md|lg|xl)\b|shadow-\[|border-[bt]\b|backdrop-blur|\bfade-in\b|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
-const ENGLISH = /\bShopping Cart\b|Your cart is empty|Proceed to checkout|\bSubtotal\b|Estimated Shipping|Coupon Discount|\bApply\b|\bRemove\b|Clear cart|Continue shopping|\bTotal\b|Browse our premium|\bShipping\b|\bFREE\b|Add \$| item\{/;
+const BANGLA = /[\u0980-\u09F2\u09F4-\u09FF\u0964]/;
 
-describe('cart drawer and cart page speak Bangla', () => {
-  it('carry no English customer copy', () => {
+describe('cart drawer and cart page speak plain English', () => {
+  it('carry no Bangla, and no dangling "..." or server jargon', () => {
     for (const file of [drawer, content]) {
-      expect(file).not.toMatch(ENGLISH);
-      expect(file).not.toMatch(/Close cart|Invalid coupon|Network error|\.\.\.'/);
+      expect(file).not.toMatch(BANGLA);
+      expect(file).not.toMatch(/'\.\.\.'|offline cart|Estimated Shipping/);
     }
-    expect(drawer).toContain('কার্ট');
-    expect(content).toContain('চেকআউট করুন');
+    expect(drawer).toContain('Cart');
+    expect(content).toContain('Checkout');
   });
 
   it('keep to the page type scale and drop card chrome and symbol icons', () => {
@@ -71,7 +71,7 @@ describe('cart: the delivery charge comes from the store settings', () => {
 
   it('always shows the way on: the collections, with their own photos, under the cart', () => {
     expect(page).toContain('<OtherCollections');
-    expect(page).toContain('title="কালেকশন"');
+    expect(page).toContain('title="Collections"');
     // A short statement at display size, the same as the listing pages.
     expect((content.match(/<h1[^>]*text-\[clamp\(2\.75rem,5\.2vw,4\.5rem\)\]/g) ?? []).length).toBe(2);
   });
@@ -80,16 +80,16 @@ describe('cart: the delivery charge comes from the store settings', () => {
 describe('cart drawer: usable by everyone', () => {
   it('names every quantity button and what it does', () => {
     for (const file of [drawer, content]) {
-      expect(file).toMatch(/["']একটি কমান["']/);
-      expect(file).toMatch(/["']একটি বাড়ান["']/);
-      expect(file).toMatch(/["']বাদ দিন["']/);
+      expect(file).toMatch(/["']Decrease quantity["']/);
+      expect(file).toMatch(/["']Increase quantity["']/);
+      expect(file).toMatch(/["']Remove item["']/);
     }
-    expect(drawer).toContain('aria-label="কার্ট বন্ধ করুন"');
+    expect(drawer).toContain('aria-label="Close cart"');
   });
 
   it('shows a place-holder instead of a broken picture', () => {
     const image = read('src/islands/CartImage.tsx');
-    expect(image).toContain('ছবি নেই');
+    expect(image).toContain('No photo');
     expect(image).toContain('onError');
     expect(drawer).toContain('<CartImage');
     expect(content).toContain('<CartImage');
@@ -109,7 +109,7 @@ describe('finding the cart', () => {
     expect(nav).toContain('href: "/cart"');
     expect(nav).not.toContain('href: "/checkout"');
     expect(nav).toContain("startsWith(\"/cart\")");
-    expect(page).toContain('কার্ট');
-    expect(page).toMatch(/title="কার্ট \| Zabir Boutiques"/);
+    expect(page).toContain('Cart');
+    expect(page).toMatch(/title="Cart \| Zabir Boutiques"/);
   });
 });

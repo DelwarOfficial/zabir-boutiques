@@ -89,7 +89,7 @@ export function MobileMenu({ categories }: Props) {
   if (!isOpen) return null;
 
   return (
-    <div lang="bn" className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div lang="en" className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-labelledby="menu-title">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/40 transition-opacity fade-in"
@@ -102,28 +102,28 @@ export function MobileMenu({ categories }: Props) {
         className="relative flex h-full w-[280px] flex-col bg-[var(--surface)] shadow-xl" /* taste-skill-ignore: the drawer is a real overlay */
       >
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
-          <h2 id="menu-title" className="text-xl font-extrabold tracking-tight text-[var(--ink)]">মেনু</h2>
+          <h2 id="menu-title" className="text-xl font-extrabold tracking-tight text-[var(--ink)]">Menu</h2>
           <button
             type="button"
             onClick={() => setIsOpen(false)}
             className="tap-44 -mr-2 cursor-pointer rounded-full p-2 text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
-            aria-label="মেনু বন্ধ করুন"
+            aria-label="Close menu"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
         <div className="flex-1 space-y-6 overflow-y-auto px-4 py-4">
-          <nav aria-label="কালেকশন" className="space-y-1">
+          <nav aria-label="Collections" className="space-y-1">
             <a
               href="/"
               className="flex h-11 items-center rounded-xl px-3 text-base font-bold text-[var(--ink)] transition hover:bg-[var(--surface-soft)]"
             >
-              হোম
+              Home
             </a>
 
             <div className="space-y-0.5">
-              <p className="flex h-11 items-center px-3 text-base font-bold text-[var(--ink)]">কালেকশন</p>
+              <p className="flex h-11 items-center px-3 text-base font-bold text-[var(--ink)]">Collections</p>
               <div className="space-y-0.5 pl-3">
                 {categories.map((category) => {
                   const isExpanded = expandedCat === category.slug;
@@ -154,7 +154,7 @@ export function MobileMenu({ categories }: Props) {
                             href={`/categories/${category.slug}`}
                             className="flex h-11 items-center rounded-xl px-3 text-base font-semibold text-[var(--brand)] transition hover:bg-[var(--surface-soft)]"
                           >
-                            সব {category.name}
+                            All {category.name}
                           </a>
                           {category.subcategories.map((sub) => (
                             <a
@@ -175,7 +175,7 @@ export function MobileMenu({ categories }: Props) {
           </nav>
 
           <div className="space-y-2">
-            <h3 className="px-3 text-base font-bold text-[var(--ink)]">ঠিকানা</h3>
+            <h3 className="px-3 text-base font-bold text-[var(--ink)]">Address</h3>
             <p data-store-address className="px-3 text-base leading-relaxed text-[var(--ink)]">
               {store['store.address']}
             </p>

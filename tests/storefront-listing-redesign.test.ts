@@ -32,8 +32,8 @@ describe('catalog sorting', () => {
     expect(sortProducts(items, null).map((i) => i.slug)).toEqual(['a', 'b', 'c']);
   });
 
-  it('offers the sort options in Bangla', () => {
-    expect(CATALOG_SORTS.map((option) => option.label)).toEqual(['নতুন', 'দাম: কম থেকে বেশি', 'দাম: বেশি থেকে কম']);
+  it('offers the sort options in plain English', () => {
+    expect(CATALOG_SORTS.map((option) => option.label)).toEqual(['Newest', 'Price: low to high', 'Price: high to low']);
   });
 });
 
@@ -44,11 +44,11 @@ function mountCatalog() {
       <a class="rail-link" data-rail-link data-filter-link="bin-sayed" href="/categories/pakistani-collection?filter=bin-sayed">Bin Sayed</a>
       <a class="rail-link" data-rail-link data-filter-link="sadabahar" href="/categories/pakistani-collection?filter=sadabahar">Sadabahar</a>
     </nav>
-    <p data-catalog-count>3টি পণ্য</p>
-    <p data-filter-note hidden><span data-filter-name></span> · <a href="/categories/pakistani-collection">ফিল্টার মুছুন</a></p>
+    <p data-catalog-count>3 products</p>
+    <p data-filter-note hidden><span data-filter-name></span> · <a href="/categories/pakistani-collection">Clear filter</a></p>
     <div data-filter-empty hidden>empty</div>
     <select id="sort-select">
-      <option value="newest">নতুন</option>
+      <option value="newest">Newest</option>
       <option value="price_asc">low</option>
       <option value="price_desc">high</option>
     </select>
@@ -80,7 +80,7 @@ describe('catalog view (listing pages are prerendered, so filters and sorting ru
     const result = applyCatalogView(document, { filter: 'bin-sayed', sort: null });
     expect(result).toEqual({ shown: 2, total: 3 });
     expect(visibleTitles()).toEqual(['A', 'C']);
-    expect(document.querySelector('[data-catalog-count]')?.textContent).toBe('2টি পণ্য');
+    expect(document.querySelector('[data-catalog-count]')?.textContent).toBe('2 products');
     const note = document.querySelector<HTMLElement>('[data-filter-note]')!;
     expect(note.hasAttribute('hidden')).toBe(false);
     expect(note.querySelector('[data-filter-name]')?.textContent).toBe('Bin Sayed');
@@ -135,11 +135,12 @@ describe('listing pages', () => {
     }
   });
 
-  it('speak Bangla to the customer and label the sort control', () => {
-    expect(category).not.toMatch(/Showing|Sort:|Newest|Price: (Low|High)|Breadcrumb"/);
+  it('speak plain English to the customer and label the sort control', () => {
+    expect(category).not.toMatch(/[\u0980-\u09F2\u09F4-\u09FF\u0964]/);
+    expect(category).not.toMatch(/Sort:|Price: (Low|High)|Breadcrumb"/);
     expect(category).toContain('CATALOG_SORTS');
     expect(category).toMatch(/<label[^>]*for="sort-select"/);
-    expect(category).toContain('সাজান');
+    expect(category).toContain('Sort by');
   });
 
   it('the rail only offers sub-filters that have products, never a filter that can only come up empty', () => {
@@ -171,14 +172,14 @@ describe('listing pages', () => {
   });
 
   it('say when a collection has no products and show the other collections instead of an empty grid', () => {
-    expect(category).toContain('এখনো পণ্য বসেনি');
+    expect(category).toContain('No products in this collection yet');
     expect(category).toContain('<OtherCollections');
     expect(category).toContain('href: "/#collections"');
     expect(read('src/components/product/OtherCollections.astro')).toContain('data-reveal-group');
   });
 
   it('keep a space between a sentence and the link inside it (Astro drops a line break there)', () => {
-    expect(category).toMatch(/নেই। <a /);
+    expect(category).toMatch(/yet. <a /);
     expect(category).toMatch(/<span data-filter-name><\/span> · <a /);
   });
 
@@ -186,8 +187,8 @@ describe('listing pages', () => {
     const intro = read('src/components/product/CollectionIntro.astro');
     expect(intro).toContain('text-[clamp(');
     expect(intro).toContain('rounded-full bg-[var(--ink)]');
-    expect(category).toMatch(/lead=\{[\s\S]*?অর্ডার করুন/);
-    expect(collection).toContain('অ্যালবাম');
+    expect(category).toMatch(/lead=\{[\s\S]*?Order online/);
+    expect(collection).toContain('album');
   });
 
   it('bring the footer and install prompt in with a gentle rise so short pages still move', () => {

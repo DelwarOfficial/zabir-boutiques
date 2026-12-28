@@ -8,11 +8,11 @@ export function CartImage({ src, title, className = '' }: { src: string; title: 
     return (
       <div
         role="img"
-        aria-label={`${title}: ছবি নেই`}
-        lang="bn"
+        aria-label={`${title}: No photo`}
+        lang="en"
         className={`grid h-full w-full place-items-center bg-[var(--surface-soft)] p-1 text-center text-[13px] leading-tight text-[var(--ink-secondary)] ${className}`}
       >
-        ছবি নেই
+        No photo
       </div>
     );
   }

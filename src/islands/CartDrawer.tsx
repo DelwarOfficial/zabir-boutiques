@@ -143,11 +143,11 @@ export function CartDrawer() {
         });
         localStorage.setItem('zb-coupon', JSON.stringify({ code: data.code, discountPaisa: data.discountPaisa }));
       } else {
-        setCoupon({ code: '', discountPaisa: 0, error: data.message || 'কুপনটি ভুল, নয়তো আর চলছে না।', loading: false });
+        setCoupon({ code: '', discountPaisa: 0, error: data.message || 'This coupon is invalid or has expired.', loading: false });
         localStorage.removeItem('zb-coupon');
       }
     } catch {
-      if (!silent) setCoupon({ code: '', discountPaisa: 0, error: 'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।', loading: false });
+      if (!silent) setCoupon({ code: '', discountPaisa: 0, error: 'Network problem. Please try again.', loading: false });
     }
   }
 
@@ -184,19 +184,19 @@ export function CartDrawer() {
         className="relative sheet-up flex max-sm:max-h-[88dvh] max-sm:w-full max-sm:rounded-t-3xl h-full w-full max-w-md flex-col bg-[var(--surface)]"
       >
         {/* Header */}
-        <div lang="bn" className="flex h-16 items-center justify-between px-5">
+        <div lang="en" className="flex h-16 items-center justify-between px-5">
           <div className="flex items-center gap-2">
             <svg className="h-5 w-5 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
             </svg>
-            <h2 id="cart-title" className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">কার্ট</h2>
+            <h2 id="cart-title" className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Cart</h2>
             <span className="tabular text-base font-semibold text-[var(--ink-secondary)]">{cart.itemCount}</span>
           </div>
           <button
             type="button"
             onClick={() => setIsOpen(false)}
             className="tap-44 -mr-2 cursor-pointer rounded-full p-2 text-[var(--ink)] hover:bg-[var(--surface-soft)]"
-            aria-label="কার্ট বন্ধ করুন"
+            aria-label="Close cart"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
@@ -209,9 +209,9 @@ export function CartDrawer() {
               <svg className="h-10 w-10 text-[var(--muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
               </svg>
-              <h3 lang="bn" className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">কার্ট খালি</h3>
-              <p lang="bn" className="mt-2 max-w-[16rem] text-base leading-relaxed text-[var(--ink-secondary)]">কালেকশন দেখে পছন্দের পণ্য যোগ করুন।</p>
-              <a href="/#collections" lang="bn" className="tap-44 mt-5 inline-flex h-12 items-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">কালেকশন দেখুন</a>
+              <h3 lang="en" className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Your cart is empty</h3>
+              <p lang="en" className="mt-2 max-w-[16rem] text-base leading-relaxed text-[var(--ink-secondary)]">Browse the collections to add something.</p>
+              <a href="/#collections" className="tap-44 mt-5 inline-flex h-12 items-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">Browse collections</a>
             </div>
           ) : (
             <ul className="grid gap-6">
@@ -226,11 +226,11 @@ export function CartDrawer() {
                       <p className="mt-0.5 text-[13px] font-semibold text-[var(--ink-secondary)]">{item.variantLabel}</p>
                       <p className="mt-1 tabular text-base font-bold text-[var(--ink)]">{formatPaisa(item.unitPricePaisa * item.quantity)}</p>
                     </div>
-                    <div lang="bn" className="flex items-center gap-1">
+                    <div lang="en" className="flex items-center gap-1">
                       <button
                         type="button"
                         onClick={() => cart.updateQuantity(item.variantId, item.quantity - 1)}
-                        aria-label={item.quantity > 1 ? 'একটি কমান' : 'বাদ দিন'}
+                        aria-label={item.quantity > 1 ? 'Decrease quantity' : 'Remove item'}
                         className="tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                       >
                         {item.quantity > 1 ? (
@@ -243,7 +243,7 @@ export function CartDrawer() {
                       <button
                         type="button"
                         onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
-                        aria-label="একটি বাড়ান"
+                        aria-label="Increase quantity"
                         className="tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                       >
                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
@@ -258,14 +258,14 @@ export function CartDrawer() {
 
         {/* Footer actions */}
         {cart.items.length > 0 && (
-          <div lang="bn" className="grid gap-4 bg-[var(--surface-soft)] p-5">
+          <div lang="en" className="grid gap-4 bg-[var(--surface-soft)] p-5">
             {/* Coupon Code section */}
             <form onSubmit={handleApplyCoupon} className="flex gap-2">
-              <label htmlFor="cart-coupon" className="sr-only">কুপন কোড</label>
+              <label htmlFor="cart-coupon" className="sr-only">Coupon code</label>
               <input
                 id="cart-coupon"
                 type="text"
-                placeholder="কুপন কোড"
+                placeholder="Coupon code"
                 disabled={coupon.code !== '' || coupon.loading}
                 value={coupon.code || couponCodeInput}
                 onChange={(e) => setCouponCodeInput(e.target.value)}
@@ -277,7 +277,7 @@ export function CartDrawer() {
                   onClick={handleRemoveCoupon}
                   className="tap-44 h-12 cursor-pointer rounded-full bg-[var(--bg)] px-5 text-base font-bold text-[var(--danger)] hover:opacity-90"
                 >
-                  মুছুন
+                  Remove
                 </button>
               ) : (
                 <button
@@ -285,7 +285,7 @@ export function CartDrawer() {
                   disabled={coupon.loading || !couponCodeInput.trim()}
                   className="tap-44 h-12 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {coupon.loading ? 'যাচাই হচ্ছে' : 'প্রয়োগ করুন'}
+                  {coupon.loading ? 'Checking' : 'Apply'}
                 </button>
               )}
             </form>
@@ -294,24 +294,24 @@ export function CartDrawer() {
             {/* Price Calculations */}
             <div className="grid gap-2 tabular">
               <div className="flex items-baseline justify-between gap-4 text-base text-[var(--ink)]">
-                <span>পণ্যের দাম</span>
+                <span>Subtotal</span>
                 <span className="font-bold">{formatPaisa(subtotal)}</span>
               </div>
               <div className="flex items-baseline justify-between gap-4 text-base text-[var(--ink)]">
-                <span>ডেলিভারি (ঢাকার ভিতরে)</span>
+                <span>Delivery (inside Dhaka)</span>
                 <span className="font-bold">{formatPaisa(shippingCost)}</span>
               </div>
               {discount > 0 && (
                 <div className="flex items-baseline justify-between gap-4 font-semibold text-[var(--success)]">
-                  <span>কুপন ছাড় ({coupon.code})</span>
+                  <span>Coupon discount ({coupon.code})</span>
                   <span className="tabular">-{formatPaisa(discount)}</span>
                 </div>
               )}
               <div className="flex items-baseline justify-between gap-4">
-                <span className="font-heading text-3xl font-extrabold text-[var(--ink)]">মোট</span>
+                <span className="font-heading text-3xl font-extrabold text-[var(--ink)]">Total</span>
                 <span className="font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{formatPaisa(total)}</span>
               </div>
-              <p className="text-[13px] text-[var(--ink-secondary)]">ঢাকার বাইরের ঠিকানায় ডেলিভারি চার্জ আলাদা, চেকআউটে দেখানো হবে।</p>
+              <p className="text-[13px] text-[var(--ink-secondary)]">Delivery outside Dhaka costs more. The exact charge is shown at checkout.</p>
             </div>
 
             {/* Checkout CTA */}
@@ -319,7 +319,7 @@ export function CartDrawer() {
               href="/checkout"
               className="press tap-44 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-base font-bold text-[var(--bg)] no-underline hover:opacity-90"
             >
-              চেকআউট করুন
+              Checkout
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </a>
           </div>

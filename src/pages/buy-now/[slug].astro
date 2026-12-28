@@ -243,18 +243,18 @@ const pageDescription = `${product.name} at Zabir Boutiques, Wari, Dhaka. Order 
   <article class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-12 lg:gap-y-8">
     <header class="min-w-0 lg:col-start-2 lg:row-start-1">
       <h1 lang="en" class="font-heading text-[clamp(2rem,4.6vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight text-[var(--ink)]">{product.name}</h1>
-      <p lang="bn" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">ক্যাশ অন ডেলিভারিতে অর্ডার করুন, পণ্য হাতে পেয়ে টাকা দিন।</p>
+      <p lang="en" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">Order with cash on delivery and pay when your parcel arrives.</p>
       <div class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p class="tabular font-heading text-3xl font-extrabold text-[var(--ink)]">{formatPaisa(unitPrice)}</p>
         {hasDiscount && <del class="tabular text-base text-[var(--ink-secondary)]">{formatPaisa(product.compare_price_paisa!)}</del>}
-        {hasDiscount && <span lang="bn" class="text-base font-semibold text-[var(--brand)]">{discountPercent}% ছাড়</span>}
+        {hasDiscount && <span lang="en" class="text-base font-semibold text-[var(--brand)]">{discountPercent}% off</span>}
       </div>
-      <p lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">{variantLabel} · {session.quantity} পিস</p>
+      <p lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">{variantLabel} · {session.quantity} {session.quantity === 1 ? 'piece' : 'pieces'}</p>
     </header>
 
     <section id="checkout" aria-labelledby="checkout-title" class="min-w-0 lg:col-start-2 lg:row-start-2">
-      <h2 id="checkout-title" lang="bn" class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">অর্ডার করুন</h2>
-      <p lang="bn" class="mt-2 hidden text-base text-[var(--ink-secondary)] sm:block">নাম, মোবাইল, ইমেইল আর ঠিকানা লিখে অর্ডার জমা দিন।</p>
+      <h2 id="checkout-title" lang="en" class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Place your order</h2>
+      <p lang="en" class="mt-2 hidden text-base text-[var(--ink-secondary)] sm:block">Enter your name, phone, email and address to place the order.</p>
       <div class="mt-6">
         <BuyNowLandingForm
           client:load
@@ -286,7 +286,7 @@ const pageDescription = `${product.name} at Zabir Boutiques, Wari, Dhaka. Order 
         class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top"
       />
       {collectionPhoto && (
-        <figcaption lang="bn" class="mt-3 text-[13px] text-[var(--ink-secondary)]">কালেকশনের ছবি। এই পণ্যের আলাদা ছবি এখনো তোলা হয়নি।</figcaption>
+        <figcaption lang="en" class="mt-3 text-[13px] text-[var(--ink-secondary)]">Collection photo. This product does not have a photo of its own yet.</figcaption>
       )}
       {imageList.length > 1 && (
         <div class="mt-3 grid grid-cols-4 gap-3">
@@ -301,10 +301,10 @@ const pageDescription = `${product.name} at Zabir Boutiques, Wari, Dhaka. Order 
       <PurchaseInfo settings={settings} />
 
       {morePhotos.length > 0 && (
-        <section aria-labelledby="more-photos-title" class="mt-10">
+        <section aria-labelledby="more-photos-title" class="mt-5">
           <div data-reveal-group>
-            <h2 id="more-photos-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">কালেকশনের আরও ছবি</h2>
-            <p lang="bn" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">এই পণ্যের আলাদা ছবি নেই, তাই একই কালেকশনের আরও কিছু ছবি দেখুন।</p>
+            <h2 id="more-photos-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">More photos</h2>
+            <p lang="en" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">This product has no photos of its own, so here are more from the same collection.</p>
           </div>
           <div data-reveal-group class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {morePhotos.slice(0, 3).map((photo) => (

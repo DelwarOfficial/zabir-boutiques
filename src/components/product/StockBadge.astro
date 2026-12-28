@@ -11,4 +11,4 @@ const { availableQuantity, class: className = '' } = Astro.props;
 const label = stockLabel(availableQuantity);
 ---
 
-{label && <p lang="bn" class={`text-[13px] font-semibold text-[var(--ink)] ${className}`}>{label}</p>}
+{label && <p lang="en" class={`text-[13px] font-semibold text-[var(--ink)] ${className}`}>{label}</p>}

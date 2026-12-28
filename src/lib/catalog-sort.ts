@@ -9,9 +9,9 @@
 export type CatalogSort = 'newest' | 'price_asc' | 'price_desc';
 
 export const CATALOG_SORTS: ReadonlyArray<{ value: CatalogSort; label: string }> = [
-  { value: 'newest', label: 'নতুন' },
-  { value: 'price_asc', label: 'দাম: কম থেকে বেশি' },
-  { value: 'price_desc', label: 'দাম: বেশি থেকে কম' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'price_asc', label: 'Price: low to high' },
+  { value: 'price_desc', label: 'Price: high to low' },
 ];
 
 /** Return a new array in the requested order; the default and unknown values keep catalog order. */

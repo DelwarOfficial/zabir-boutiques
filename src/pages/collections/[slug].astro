@@ -31,22 +31,22 @@ const pageDescription = `${collection.name} at Zabir Boutiques, Wari, Dhaka: pho
     slug={collection.slug}
     title={collection.name}
     lead={albumName && hasProducts
-      ? `আমাদের Facebook পেজের ${albumName} অ্যালবাম থেকে কিছু ছবি। নিচে এই কালেকশনের পণ্য, অনলাইনে অর্ডার করা যায়।`
+      ? `A few photos from the ${albumName} album on our Facebook page. Products from this collection are listed below and can be ordered online.`
       : hasProducts
-        ? 'এই কালেকশনের পণ্য নিচে, অনলাইনে অর্ডার করা যায়।'
-        : 'এই কালেকশনে এখনো পণ্য বসেনি। ততদিন অন্য কালেকশনগুলো দেখুন।'}
-    action={hasProducts ? { href: "#collection-products-title", label: "পণ্য দেখুন" } : { href: "/#collections", label: "সব কালেকশন দেখুন" }}
+        ? 'Products from this collection are listed below and can be ordered online.'
+        : 'No products in this collection yet. In the meantime, take a look at our other collections.'}
+    action={hasProducts ? { href: "#collection-products-title", label: "See products" } : { href: "/#collections", label: "See all collections" }}
   />
 
   {hasProducts ? (
     <section aria-labelledby="collection-products-title" class="py-6 md:py-8">
       <div data-reveal-group class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="collection-products-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)] scroll-mt-8">পণ্য</h2>
-          <p lang="bn" data-reveal class="mt-1 text-base text-[var(--ink)]">{products.length}টি পণ্য</p>
+          <h2 id="collection-products-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)] scroll-mt-8">Products</h2>
+          <p lang="en" data-reveal class="mt-1 text-base text-[var(--ink)]">{products.length} {products.length === 1 ? 'product' : 'products'}</p>
         </div>
         <a data-reveal href={`/categories/${collection.slug}`} class="tap-44 inline-flex items-center self-start text-base font-semibold text-[var(--brand)] no-underline hover:underline sm:self-auto">
-          <span lang="bn">দাম অনুযায়ী সাজিয়ে দেখুন</span>
+          <span lang="en">Sort by price</span>
           <svg class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
       </div>

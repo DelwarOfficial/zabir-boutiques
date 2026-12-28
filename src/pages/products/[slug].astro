@@ -90,18 +90,18 @@ const breadcrumbJsonLd = JSON.stringify({
          shows them above the fold instead of under its purchase bar. -->
     <div class="min-w-0 md:col-start-2 md:row-start-1">
       <h1 lang="en" class="font-heading text-[clamp(2rem,4.6vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight text-[var(--ink)]">{product.title}</h1>
-      <p lang="bn" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">
-        <a href={`/categories/${product.categorySlug}`} class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]"><span lang="en">{categoryName}</span></a> কালেকশনের পণ্য। অনলাইনে অর্ডার করা যায়।
+      <p lang="en" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">From{' '}
+        <a href={`/categories/${product.categorySlug}`} class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]"><span lang="en">{categoryName}</span></a>. Order online.
       </p>
 
       <div class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p data-pdp-price class="tabular font-heading text-3xl font-extrabold text-[var(--ink)]">{formatPaisa(product.pricePaisa)}</p>
         {showVariant && <span data-pdp-variant lang="en" class="text-base font-semibold text-[var(--ink-secondary)]">{product.variantLabel}</span>}
       </div>
-      <p data-pdp-stock lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink)]">{stockText}</p>
+      <p data-pdp-stock lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink)]">{stockText}</p>
 
       {isDemo && (
-        <p lang="bn" class="mt-5 text-xl leading-relaxed text-[var(--ink)]">এটি একটি ডেমো পণ্য, শুধু দেখার জন্য। অর্ডার করা যায় না।</p>
+        <p lang="en" class="mt-5 text-xl leading-relaxed text-[var(--ink)]">This is a demo product, for viewing only. It cannot be ordered.</p>
       )}
     </div>
 
@@ -117,8 +117,8 @@ const breadcrumbJsonLd = JSON.stringify({
             decoding="async"
             class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top"
           />
-          <figcaption lang="bn" class="mt-3 text-[13px] text-[var(--ink-secondary)]">
-            কালেকশনের ছবি। এই পণ্যের আলাদা ছবি এখনো তোলা হয়নি।
+          <figcaption lang="en" class="mt-3 text-[13px] text-[var(--ink-secondary)]">
+            Collection photo. This product does not have a photo of its own yet.
           </figcaption>
         </>
       ) : (
@@ -142,20 +142,20 @@ const breadcrumbJsonLd = JSON.stringify({
             data-pdp-buy
             href={outOfStock ? undefined : buyHref}
             aria-disabled={outOfStock || undefined}
-            lang="bn"
+            lang="en"
             class="press tap-44 flex h-12 items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90 aria-disabled:opacity-40"
           >
-            এখনই কিনুন
+            Buy now
           </a>
           <button
             type="button"
             data-add-to-cart={addToCartPayload}
             disabled={outOfStock}
-            lang="bn"
+            lang="en"
             class="press tap-44 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-            <span data-add-label>কার্টে যোগ করুন</span>
+            <span data-add-label>Add to cart</span>
           </button>
         </div>
       )}
@@ -167,12 +167,12 @@ const breadcrumbJsonLd = JSON.stringify({
   {morePhotos.length > 0 && (
     <section aria-labelledby="more-photos-title" class="mt-12 md:mt-16">
       <div data-reveal-group>
-        <h2 id="more-photos-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">কালেকশনের আরও ছবি</h2>
+        <h2 id="more-photos-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">More from the collection</h2>
         {albumName && (
-          <p lang="bn" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">
-            আমাদের Facebook পেজের{' '}
-            <a href={morePhotos[0].source} target="_blank" rel="noopener noreferrer" class="tap-44 font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]"><span lang="en">{albumName}</span>{' '}অ্যালবাম</a>{' '}
-            থেকে আরও কিছু ছবি।
+          <p lang="en" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">
+            More photos from the{' '}
+            <a href={morePhotos[0].source} target="_blank" rel="noopener noreferrer" class="tap-44 font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]"><span lang="en">{albumName}</span> album</a>{' '}
+            on our Facebook page.
           </p>
         )}
       </div>
@@ -186,10 +186,10 @@ const breadcrumbJsonLd = JSON.stringify({
       <a
         data-reveal
         href={`/categories/${product.categorySlug}`}
-        lang="bn"
+        lang="en"
         class="press tap-44 mt-6 inline-flex h-12 items-center rounded-full border border-[var(--ink)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--ink)] hover:text-[var(--bg)]"
       >
-        পুরো {categoryName} দেখুন
+        See all {categoryName}
       </a>
     </section>
   )}
@@ -198,34 +198,34 @@ const breadcrumbJsonLd = JSON.stringify({
   <section id="product-reviews" aria-labelledby="reviews-title" class="mt-12 md:mt-16 md:grid md:grid-cols-2 md:items-start md:gap-x-10">
     <div>
     <div data-reveal-group>
-      <h2 id="reviews-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">রিভিউ</h2>
-      <p lang="bn" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">রিভিউ শুধু ডেলিভারি হওয়া অর্ডারের ক্রেতারাই লিখতে পারেন।</p>
-      <p id="reviews-average" lang="bn" data-reveal class="mt-4 hidden text-base font-semibold text-[var(--ink)]"></p>
+      <h2 id="reviews-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Reviews</h2>
+      <p lang="en" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">Only customers whose orders have been delivered can write a review.</p>
+      <p id="reviews-average" lang="en" data-reveal class="mt-4 hidden text-base font-semibold text-[var(--ink)]"></p>
     </div>
     <div id="reviews-list" class="mt-6 grid gap-3"></div>
-    <p id="reviews-empty" lang="bn" class="mt-4 hidden text-base text-[var(--ink-secondary)]">এখনো কোনো রিভিউ নেই।</p>
+    <p id="reviews-empty" lang="en" class="mt-4 hidden text-base text-[var(--ink-secondary)]">No reviews yet.</p>
     </div>
 
     <form id="review-form" novalidate class="mt-8 grid gap-2 bg-[var(--surface-soft)] px-5 py-6 sm:px-8 md:mt-0">
-      <h3 lang="bn" class="mb-2 text-base font-bold text-[var(--ink)]">রিভিউ লিখুন</h3>
-      <label for="review-phone" lang="bn" class="text-[13px] font-semibold text-[var(--ink-secondary)]">মোবাইল নম্বর (অর্ডারে দেওয়া নম্বর)</label>
+      <h3 lang="en" class="mb-2 text-base font-bold text-[var(--ink)]">Write a review</h3>
+      <label for="review-phone" lang="en" class="text-[13px] font-semibold text-[var(--ink-secondary)]">Phone number (the one on your order)</label>
       <input id="review-phone" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" required />
-      <label for="review-order" lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">অর্ডার নম্বর</label>
+      <label for="review-order" lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">Order number</label>
       <input id="review-order" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="text" placeholder="ZB-XXXXXXXX" required />
-      <label for="review-name" lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">আপনার নাম (না দিলেও চলে)</label>
+      <label for="review-name" lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">Your name (optional)</label>
       <input id="review-name" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="text" autocomplete="name" />
-      <label for="review-rating" lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">কেমন লেগেছে</label>
+      <label for="review-rating" lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">Your rating</label>
       <select id="review-rating" class="tap-44 h-12 w-full cursor-pointer rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none focus:border-[var(--brand)]">
-        <option value="5" lang="bn">৫ · চমৎকার</option>
-        <option value="4" lang="bn">৪ · ভালো</option>
-        <option value="3" lang="bn">৩ · মোটামুটি</option>
-        <option value="2" lang="bn">২ · মন্দ</option>
-        <option value="1" lang="bn">১ · খারাপ</option>
+        <option value="5" lang="en">5 · Excellent</option>
+        <option value="4" lang="en">4 · Good</option>
+        <option value="3" lang="en">3 · Average</option>
+        <option value="2" lang="en">2 · Poor</option>
+        <option value="1" lang="en">1 · Bad</option>
       </select>
-      <label for="review-body" lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">আপনার অভিজ্ঞতা</label>
-      <textarea id="review-body" class="min-h-28 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 py-3 text-base leading-relaxed text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="কাপড়, ফিটিং, ডেলিভারি — কেমন লেগেছে" required></textarea>
-      <p id="review-status" role="status" lang="bn" class="hidden text-base font-semibold"></p>
-      <button type="submit" lang="bn" class="press tap-44 mt-2 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:opacity-40 sm:w-auto sm:justify-self-start">রিভিউ পাঠান</button>
+      <label for="review-body" lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">Your review</label>
+      <textarea id="review-body" class="min-h-28 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 py-3 text-base leading-relaxed text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="How was the fabric, fit and delivery?" required></textarea>
+      <p id="review-status" role="status" lang="en" class="hidden text-base font-semibold"></p>
+      <button type="submit" lang="en" class="press tap-44 mt-2 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:opacity-40 sm:w-auto sm:justify-self-start">Submit review</button>
     </form>
   </section>
 
@@ -233,8 +233,7 @@ const breadcrumbJsonLd = JSON.stringify({
     (function () {
       var path = location.pathname.split('/').pop();
       // Reviewer-controlled name and body are set as text, never as markup.
-      // A rating reads as "৪.৮ out of ৫" in Bangla numerals, so no symbol icons are needed.
-      function bn(value) { return String(value).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
+      // A rating reads as "4.8 out of 5", so no symbol icons are needed.
       function render(data) {
         var list = document.getElementById('reviews-list');
         if (!list) return;
@@ -245,7 +244,7 @@ const breadcrumbJsonLd = JSON.stringify({
         }
         var avg = document.getElementById('reviews-average');
         if (avg && data.average) {
-          avg.textContent = 'গড় ৫ এর মধ্যে ' + bn(data.average) + ' · ' + bn(data.reviews.length) + 'টি রিভিউ';
+          avg.textContent = 'Average ' + data.average + ' out of 5 · ' + data.reviews.length + (data.reviews.length === 1 ? ' review' : ' reviews');
           avg.classList.remove('hidden');
         }
         list.replaceChildren();
@@ -254,7 +253,7 @@ const breadcrumbJsonLd = JSON.stringify({
           card.className = 'bg-[var(--surface-soft)] px-5 py-4';
           var heading = document.createElement('p');
           heading.className = 'text-[13px] font-bold text-[var(--ink)]';
-          heading.textContent = '৫ এর মধ্যে ' + bn(r.rating) + ' · ' + r.name;
+          heading.textContent = r.rating + ' out of 5 · ' + r.name;
           var body = document.createElement('p');
           body.className = 'mt-1 text-base leading-relaxed text-[var(--ink)]';
           body.textContent = r.body;
@@ -281,7 +280,7 @@ const breadcrumbJsonLd = JSON.stringify({
           var body = value('review-body');
           // Say what is missing here, in the shopper's words, before the server has to.
           if (!phone || !order || body.length < 4) {
-            say('মোবাইল নম্বর, অর্ডার নম্বর আর কয়েক লাইন লিখুন — তিনটিই লাগবে।');
+            say('Please add your phone number, order number and a few words. All three are needed.');
             return;
           }
           if (btn) btn.disabled = true;
@@ -297,10 +296,10 @@ const breadcrumbJsonLd = JSON.stringify({
             }),
           }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
             // The server explains a refused order in its own words; that is more useful than a vague line.
-            say(res.ok ? 'ধন্যবাদ! আপনার রিভিউ যাচাই করে দেখানো হবে।' : (res.d.error || 'রিভিউ পাঠানো যায়নি, আবার চেষ্টা করুন।'));
+            say(res.ok ? 'Thank you! Your review will be shown after moderation.' : (res.d.error || 'Your review could not be sent. Please try again.'));
             if (res.ok) form.reset();
             if (btn) btn.disabled = false;
-          }).catch(function () { say('রিভিউ পাঠানো যায়নি, আবার চেষ্টা করুন।'); if (btn) btn.disabled = false; });
+          }).catch(function () { say('Your review could not be sent. Please try again.'); if (btn) btn.disabled = false; });
         });
       }
     })();
@@ -318,20 +317,20 @@ const breadcrumbJsonLd = JSON.stringify({
           type="button"
           data-add-to-cart={addToCartPayload}
           disabled={outOfStock}
-          lang="bn"
+          lang="en"
           class="press tap-44 flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--bg)] px-4 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span data-add-label>যোগ</span>
+          <span data-add-label>Add</span>
         </button>
         <a
           data-pdp-buy
           href={outOfStock ? undefined : buyHref}
           aria-disabled={outOfStock || undefined}
-          lang="bn"
+          lang="en"
           class="press tap-44 flex h-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-5 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90 aria-disabled:opacity-40"
         >
-          এখনই কিনুন
+          Buy now
         </a>
       </div>
     </div>

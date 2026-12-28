@@ -14,25 +14,25 @@ const cspNonce = Astro.locals.cspNonce;
 const settings: PublicSettings = await loadPublicSettings(env.DB);
 ---
 
-<RootLayout title="অর্ডার খুঁজুন | Zabir Boutiques" description="Find your Zabir Boutiques order with your phone number and order number.">
+<RootLayout title="Track your order | Zabir Boutiques" description="Find your Zabir Boutiques order with your phone number and order number.">
   <section class="mx-auto max-w-xl">
-    <h1 lang="bn" class="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">অর্ডার কোথায়?</h1>
-    <p lang="bn" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">অর্ডারের সর্বশেষ খবর দেখুন। অর্ডারে দেওয়া মোবাইল নম্বর আর কনফার্মেশনের অর্ডার নম্বর লাগবে।</p>
+    <h1 lang="en" class="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">Where's my order?</h1>
+    <p lang="en" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">See the latest status of your order. You'll need the phone number from your order and the order number from your confirmation.</p>
     <p id="payment-outcome" class="mt-6 hidden bg-[var(--surface-soft)] px-5 py-4 text-base font-semibold text-[var(--ink)]" role="status"></p>
 
     <form class="mt-8 grid gap-4" method="post" action="/api/orders/track">
       <label class="block">
-        <span lang="bn" class="mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]">মোবাইল নম্বর</span>
+        <span lang="en" class="mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]">Phone number</span>
         <input name="phone" type="tel" inputmode="tel" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="017XXXXXXXX" autocomplete="tel" required />
       </label>
       <label class="block">
-        <span lang="bn" class="mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]">অর্ডার নম্বর</span>
+        <span lang="en" class="mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]">Order number</span>
         <input name="order_number" type="text" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="ZB-20260606-A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="tracking-number-help" required />
-        <span id="tracking-number-help" lang="bn" class="mt-2 block text-[13px] text-[var(--ink-secondary)]">অর্ডার কনফার্মেশনে এই নম্বরটি পাবেন।</span>
+        <span id="tracking-number-help" lang="en" class="mt-2 block text-[13px] text-[var(--ink-secondary)]">You'll find this on your order confirmation.</span>
       </label>
-      <button type="submit" lang="bn" class="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90">
+      <button type="submit" lang="en" class="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        অর্ডার খুঁজুন
+        Find my order
       </button>
     </form>
   </section>
@@ -41,7 +41,7 @@ const settings: PublicSettings = await loadPublicSettings(env.DB);
   </div>
   <!-- The way back to the shop. -->
   <div class="mt-14">
-    <OtherCollections exclude="" title="কালেকশন" />
+    <OtherCollections exclude="" title="Collections" />
   </div>
   <script is:inline nonce={cspNonce}>
     (function () {
@@ -55,10 +55,10 @@ const settings: PublicSettings = await loadPublicSettings(env.DB);
       var banner = document.getElementById('payment-outcome');
       if (!banner || !outcome) return;
       var messages = {
-        paid: 'পেমেন্ট পাওয়া গেছে, ধন্যবাদ। নিচে মোবাইল নম্বর দিলে অর্ডারের সর্বশেষ অবস্থা দেখতে পাবেন।',
-        pending: 'পেমেন্ট এখনো প্রসেস হচ্ছে। কিছুক্ষণ পর মোবাইল ও অর্ডার নম্বর দিয়ে আবার দেখুন।',
-        failed: 'পেমেন্ট যাচাই করা যায়নি। টাকা কাটা গেলে অর্ডার নম্বর দিয়ে আমাদের জানান।',
-        cancelled: 'পেমেন্ট বাতিল হয়েছে। আবার চেষ্টা করতে পারেন।'
+        paid: 'Payment received, thank you. Enter your phone number below to see the latest delivery status.',
+        pending: 'Your payment is still processing. Check back in a few minutes with your phone number and order number.',
+        failed: 'Your payment could not be verified. If money has left your account, contact us with your order number.',
+        cancelled: 'Your payment was cancelled. You can try again.'
       };
       banner.textContent = messages[outcome] || '';
       banner.classList.toggle('hidden', !messages[outcome]);

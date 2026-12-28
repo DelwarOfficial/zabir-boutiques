@@ -18,7 +18,7 @@ try {
 const shippingCost = deliveryPaisa(settings, 'inside', Number(PUBLIC_SETTINGS_DEFAULTS['delivery_inside_dhaka_paisa']));
 ---
 
-<RootLayout title="কার্ট | Zabir Boutiques" description="Your cart at Zabir Boutiques. Check the order and pay on delivery anywhere in Bangladesh.">
+<RootLayout title="Cart | Zabir Boutiques" description="Your cart at Zabir Boutiques. Check the order and pay on delivery anywhere in Bangladesh.">
   <CartContent client:load shippingCost={shippingCost} freeDeliveryThresholdPaisa={freeDeliveryThresholdPaisa} waNumber={settings['store.social_whatsapp']} />
   <div class="mt-10 md:mt-14">
     <PurchaseInfo settings={settings} />
@@ -26,6 +26,6 @@ const shippingCost = deliveryPaisa(settings, 'inside', Number(PUBLIC_SETTINGS_DE
   <!-- The way on, whether the cart is empty or not. On a phone the gap keeps
        the heading clear of the bottom navigation when the cart is empty. -->
   <div class="mt-20 md:mt-14">
-    <OtherCollections exclude="" title="কালেকশন" />
+    <OtherCollections exclude="" title="Collections" />
   </div>
 </RootLayout>

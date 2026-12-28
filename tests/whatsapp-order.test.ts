@@ -39,7 +39,7 @@ describe('buildWhatsAppOrderUrl', () => {
     const { buildAbandonedRecoveryUrl, isWhatsAppSendingConfigured } = await import('../src/lib/whatsapp-order');
     const url = buildAbandonedRecoveryUrl({ items: [{ title: 'Kurti', quantity: 1 }], waNumber: '8801985516000' });
     expect(url).toContain('wa.me/8801985516000?text=');
-    expect(decodeURIComponent(url!.split('?text=')[1])).toContain('আমার কার্টে এই পোশাকগুলো ছিল');
+    expect(decodeURIComponent(url!.split('?text=')[1])).toContain('These were in my cart');
     expect(isWhatsAppSendingConfigured({})).toBe(false);
     expect(isWhatsAppSendingConfigured({ WA_BUSINESS_API_TOKEN: 'x' })).toBe(true);
   });

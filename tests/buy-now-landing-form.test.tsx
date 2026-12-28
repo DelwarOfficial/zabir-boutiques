@@ -35,7 +35,7 @@ describe('BuyNowLandingForm', () => {
   it('renders the order form', () => {
     render(<BuyNowLandingForm {...baseProps} />);
     expect(screen.getByText('Test Kurta')).toBeTruthy();
-    expect(screen.getByText(/ক্যাশ অন ডেলিভারি/)).toBeTruthy();
+    expect(screen.getByText(/Cash on delivery/)).toBeTruthy();
   });
 
   it('shows variant selection buttons', () => {
@@ -79,7 +79,7 @@ describe('BuyNowLandingForm', () => {
 
   it('switches shipping zone', () => {
     render(<BuyNowLandingForm {...baseProps} />);
-    const outsideBtn = screen.getByText('ঢাকা সিটির বাইরে');
+    const outsideBtn = screen.getByText('Outside Dhaka city');
     fireEvent.click(outsideBtn);
     expect(outsideBtn).toBeTruthy();
   });
@@ -87,7 +87,7 @@ describe('BuyNowLandingForm', () => {
   it('shows order summary with correct totals', () => {
     render(<BuyNowLandingForm {...baseProps} />);
     expect(screen.getAllByText(/Test Kurta/).length).toBe(2);
-    expect(screen.getByText('মোট')).toBeTruthy();
+    expect(screen.getByText('Total')).toBeTruthy();
   });
 
   it('shows error alert on failed submission', async () => {
@@ -96,11 +96,11 @@ describe('BuyNowLandingForm', () => {
       json: async () => ({ ok: false, code: 'CHECKOUT_FAILED', message: 'Order failed' }),
     } as Response);
     render(<BuyNowLandingForm {...baseProps} />);
-    fireEvent.change(screen.getByPlaceholderText('আপনার নাম লিখুন'), { target: { value: 'Ayesha Rahman' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter your name'), { target: { value: 'Ayesha Rahman' } });
     fireEvent.change(screen.getByPlaceholderText('017XXXXXXXX'), { target: { value: '01712345678' } });
     fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'ayesha@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/বাসা নং/), { target: { value: '123 Main Street, Dhaka' } });
-    fireEvent.click(screen.getByText(/অর্ডার কনফার্ম করুন/));
+    fireEvent.change(screen.getByPlaceholderText(/House, road/), { target: { value: '123 Main Street, Dhaka' } });
+    fireEvent.click(screen.getByText(/Confirm order/));
     await waitFor(() => {
       expect(screen.getByText('Order failed')).toBeTruthy();
     });
@@ -112,11 +112,11 @@ describe('BuyNowLandingForm', () => {
       json: async () => ({ ok: true, order_number: 'BN-001' }),
     } as Response);
     render(<BuyNowLandingForm {...baseProps} />);
-    fireEvent.change(screen.getByPlaceholderText('আপনার নাম লিখুন'), { target: { value: 'Ayesha Rahman' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter your name'), { target: { value: 'Ayesha Rahman' } });
     fireEvent.change(screen.getByPlaceholderText('017XXXXXXXX'), { target: { value: '01712345678' } });
     fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'ayesha@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/বাসা নং/), { target: { value: '123 Main Street, Dhaka' } });
-    fireEvent.click(screen.getByText(/অর্ডার কনফার্ম করুন/));
+    fireEvent.change(screen.getByPlaceholderText(/House, road/), { target: { value: '123 Main Street, Dhaka' } });
+    fireEvent.click(screen.getByText(/Confirm order/));
     await waitFor(() => {
       expect(screen.getByText('BN-001')).toBeTruthy();
     });
@@ -125,13 +125,13 @@ describe('BuyNowLandingForm', () => {
   it('handles NETWORK_ERROR on fetch rejection', async () => {
     vi.mocked(fetch).mockRejectedValueOnce(new Error('Network failure'));
     render(<BuyNowLandingForm {...baseProps} />);
-    fireEvent.change(screen.getByPlaceholderText('আপনার নাম লিখুন'), { target: { value: 'Ayesha Rahman' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter your name'), { target: { value: 'Ayesha Rahman' } });
     fireEvent.change(screen.getByPlaceholderText('017XXXXXXXX'), { target: { value: '01712345678' } });
     fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'ayesha@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/বাসা নং/), { target: { value: '123 Main Street, Dhaka' } });
-    fireEvent.click(screen.getByText(/অর্ডার কনফার্ম করুন/));
+    fireEvent.change(screen.getByPlaceholderText(/House, road/), { target: { value: '123 Main Street, Dhaka' } });
+    fireEvent.click(screen.getByText(/Confirm order/));
     await waitFor(() => {
-      expect(screen.getByText('নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।')).toBeTruthy();
+      expect(screen.getByText('Network problem. Please try again.')).toBeTruthy();
     });
   });
 
@@ -141,13 +141,13 @@ describe('BuyNowLandingForm', () => {
       json: async () => ({ ok: false, code: 'CHECKOUT_PROCESSING' }),
     } as Response);
     render(<BuyNowLandingForm {...baseProps} />);
-    fireEvent.change(screen.getByPlaceholderText('আপনার নাম লিখুন'), { target: { value: 'Ayesha Rahman' } });
+    fireEvent.change(screen.getByPlaceholderText('Enter your name'), { target: { value: 'Ayesha Rahman' } });
     fireEvent.change(screen.getByPlaceholderText('017XXXXXXXX'), { target: { value: '01712345678' } });
     fireEvent.change(screen.getByPlaceholderText('you@example.com'), { target: { value: 'ayesha@example.com' } });
-    fireEvent.change(screen.getByPlaceholderText(/বাসা নং/), { target: { value: '123 Main Street, Dhaka' } });
-    fireEvent.click(screen.getByText(/অর্ডার কনফার্ম করুন/));
+    fireEvent.change(screen.getByPlaceholderText(/House, road/), { target: { value: '123 Main Street, Dhaka' } });
+    fireEvent.click(screen.getByText(/Confirm order/));
     await waitFor(() => {
-      expect(screen.getByText('অর্ডার প্রসেস হচ্ছে। একটু অপেক্ষা করুন।')).toBeTruthy();
+      expect(screen.getByText('Your order is being processed. Please wait a moment.')).toBeTruthy();
     });
   });
 });

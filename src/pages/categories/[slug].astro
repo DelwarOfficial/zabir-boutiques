@@ -26,7 +26,11 @@ const visible = products.slice(0, MAX_CARDS);
 // they are offered as filters only when something is filed under them.
 const subcategories = FLAT_CATEGORY_FILTERS.filter((item) => item.parent === category.slug);
 const filterNames = JSON.stringify(Object.fromEntries(subcategories.map((item) => [item.slug, item.name])));
-const countText = products.length > MAX_CARDS ? `প্রথম ${MAX_CARDS}টি পণ্য (মোট ${products.length}টি)` : `${products.length}টি পণ্য`;
+const countText = products.length === 1
+  ? '1 product'
+  : products.length > MAX_CARDS
+    ? `Showing the first ${MAX_CARDS} of ${products.length} products`
+    : `${products.length} products`;
 const pageDescription = `${category.name} at Zabir Boutiques, Wari, Dhaka. Order online with cash on delivery across Bangladesh.`;
 
 // JSON-LD ItemList + Breadcrumb schemas
@@ -75,24 +79,24 @@ const breadcrumbSchema = {
     slug={category.slug}
     title={category.name}
     lead={hasProducts
-      ? `Zabir Boutiques-এর ${category.name} কালেকশন। অনলাইনে অর্ডার করুন, ক্যাশ অন ডেলিভারিতে পৌঁছে যাবে।`
-      : 'এই কালেকশনে এখনো পণ্য বসেনি। ততদিন অন্য কালেকশনগুলো দেখুন।'}
+      ? `The ${category.name} collection from Zabir Boutiques. Order online and pay when your parcel arrives.`
+      : 'No products in this collection yet. In the meantime, take a look at our other collections.'}
     subline={hasProducts ? subcategories.map((item) => item.name).join(" · ") : undefined}
-    action={hasProducts ? { href: "#catalog-title", label: "পণ্য দেখুন" } : { href: "/#collections", label: "সব কালেকশন দেখুন" }}
+    action={hasProducts ? { href: "#catalog-title", label: "See products" } : { href: "/#collections", label: "See all collections" }}
   />
 
   {hasProducts ? (
     <section aria-labelledby="catalog-title" class="py-6 md:py-8">
       <div data-reveal-group class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 id="catalog-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)] scroll-mt-8">পণ্য</h2>
-          <p lang="bn" data-reveal class="mt-1 text-base text-[var(--ink)]"><span data-catalog-count>{countText}</span></p>
-          <p lang="bn" data-filter-note hidden class="mt-1 text-base text-[var(--ink)]">
-            ফিল্টার: <span data-filter-name></span> · <a href={`/categories/${category.slug}`} class="tap-44 underline underline-offset-4">ফিল্টার মুছুন</a>
+          <h2 id="catalog-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)] scroll-mt-8">Products</h2>
+          <p lang="en" data-reveal class="mt-1 text-base text-[var(--ink)]"><span data-catalog-count>{countText}</span></p>
+          <p lang="en" data-filter-note hidden class="mt-1 text-base text-[var(--ink)]">
+            Filter: <span data-filter-name></span> · <a href={`/categories/${category.slug}`} class="tap-44 underline underline-offset-4">Clear filter</a>
           </p>
         </div>
         <div data-reveal class="flex items-center gap-3">
-          <label for="sort-select" lang="bn" class="text-base font-semibold text-[var(--ink)]">সাজান</label>
+          <label for="sort-select" lang="en" class="text-base font-semibold text-[var(--ink)]">Sort by</label>
           <select id="sort-select" class="tap-44 h-12 cursor-pointer rounded-full bg-[var(--surface-soft)] px-4 text-base text-[var(--ink)] outline-none">
             {CATALOG_SORTS.map((option) => <option value={option.value}>{option.label}</option>)}
           </select>
@@ -103,8 +107,8 @@ const breadcrumbSchema = {
         {visible.map((product) => <ProductCard product={product} data-product-category={product.subcategorySlug} />)}
       </div>
 
-      <p lang="bn" data-filter-empty hidden class="mt-6 max-w-md text-xl leading-relaxed text-[var(--ink)]">
-        এই ফিল্টারে এখনো কোনো পণ্য নেই। <a href={`/categories/${category.slug}`} class="tap-44 inline-flex items-center underline underline-offset-4">পুরো কালেকশন দেখুন</a>
+      <p lang="en" data-filter-empty hidden class="mt-6 max-w-md text-xl leading-relaxed text-[var(--ink)]">
+        No products under this filter yet. <a href={`/categories/${category.slug}`} class="tap-44 inline-flex items-center underline underline-offset-4">See the whole collection</a>
       </p>
     </section>
   ) : (

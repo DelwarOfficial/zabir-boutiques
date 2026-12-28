@@ -47,21 +47,21 @@ const CART_ITEM = {
 let checkoutResponse: any;
 
 function fillContact() {
-  fireEvent.change(screen.getByLabelText('মোবাইল নম্বর'), { target: { value: '01712345678' } });
-  fireEvent.change(screen.getByPlaceholderText('আপনার নাম লিখুন'), { target: { value: 'Ayesha Rahman' } });
+  fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '01712345678' } });
+  fireEvent.change(screen.getByPlaceholderText('Enter your name'), { target: { value: 'Ayesha Rahman' } });
   // N-28: email is required â€” a COD order can be escalated to partial_prepay
   // and the payment provider rejects a charge without an email.
   fireEvent.change(screen.getByPlaceholderText('ayesha@example.com'), { target: { value: 'ayesha@example.com' } });
 }
 
 function fillDelivery() {
-  fireEvent.change(screen.getByPlaceholderText('বাসা নং, রোড, এরিয়া, জেলা'), { target: { value: '123 Main Street, Dhaka 1205' } });
+  fireEvent.change(screen.getByPlaceholderText('House, road, area, district'), { target: { value: '123 Main Street, Dhaka 1205' } });
 }
 
 function fillFormAndPlaceOrder() {
   fillContact();
   fillDelivery();
-  fireEvent.click(screen.getByRole('button', { name: /অর্ডার করুন/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
 }
 
 beforeEach(() => {
@@ -93,13 +93,13 @@ describe('GuestCheckout', () => {
   it('renders the guest checkout form', () => {
     mockCartItems = [CART_ITEM];
     render(<GuestCheckout />);
-    expect(screen.getByRole('heading', { name: 'অর্ডার করুন' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'যোগাযোগ' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Place your order' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Contact' })).toBeTruthy();
   });
 
   it('shows empty cart message when no items', () => {
     render(<GuestCheckout />);
-    expect(screen.getByText(/কার্ট খালি/)).toBeTruthy();
+    expect(screen.getByText(/cart is empty/)).toBeTruthy();
   });
 
   it('renders cart items', () => {
@@ -112,7 +112,7 @@ describe('GuestCheckout', () => {
   it('renders every section at once (single scroll â€” no wizard steps)', () => {
     mockCartItems = [CART_ITEM];
     render(<GuestCheckout />);
-    for (const heading of ['যোগাযোগ', 'ডেলিভারি', 'পেমেন্ট', 'মিলিয়ে নিন']) {
+    for (const heading of ['Contact', 'Delivery', 'Payment', 'Review and place order']) {
       expect(screen.getByRole('heading', { name: heading })).toBeTruthy();
     }
     expect(screen.queryByRole('button', { name: /Continue/ })).toBeNull();
@@ -131,7 +131,7 @@ describe('GuestCheckout', () => {
     render(<GuestCheckout />);
     fillFormAndPlaceOrder();
     await waitFor(() => {
-      expect(screen.getByText('অর্ডার সফল!')).toBeTruthy();
+      expect(screen.getByText('Order placed!')).toBeTruthy();
       expect(screen.getByText('ORD-001')).toBeTruthy();
     });
   });
@@ -155,7 +155,7 @@ describe('GuestCheckout', () => {
     render(<GuestCheckout />);
     fillFormAndPlaceOrder();
     await waitFor(() => {
-      expect(screen.getByText('অর্ডার সফল!')).toBeTruthy();
+      expect(screen.getByText('Order placed!')).toBeTruthy();
       expect(screen.getByText('ORD-002')).toBeTruthy();
     });
   });
@@ -163,13 +163,13 @@ describe('GuestCheckout', () => {
   it('shows prepayment warning when totalQuantity > 2 and COD', () => {
     mockCartItems = [{ ...CART_ITEM, quantity: 3 }];
     render(<GuestCheckout />);
-    expect(screen.getByText(/তিনটি বা বেশি পণ্যের অর্ডার/)).toBeTruthy();
+    expect(screen.getByText(/three or more items/)).toBeTruthy();
   });
 
   it('does not show prepayment warning for qty <= 2', () => {
     mockCartItems = [CART_ITEM];
     render(<GuestCheckout />);
-    expect(screen.queryByText(/তিনটি বা বেশি পণ্যের অর্ডার/)).toBeNull();
+    expect(screen.queryByText(/three or more items/)).toBeNull();
   });
 
   it('handles OUT_OF_STOCK response from server', async () => {

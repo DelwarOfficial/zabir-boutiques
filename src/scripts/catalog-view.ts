@@ -41,7 +41,7 @@ export function applyCatalogView(root: ParentNode, view: CatalogView): { shown: 
   const shown = ordered.filter((card) => !card.hidden).length;
 
   const count = root.querySelector<HTMLElement>('[data-catalog-count]');
-  if (count) count.textContent = `${shown}টি পণ্য`;
+  if (count) count.textContent = `${shown} ${shown === 1 ? 'product' : 'products'}`;
 
   const filterLink = filtering
     ? [...root.querySelectorAll<HTMLElement>('[data-filter-link]')].find((link) => link.dataset.filterLink === view.filter)

@@ -19,18 +19,18 @@ const phone = store["store.phone"].trim();
 ---
 
 <div class="mt-8">
-  <dl lang="bn" class="grid gap-4 text-base text-[var(--ink)]">
+  <dl lang="en" class="grid gap-4 text-base text-[var(--ink)]">
     <div data-reveal class="flex gap-4">
-      <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">ডেলিভারি</dt>
+      <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">Delivery</dt>
       <dd><DeliveryNotes settings={store} /></dd>
     </div>
     <div data-reveal class="flex gap-4">
-      <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">পেমেন্ট</dt>
-      <dd>ক্যাশ অন ডেলিভারি, পণ্য হাতে পেয়ে টাকা দিন</dd>
+      <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">Payment</dt>
+      <dd>Cash on delivery. Pay when your parcel arrives</dd>
     </div>
     {phone && (
       <div data-reveal class="flex gap-4">
-        <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">ফোন</dt>
+        <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">Phone</dt>
         <dd>
           <a data-store-phone href={`tel:${phone.replace(/[\s()-]/g, "")}`} class="tap-44 font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">{phone}</a>
         </dd>
@@ -38,9 +38,9 @@ const phone = store["store.phone"].trim();
     )}
     {whatsapp && (
       <div data-reveal class="flex gap-4">
-        <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">প্রশ্ন</dt>
+        <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">Questions</dt>
         <dd>
-          মাপ, কাপড় বা পণ্য নিয়ে জানতে{' '}
+          Ask us about sizes, fabric or a product{' '}
           <a
             data-store-whatsapp
             href={whatsapp}
@@ -48,7 +48,7 @@ const phone = store["store.phone"].trim();
             rel="noopener noreferrer"
             class="font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]"
           >
-            WhatsApp-এ লিখুন</a>
+            on WhatsApp</a>
         </dd>
       </div>
     )}

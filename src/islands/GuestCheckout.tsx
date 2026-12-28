@@ -380,18 +380,18 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   if (status.type === "success") {
     // The server has created the order and queued its confirmation email; nothing else is promised.
     return (
-      <section lang="bn" className="py-6">
+      <section lang="en" className="py-6">
         <CheckCircle2 className="h-10 w-10 text-[var(--success)]" aria-hidden="true" />
-        <h1 className="mt-4 font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">অর্ডার সফল!</h1>
-        <p className="mt-4 text-base font-semibold text-[var(--ink-secondary)]">আপনার অর্ডার নম্বর</p>
+        <h1 className="mt-4 font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">Order placed!</h1>
+        <p className="mt-4 text-base font-semibold text-[var(--ink-secondary)]">Your order number</p>
         <p className="mt-1 font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{status.orderNumber}</p>
-        <p className="mt-4 max-w-md text-xl leading-relaxed text-[var(--ink)]">কার্ট খালি করা হয়েছে। রসিদ আপনার ইমেইলে পাঠানো হবে।</p>
+        <p className="mt-4 max-w-md text-xl leading-relaxed text-[var(--ink)]">Your cart has been cleared. Your receipt is on its way to your email.</p>
 
         {consentState.type === "idle" ? (
           <div className="mt-6 max-w-md bg-[var(--surface-soft)] p-5 sm:p-6">
             <label className="flex items-start gap-3 text-base leading-relaxed text-[var(--ink)]">
               <input type="checkbox" checked={consentChecked} onChange={(e) => setConsentChecked(e.target.checked)} className="mt-1 h-5 w-5 accent-[var(--brand)]" />
-              <span>নতুন পোশাক ও অফারের খবর WhatsApp/SMS-এ চান? যখন চান বন্ধ করাতে পারবেন।</span>
+              <span>Would you like news of new arrivals and offers by WhatsApp/SMS? You can opt out at any time.</span>
             </label>
             <button
               type="button"
@@ -413,31 +413,31 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               }}
               className="press tap-44 mt-4 inline-flex h-12 cursor-pointer items-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {consentSaving ? "সেভ হচ্ছে…" : "হ্যাঁ, নম্বরটি সেভ করুন"}
+              {consentSaving ? "Saving…" : "Yes, save my number"}
             </button>
           </div>
         ) : (
-          <p role="status" className="mt-4 text-base font-semibold text-[var(--success)]">সেভ হয়েছে।</p>
+          <p role="status" className="mt-4 text-base font-semibold text-[var(--success)]">Saved.</p>
         )}
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <a href={`/order-track?order_number=${status.orderNumber}`} className="press tap-44 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">
-            অর্ডার ট্র্যাক করুন <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Track order <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
           <a href="/" className="press tap-44 inline-flex h-12 items-center justify-center rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">
-            আরও কিনুন
+            Continue shopping
           </a>
         </div>
         {status.redirectUrl && (
-          <p className="mt-4 text-base text-[var(--ink-secondary)]">পেমেন্ট পেজে নিয়ে যাওয়া হচ্ছে…</p>
+          <p className="mt-4 text-base text-[var(--ink-secondary)]">Taking you to the payment page…</p>
         )}
       </section>
     );
   }
 
-  const insideLabel = "ঢাকা সিটির ভেতরে";
-  const outsideLabel = "ঢাকা সিটির বাইরে";
+  const insideLabel = "Inside Dhaka city";
+  const outsideLabel = "Outside Dhaka city";
   const zoneLabel = zone === "inside_dhaka" ? insideLabel : outsideLabel;
-  const paymentLabel = paymentMethod === "cod" ? "ক্যাশ অন ডেলিভারি" : "অনলাইন পেমেন্ট (UddoktaPay)";
+  const paymentLabel = paymentMethod === "cod" ? "Cash on delivery" : "Online payment (UddoktaPay)";
 
   // The storefront draws its own round fields; the shared .control class has its own corners.
   const FIELD = "h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
@@ -449,10 +449,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   return (
     <section className="grid gap-8">
       <header>
-        <h1 lang="bn" className="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">অর্ডার করুন</h1>
-        <p lang="bn" className="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">লগইন বা অ্যাকাউন্ট লাগবে না। ক্যাশ অন ডেলিভারিতে অর্ডার করুন, পণ্য হাতে পেয়ে টাকা দিন।</p>
-        <a href="/orders" lang="bn" className="tap-44 mt-3 inline-flex items-center gap-1 text-base font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">
-          আমার অর্ডার <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        <h1 lang="en" className="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">Place your order</h1>
+        <p lang="en" className="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">No login or account needed. Order now and pay when your parcel arrives.</p>
+        <a href="/orders" lang="en" className="tap-44 mt-3 inline-flex items-center gap-1 text-base font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">
+          My orders <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </a>
       </header>
 
@@ -472,9 +472,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           }}
         >
       {/* Returning-customer express autofill (C3): phone OTP -> profile. */}
-      <section lang="bn" className="bg-[var(--surface-soft)] p-5 sm:p-6">
-          <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">আগে অর্ডার করেছেন?</h2>
-          <p className="mt-1 text-base text-[var(--ink-secondary)]">আগের অর্ডারে দেওয়া মোবাইল নম্বরে একটি কোড পাঠিয়ে নাম, ঠিকানা আর ইমেইল ভরিয়ে নিন।</p>
+      <section lang="en" className="bg-[var(--surface-soft)] p-5 sm:p-6">
+          <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Ordered before?</h2>
+          <p className="mt-1 text-base text-[var(--ink-secondary)]">Send a code to the phone number from your last order and we'll fill in your name, address and email.</p>
         {expressState.type === "idle" ? (
           <div className="mt-4 flex flex-col gap-3 sm:flex-row">
             <input
@@ -484,10 +484,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               placeholder="017XXXXXXXX"
               autoComplete="tel"
               className={`${FIELD} sm:max-w-xs`}
-              aria-label="আগের অর্ডারের মোবাইল নম্বর"
+              aria-label="Phone number from a previous order"
             />
             <button type="button" onClick={startExpress} disabled={expressPending} className="press tap-44 inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-[var(--bg)] px-6 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-50">
-              {expressPending ? "পাঠানো হচ্ছে…" : "কোড পাঠান"}
+              {expressPending ? "Sending…" : "Send code"}
             </button>
           </div>
         ) : expressState.type === "code" ? (
@@ -496,37 +496,37 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               value={expressCode}
               onChange={(e) => setExpressCode(e.target.value)}
               inputMode="numeric"
-              placeholder="৬ অঙ্কের কোড"
+              placeholder="6-digit code"
               autoComplete="one-time-code"
               className={`${FIELD} sm:max-w-[12rem]`}
-              aria-label="যাচাই কোড"
+              aria-label="Verification code"
             />
             <button type="button" onClick={verifyExpress} disabled={expressPending} className="press tap-44 inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
-              {expressPending ? "যাচাই হচ্ছে…" : "তথ্য ভরুন"}
+              {expressPending ? "Verifying…" : "Fill in my details"}
             </button>
           </div>
         ) : expressState.type === "done" ? (
-          <p role="status" className="mt-3 text-base font-semibold text-[var(--success)]">শেষ অর্ডার থেকে তথ্য ভরা হয়েছে, নিচে মিলিয়ে নিন।</p>
+          <p role="status" className="mt-3 text-base font-semibold text-[var(--success)]">Your details were filled in from your last order. Please check them below.</p>
         ) : (
           <p role="alert" className="mt-3 text-base font-semibold text-[var(--danger)]">{expressState.message}</p>
         )}
       </section>
 
-          <section lang="bn" className="grid gap-4">
-              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">যোগাযোগ</h2>
+          <section lang="en" className="grid gap-4">
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Contact</h2>
               <label className="block">
-                <span className={LABEL}>নাম *</span>
-                <input className={FIELD} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="আপনার নাম লিখুন" />
+                <span className={LABEL}>Full name *</span>
+                <input className={FIELD} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Enter your name" />
               </label>
               <label className="block">
-                <span className={LABEL}>মোবাইল নম্বর *</span>
+                <span className={LABEL}>Phone number *</span>
                 <input
                   className={`${FIELD} ${phone && !normalizedPhone.ok ? "border-[var(--danger)]" : ""}`}
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
                   inputMode="tel"
                   autoComplete="tel"
-                  aria-label="মোবাইল নম্বর"
+                  aria-label="Phone number"
                   placeholder="017XXXXXXXX"
                 />
                 <span className={`${HELP} ${normalizedPhone.ok ? "text-[var(--success)]" : phone ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
@@ -534,7 +534,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                 </span>
               </label>
               <label className="block">
-                <span className={LABEL}>ইমেইল *</span>
+                <span className={LABEL}>Email *</span>
                 <input
                   className={`${FIELD} ${email && !normalizedEmail.ok ? "border-[var(--danger)]" : ""}`}
                   value={email}
@@ -545,22 +545,22 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   placeholder="ayesha@example.com"
                 />
                 <span className={`${HELP} ${normalizedEmail.ok ? "text-[var(--success)]" : email ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
-                  {normalizedEmail.ok ? "রসিদ এই ঠিকানায় পাঠানো হবে।" : email ? normalizedEmail.reason : "রসিদ ও পেমেন্ট নিশ্চিতকরণের জন্য।"}
+                  {normalizedEmail.ok ? "Your receipt will be sent to this address." : email ? normalizedEmail.reason : "Used for your receipt and payment confirmation."}
                 </span>
               </label>
             </section>
 
-          <section lang="bn" className="grid gap-4">
-              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">ডেলিভারি</h2>
+          <section lang="en" className="grid gap-4">
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Delivery</h2>
               <label className="block">
-                <span className={LABEL}>ডেলিভারি ঠিকানা *</span>
-                <textarea className={`${FIELD} min-h-28 resize-none py-3 leading-relaxed`} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="বাসা নং, রোড, এরিয়া, জেলা" />
+                <span className={LABEL}>Delivery address *</span>
+                <textarea className={`${FIELD} min-h-28 resize-none py-3 leading-relaxed`} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="House, road, area, district" />
               </label>
 
               <fieldset>
                 {/* The chosen zone gives an estimated charge; the server confirms it from the address. */}
-                <legend className={LABEL}>ডেলিভারি এলাকা</legend>
-                <p className="mb-3 text-[13px] text-[var(--ink-secondary)]">চূড়ান্ত ডেলিভারি চার্জ ঠিকানা দেখে অর্ডারের সময় নিশ্চিত হবে।</p>
+                <legend className={LABEL}>Delivery area</legend>
+                <p className="mb-3 text-[13px] text-[var(--ink-secondary)]">The final delivery charge is confirmed from your address when you order.</p>
                 <div className="grid grid-cols-2 gap-3">
                   {([
                     ["inside_dhaka", insideLabel],
@@ -581,14 +581,14 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               </fieldset>
             </section>
 
-          <section lang="bn" className="grid gap-4">
-              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">পেমেন্ট</h2>
+          <section lang="en" className="grid gap-4">
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Payment</h2>
               <fieldset>
-                <legend className="sr-only">পেমেন্টের ধরন</legend>
+                <legend className="sr-only">Payment method</legend>
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    ["cod", "ক্যাশ অন ডেলিভারি"],
-                    ["uddoktapay", "অনলাইন পেমেন্ট (UddoktaPay)"],
+                    ["cod", "Cash on delivery"],
+                    ["uddoktapay", "Online payment (UddoktaPay)"],
                   ].map(([value, label]) => (
                     <button
                       key={value}
@@ -607,35 +607,35 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                 <div role="status" className="flex gap-3 bg-[var(--brand-light)] px-5 py-4 text-base font-semibold text-[var(--ink)]">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden="true" />
                   <div>
-                    <p>তিনটি বা বেশি পণ্যের অর্ডার নিশ্চিত করতে ৫০% অগ্রিম লাগে। বাকিটা পণ্য হাতে পেয়ে দিতে হবে।</p>
-                    <p className="mt-2 tabular">অগ্রিম: {formatPaisa(advancePaisa)} · বাকি (ক্যাশ অন ডেলিভারি): {formatPaisa(totalPaisa - advancePaisa)}</p>
+                    <p>Orders of three or more items need a 50% advance to confirm. The rest is paid on delivery.</p>
+                    <p className="mt-2 tabular">Advance: {formatPaisa(advancePaisa)} · Balance (cash on delivery): {formatPaisa(totalPaisa - advancePaisa)}</p>
                   </div>
                 </div>
               ) : null}
             </section>
 
-          <section lang="bn" className="grid gap-4">
-              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">মিলিয়ে নিন</h2>
+          <section lang="en" className="grid gap-4">
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Review and place order</h2>
 
               <dl className="grid gap-4 text-[var(--ink)]">
                 <div>
-                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">নাম</dt>
+                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">Name</dt>
                   <dd className="font-semibold">{name || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">মোবাইল</dt>
+                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">Phone</dt>
                   <dd className="font-semibold tabular">{normalizedPhone.ok ? normalizedPhone.phone : "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">ঠিকানা</dt>
+                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">Address</dt>
                   <dd className="font-semibold">{address || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">এলাকা</dt>
+                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">Area</dt>
                   <dd className="font-semibold">{zoneLabel}</dd>
                 </div>
                 <div>
-                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">পেমেন্ট</dt>
+                  <dt className="text-[13px] font-semibold text-[var(--ink-secondary)]">Payment</dt>
                   <dd className="font-semibold">{paymentLabel}</dd>
                 </div>
               </dl>
@@ -656,23 +656,23 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               <div className="sticky bottom-0 z-30 -mx-4 bg-[var(--bg)] px-4 py-3 sm:mx-0 sm:p-0 md:static md:bg-transparent">
                 <button
                   type="submit"
-                  lang="bn"
+                  lang="en"
                   disabled={!canSubmit}
                   className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isPending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
-                  {isPending ? "অর্ডার হচ্ছে…" : `অর্ডার করুন · ${formatPaisa(totalPaisa)}`}
+                  {isPending ? "Placing your order…" : `Place order · ${formatPaisa(totalPaisa)}`}
                 </button>
               </div>
           </form>
 
-        <aside lang="bn" className="bg-[var(--surface-soft)] p-5 sm:p-6 lg:sticky lg:top-8">
+        <aside lang="en" className="bg-[var(--surface-soft)] p-5 sm:p-6 lg:sticky lg:top-8">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">আপনার কার্ট</h2>
-            <span className="text-base text-[var(--ink-secondary)]">{cart.itemCount}টি পণ্য</span>
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Your cart</h2>
+            <span className="text-base text-[var(--ink-secondary)]">{cart.itemCount} {cart.itemCount === 1 ? 'item' : 'items'}</span>
           </div>
           {cart.items.length === 0 ? (
-            <p className="mt-4 text-xl leading-relaxed text-[var(--ink)]">কার্ট খালি।</p>
+            <p className="mt-4 text-xl leading-relaxed text-[var(--ink)]">Your cart is empty.</p>
           ) : (
             <ul className="mt-5 grid gap-5">
               {cart.items.map((item) => (
@@ -691,7 +691,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                       className="tap-44 grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
                       onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
                       disabled={typeof item.availableQuantity === "number" && item.availableQuantity > 0 && item.quantity >= item.availableQuantity}
-                      aria-label={typeof item.availableQuantity === "number" && item.quantity >= item.availableQuantity ? "এখন আর নেই" : "একটি বাড়ান"}
+                      aria-label={typeof item.availableQuantity === "number" && item.quantity >= item.availableQuantity ? "No more available" : "Increase quantity"}
                     >
                       <Plus className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -700,7 +700,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                       type="button"
                       className="tap-44 grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                       onClick={() => cart.updateQuantity(item.variantId, item.quantity - 1)}
-                      aria-label={item.quantity > 1 ? "একটি কমান" : "বাদ দিন"}
+                      aria-label={item.quantity > 1 ? "Decrease quantity" : "Remove item"}
                     >
                       {item.quantity > 1 ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
                     </button>
@@ -711,18 +711,18 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           )}
 
           <div className="mt-5 grid gap-2 tabular text-[var(--ink)]">
-            <div className="flex items-baseline justify-between gap-4"><span>পণ্যের দাম</span><strong className="font-bold">{formatPaisa(cart.subtotalPaisa)}</strong></div>
-            <div className="flex items-baseline justify-between gap-4"><span>ডেলিভারি</span><strong className="font-bold">{formatPaisa(shippingPaisa)}</strong></div>
+            <div className="flex items-baseline justify-between gap-4"><span>Subtotal</span><strong className="font-bold">{formatPaisa(cart.subtotalPaisa)}</strong></div>
+            <div className="flex items-baseline justify-between gap-4"><span>Delivery</span><strong className="font-bold">{formatPaisa(shippingPaisa)}</strong></div>
             {vatPaisa > 0 && (
-              <div className="flex items-baseline justify-between gap-4"><span>ভ্যাট (VAT {vatRatePercent}%)</span><strong className="font-bold">{formatPaisa(vatPaisa)}</strong></div>
+              <div className="flex items-baseline justify-between gap-4"><span>VAT ({vatRatePercent}%)</span><strong className="font-bold">{formatPaisa(vatPaisa)}</strong></div>
             )}
             {couponDiscount > 0 && (
               <div className="flex items-baseline justify-between gap-4 font-semibold text-[var(--success)]">
-                <span>কুপন ছাড় ({couponCode})</span>
+                <span>Coupon discount ({couponCode})</span>
                 <span>-{formatPaisa(couponDiscount)}</span>
               </div>
             )}
-            <div className="flex items-baseline justify-between gap-4"><span className="font-heading text-3xl font-extrabold">মোট</span><strong className="font-heading text-3xl font-extrabold">{formatPaisa(totalPaisa)}</strong></div>
+            <div className="flex items-baseline justify-between gap-4"><span className="font-heading text-3xl font-extrabold">Total</span><strong className="font-heading text-3xl font-extrabold">{formatPaisa(totalPaisa)}</strong></div>
           </div>
         </aside>
       </div>
@@ -730,8 +730,8 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
       {(() => {
         const wa = buildWhatsAppOrderUrl({ items: cart.items.map((i) => ({ title: i.title, quantity: i.quantity, variantLabel: i.variantLabel, unitPricePaisa: i.unitPricePaisa })), subtotalPaisa: cart.subtotalPaisa, waNumber: waNumber ?? '' });
         return wa ? (
-          <a href={wa} target="_blank" rel="noopener noreferrer" lang="bn" className="press tap-44 flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">
-            WhatsApp-এ এই অর্ডার পাঠান
+          <a href={wa} target="_blank" rel="noopener noreferrer" lang="en" className="press tap-44 flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">
+            Send this order on WhatsApp
           </a>
         ) : null;
       })()}

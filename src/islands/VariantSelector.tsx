@@ -101,12 +101,12 @@ export function VariantSelector(props: Props) {
   const open = 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--ink)]';
 
   return (
-    <div lang="bn" className="mt-6 grid gap-4">
+    <div lang="en" className="mt-6 grid gap-4">
       {/* Colors */}
       {uniqueColors.length > 1 && (
         <div className="grid gap-2">
           <span className="text-base font-semibold text-[var(--ink)]">
-            রং: <span lang="en" className="font-bold">{selectedColor}</span>
+            Colour: <span lang="en" className="font-bold">{selectedColor}</span>
           </span>
           <div className="flex flex-wrap gap-2">
             {uniqueColors.map(color => (
@@ -127,7 +127,7 @@ export function VariantSelector(props: Props) {
       {uniqueSizes.length > 1 && (
         <div className="grid gap-2">
           <span className="text-base font-semibold text-[var(--ink)]">
-            সাইজ: <span lang="en" className="font-bold">{selectedSize}</span>
+            Size: <span lang="en" className="font-bold">{selectedSize}</span>
           </span>
           <div className="flex flex-wrap gap-2">
             {uniqueSizes.map(size => {

@@ -32,15 +32,15 @@ export function buildWhatsAppOrderUrl(opts: {
   const digits = extractWaDigits(opts.waNumber);
   if (!digits || !Array.isArray(opts.items) || opts.items.length === 0) return null;
 
-  const lines: string[] = ['আসসালামু আলাইকুম! আমি এই অর্ডারটি করতে চাই:', ''];
+  const lines: string[] = ['Hello! I would like to order:', ''];
   opts.items.forEach((item, index) => {
     const variant = item.variantLabel ? ` (${item.variantLabel})` : '';
     const price = typeof item.unitPricePaisa === 'number' ? ` — ${taka(item.unitPricePaisa * item.quantity)}` : '';
     lines.push(`${index + 1}) ${item.title}${variant} × ${item.quantity}${price}`);
   });
   lines.push('', `Subtotal: ${taka(opts.subtotalPaisa)}`);
-  lines.push('নাম:');
-  lines.push('ঠিকানা:');
+  lines.push('Name:');
+  lines.push('Address:');
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
@@ -57,11 +57,11 @@ export function buildAbandonedRecoveryUrl(opts: {
 }): string | null {
   const digits = extractWaDigits(opts.waNumber);
   if (!digits || !Array.isArray(opts.items) || opts.items.length === 0) return null;
-  const lines: string[] = ['আসসালামু আলাইকুম! আমার কার্টে এই পোশাকগুলো ছিল:', ''];
+  const lines: string[] = ['Hello! These were in my cart:', ''];
   opts.items.forEach((item, index) => {
     lines.push(`${index + 1}) ${item.title}${item.variantLabel ? ` (${item.variantLabel})` : ''} × ${item.quantity}`);
   });
-  lines.push('', 'এখনো অর্ডার করব কি না জানাবেন 🙏');
+  lines.push('', 'Let us know if you would still like to order');
   return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 

@@ -38,11 +38,11 @@ const DELIVERY_KEYS: Record<DeliveryZone, string> = {
 };
 
 const DELIVERY_AREA: Record<DeliveryZone, string> = {
-  inside: "ঢাকার ভিতরে",
-  outside: "ঢাকার বাইরে",
+  inside: "within Dhaka",
+  outside: "outside Dhaka",
 };
 
-const DELIVERY_UNKNOWN = "ডেলিভারি চার্জ চেকআউটে দেখানো হয়";
+const DELIVERY_UNKNOWN = "Delivery charge shown at checkout";
 
 // Migration 0037 seeded 70 and 150 under keys labelled "paisa": seventy paisa,
 // under one taka. No courier charges that little, so a charge below this floor
@@ -79,8 +79,8 @@ export function deliveryNote(settings: Record<string, string | undefined>, zone:
   const paisa = Number(raw);
   if (!Number.isSafeInteger(paisa) || paisa < 0 || (paisa > 0 && paisa < IMPLAUSIBLE_DELIVERY_PAISA)) return DELIVERY_UNKNOWN;
   const area = DELIVERY_AREA[zone];
-  if (paisa === 0) return `${area} ফ্রি ডেলিভারি`;
-  return `${area} ডেলিভারি চার্জ ${formatPaisa(paisa as Paisa)}`;
+  if (paisa === 0) return `Free delivery ${area}`;
+  return `Delivery ${area} ${formatPaisa(paisa as Paisa)}`;
 }
 
 /**

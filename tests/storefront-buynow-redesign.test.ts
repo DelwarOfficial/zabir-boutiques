@@ -16,26 +16,26 @@ const SYMBOL_ICON = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/u;
 
 describe('buy-now page: it sells one product and invents nothing', () => {
   it('carries no made-up customer reviews', () => {
-    expect(page).not.toMatch(/Tanvir|Hasib|Rafi|★|কাস্টমার ফিডব্যাক/);
+    expect(page).not.toMatch(/Tanvir|Hasib|Rafi|★|Customer feedback/);
   });
 
   it('carries no made-up size chart or fit advice for a product that has none', () => {
-    expect(page).not.toMatch(/কোমর|XXL|স্লিম ফিট|সাইজ ও ফিট|সাইজ নির্বাচন টিপস/);
+    expect(page).not.toMatch(/Waist|XXL|Slim fit|Size and fit|Size tips/);
   });
 
   it('carries no invented scarcity or urgency, and no copy written for the team', () => {
-    expect(page).not.toMatch(/স্টক সীমিত|স্টক দ্রুত শেষ|আজই অর্ডার করলে|Ad traffic|Curated Everyday|ট্রাস্ট-ফার্স্ট|ঝামেলাহীন/);
+    expect(page).not.toMatch(/Limited stock|Selling fast|Order today|Ad traffic|Curated Everyday|trust-first|hassle-free/);
     expect(page).not.toMatch(/🔥|🎉/);
     expect(form).not.toContain('animate-pulse');
   });
 
   it('does not promise a policy nobody has confirmed (size exchange, delivery days, a confirmation call)', () => {
-    expect(page).not.toMatch(/এক্সচেঞ্জ|১-৩ কার্যদিবস|২-৫ কার্যদিবস|কনফার্মেশন|FAQPage/);
-    expect(form).not.toMatch(/এক্সচেঞ্জ|কনফার্মেশন কল|SMS/);
+    expect(page).not.toMatch(/exchange|working days|confirmation call|FAQPage/);
+    expect(form).not.toMatch(/exchange|confirmation call|SMS/);
   });
 
   it('does not invent product claims', () => {
-    expect(page).not.toMatch(/প্রিমিয়াম ফ্যাব্রিক, স্মার্ট ফিট|ছবি ও বাস্তবের মিল/);
+    expect(page).not.toMatch(/Premium fabric, smart fit|photo and reality/);
   });
 
   it('takes the phone number, the WhatsApp link and the delivery charge from the store settings', () => {
@@ -54,8 +54,8 @@ describe('buy-now page: it sells one product and invents nothing', () => {
   });
 
   it('tells the shopper what happens after the order, and no more', () => {
-    expect(form).toContain('অর্ডার জমা হয়েছে');
-    expect(form).toContain('ইমেইল');
+    expect(form).toContain('Order received');
+    expect(form).toContain('email');
   });
 });
 
@@ -87,7 +87,8 @@ describe('buy-now page: layout and scale', () => {
   it('shows the rest of the collection when a collection photo stands in for the product', () => {
     expect(page).toContain('photosForCollection(collectionPhoto.category).slice(1)');
     expect(page).not.toMatch(/collectionPhotos\.map\(/);
-    expect(page).toContain('কালেকশনের আরও ছবি');
+    expect(page).toContain('More photos');
+    expect(page).toContain('more from the same collection');
   });
 
   it('drops its own stylesheet and its fixed bar: the shared shell carries the page', () => {
@@ -111,8 +112,8 @@ describe('buy-now page: layout and scale', () => {
   });
 
   it('asks for the shopper first, offers a size only when there is a choice, and does not repeat the product on a phone', () => {
-    expect(form.indexOf('autoComplete="name"')).toBeLessThan(form.indexOf('পরিমাণ'));
-    expect(form.indexOf('autoComplete="name"')).toBeLessThan(form.indexOf('ডেলিভারি এলাকা'));
+    expect(form.indexOf('autoComplete="name"')).toBeLessThan(form.indexOf('Quantity'));
+    expect(form.indexOf('autoComplete="name"')).toBeLessThan(form.indexOf('Delivery area'));
     expect(form).toMatch(/variants && variants\.length > 1 && \(/);
     expect(form).toMatch(/hidden gap-4 sm:flex/);
   });
