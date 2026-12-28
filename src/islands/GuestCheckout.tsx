@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
 import { applyOutOfStockUpdate, fetchCartFromServer, readCart, readCartSessionId, writeVersion } from "../lib/cart-store";
 import { captureCartVersion, reconcileCartState } from "../lib/cart-reconcile";
+import { buildWhatsAppOrderUrl } from "../lib/whatsapp-order";
 import { addPaisa, formatPaisa, type Paisa } from "../lib/money";
 import { calculateVatPaisa } from "../lib/vat";
 import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
@@ -27,7 +28,7 @@ type CouponValidationResponse = {
 };
 
 
-export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhakaPaisa, vatRatePercent, freeDeliveryThresholdPaisa }: { turnstileSiteKey?: string; insideDhakaPaisa?: number; outsideDhakaPaisa?: number; vatRatePercent?: number; freeDeliveryThresholdPaisa?: number }) {
+export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhakaPaisa, vatRatePercent, freeDeliveryThresholdPaisa, waNumber }: { turnstileSiteKey?: string; insideDhakaPaisa?: number; outsideDhakaPaisa?: number; vatRatePercent?: number; freeDeliveryThresholdPaisa?: number; waNumber?: string }) {
   const cart = useLocalCart();
   const [isPending, startTransition] = useTransition();
   const [name, setName] = useState("");
@@ -565,6 +566,14 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           </div>
         ))}
       </section>
+      {(() => {
+        const wa = buildWhatsAppOrderUrl({ items: cart.items.map((i) => ({ title: i.title, quantity: i.quantity, variantLabel: i.variantLabel, unitPricePaisa: i.unitPricePaisa })), subtotalPaisa: cart.subtotalPaisa, waNumber: waNumber ?? '' });
+        return wa ? (
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="press flex items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-5 h-11 text-sm font-bold text-[var(--ink)] hover:border-[var(--brand)]">
+            💬 WhatsApp-এ এই অর্ডার পাঠান
+          </a>
+        ) : null;
+      })()}
     </section>
   );
 }

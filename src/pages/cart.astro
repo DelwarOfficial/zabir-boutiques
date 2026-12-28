@@ -5,14 +5,17 @@ import { env } from "cloudflare:workers";
 
 let shippingCost: number | undefined;
 let freeDeliveryThresholdPaisa: number | undefined;
+let waNumber: string | undefined;
 try {
   const row = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'delivery_inside_dhaka_paisa'`).first<{ value: string }>();
   if (row) { const v = Number(row.value); if (Number.isSafeInteger(v) && v >= 0) shippingCost = v; }
   const threshold = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'commerce.free_delivery_threshold_paisa'`).first<{ value: string }>();
   if (threshold) { const v = Number(threshold.value); if (Number.isSafeInteger(v) && v >= 0) freeDeliveryThresholdPaisa = v; }
+  const wa = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'store.social_whatsapp'`).first<{ value: string }>();
+  if (wa?.value) waNumber = wa.value;
 } catch {}
 ---
 
 <RootLayout title="Shopping Cart | Zabir Boutiques">
-  <CartContent client:load shippingCost={shippingCost} freeDeliveryThresholdPaisa={freeDeliveryThresholdPaisa} />
+  <CartContent client:load shippingCost={shippingCost} freeDeliveryThresholdPaisa={freeDeliveryThresholdPaisa} waNumber={waNumber} />
 </RootLayout>

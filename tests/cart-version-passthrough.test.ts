@@ -15,4 +15,9 @@ describe('cart API version passthrough', () => {
     const store = readFileSync('src/lib/cart-store.ts', 'utf8');
     expect(store).toMatch(/clientVersion:\s*version\s*>=\s*0\s*\?\s*version\s*:\s*undefined/);
   });
+  it('cart and checkout offer a WhatsApp cart hand-off (L1)', () => {
+    expect(readFileSync('src/islands/CartContent.tsx', 'utf8')).toContain('buildWhatsAppOrderUrl');
+    expect(readFileSync('src/islands/GuestCheckout.tsx', 'utf8')).toContain('buildWhatsAppOrderUrl');
+    expect(readFileSync('src/lib/whatsapp-order.ts', 'utf8')).toContain('wa.me');
+  });
 });

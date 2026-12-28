@@ -12,6 +12,7 @@ let insideDhakaPaisa: number | undefined;
 let outsideDhakaPaisa: number | undefined;
 let vatRatePercent: number | undefined;
 let freeDeliveryThresholdPaisa: number | undefined;
+let waNumber: string | undefined;
 try {
   const inside = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'delivery_inside_dhaka_paisa'`).first<{ value: string }>();
   const outside = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'delivery_outside_dhaka_paisa'`).first<{ value: string }>();
@@ -20,11 +21,13 @@ try {
   vatRatePercent = await getVatRatePercent(env.DB, 'goods', nowSql());
   const threshold = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'commerce.free_delivery_threshold_paisa'`).first<{ value: string }>();
   if (threshold) { const v = Number(threshold.value); if (Number.isSafeInteger(v) && v >= 0) freeDeliveryThresholdPaisa = v; }
+  const wa = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'store.social_whatsapp'`).first<{ value: string }>();
+  if (wa?.value) waNumber = wa.value;
 } catch {}
 ---
 
 <RootLayout title="Guest Checkout | Zabir Boutiques">
-  <GuestCheckout client:load turnstileSiteKey={turnstileSiteKey} insideDhakaPaisa={insideDhakaPaisa} outsideDhakaPaisa={outsideDhakaPaisa} vatRatePercent={vatRatePercent} freeDeliveryThresholdPaisa={freeDeliveryThresholdPaisa}>
+  <GuestCheckout client:load turnstileSiteKey={turnstileSiteKey} insideDhakaPaisa={insideDhakaPaisa} outsideDhakaPaisa={outsideDhakaPaisa} vatRatePercent={vatRatePercent} freeDeliveryThresholdPaisa={freeDeliveryThresholdPaisa} waNumber={waNumber}>
     <CheckoutSkeleton slot="fallback" />
   </GuestCheckout>
 </RootLayout>

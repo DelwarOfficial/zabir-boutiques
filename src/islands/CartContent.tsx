@@ -1,10 +1,15 @@
 import { ArrowRight, Loader2, Minus, Package, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
 import { formatPaisa } from "../lib/money";
+import { buildWhatsAppOrderUrl } from "../lib/whatsapp-order";
 
-export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresholdPaisa: propThreshold }: { shippingCost?: number; freeDeliveryThresholdPaisa?: number }) {
+export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresholdPaisa: propThreshold, waNumber }: { shippingCost?: number; freeDeliveryThresholdPaisa?: number; waNumber?: string }) {
   const cart = useLocalCart();
+  const whatsappUrl = useMemo(
+    () => buildWhatsAppOrderUrl({ items: cart.items, subtotalPaisa: cart.subtotalPaisa, waNumber: waNumber ?? '' }),
+    [cart.items, cart.subtotalPaisa, waNumber],
+  );
   const [mounted, setMounted] = useState(false);
   const shippingCost = (Number.isSafeInteger(propShippingCost) && propShippingCost! >= 0 ? propShippingCost! : 7000);
   // Server-authoritative (L5): 0 or unset disables free delivery — no more
@@ -126,6 +131,16 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
         >
           <Package className="h-4 w-4" /> Proceed to checkout
         </a>
+        {whatsappUrl ? (
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="press flex w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-6 h-12 text-sm font-bold text-[var(--ink)] hover:border-[var(--brand)]"
+          >
+            💬 WhatsApp-এ অর্ডার করুন
+          </a>
+        ) : null}
       </div>
     </section>
   );
