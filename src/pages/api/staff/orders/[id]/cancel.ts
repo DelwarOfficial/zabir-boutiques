@@ -95,16 +95,18 @@ export async function POST(context: APIContext): Promise<Response> {
 
   // Refund settled money, mirroring returns/approve.ts's pattern exactly.
   let refundPaid = 0;
+  let fullyRefunded = false;
   if (order.payment_status === 'paid' || order.payment_status === 'partially_paid') {
     const payment = await env.DB
       .prepare(
-        `SELECT id, invoice_id, status, transaction_id, provider_payment_method
-         FROM payments WHERE order_id = ?1 AND status = 'paid' ORDER BY created_at DESC LIMIT 1`,
+        `SELECT id, invoice_id, status, transaction_id, provider_payment_method, amount_paisa, refunded_amount_paisa
+         FROM payments WHERE order_id = ?1 AND status IN ('paid','partially_paid','partially_refunded') ORDER BY created_at DESC LIMIT 1`,
       )
       .bind(orderId)
       .first<{
         id: string; invoice_id: string; status: string;
         transaction_id: string | null; provider_payment_method: string | null;
+        amount_paisa: number; refunded_amount_paisa: number;
       }>();
 
     if (payment && order.advance_paisa > 0) {
@@ -154,8 +156,11 @@ export async function POST(context: APIContext): Promise<Response> {
             await deleteCancelRefundClaim(env.DB, payment.id, payment.invoice_id, now);
             return Response.json({ ok: false, code: 'REFUND_API_FAILED', status: refund.errorCode ?? 'REFUND_FAILED' }, { status: 502 });
           }
-          await env.DB.prepare(`UPDATE payments SET status = 'refunded', updated_at = ?2 WHERE id = ?1 AND status = 'paid'`).bind(payment.id, now).run();
+          const newRefundedTotal = (payment.refunded_amount_paisa ?? 0) + order.advance_paisa;
+          const newPaymentStatus = newRefundedTotal >= payment.amount_paisa ? 'refunded' : 'partially_refunded';
+          await env.DB.prepare(`UPDATE payments SET status = ?3, updated_at = ?2 WHERE id = ?1 AND status IN ('paid','partially_paid','partially_refunded')`).bind(payment.id, now, newPaymentStatus).run();
           refundPaid = order.advance_paisa;
+          fullyRefunded = newPaymentStatus === 'refunded';
         } catch (err) {
           await releaseRefundAmount(env.DB, payment.id, order.advance_paisa, now);
           await deleteCancelRefundClaim(env.DB, payment.id, payment.invoice_id, now);
@@ -166,9 +171,12 @@ export async function POST(context: APIContext): Promise<Response> {
   }
 
   const fromStatus = order.status;
+  const paymentStatusAfter = refundPaid > 0
+    ? (fullyRefunded ? 'refunded' : 'partially_paid')
+    : order.payment_status;
   const orderUpdate = await env.DB
     .prepare(`UPDATE orders SET status = 'cancelled', payment_status = ?2, updated_at = ?3 WHERE id = ?1 AND status = ?4`)
-    .bind(orderId, refundPaid > 0 ? 'refunded' : order.payment_status, now, fromStatus)
+    .bind(orderId, paymentStatusAfter, now, fromStatus)
     .run();
   if (orderUpdate.meta.changes !== 1) {
     return Response.json({ ok: false, code: 'CONCURRENT_UPDATE' }, { status: 409 });

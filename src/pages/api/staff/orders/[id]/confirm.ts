@@ -128,6 +128,18 @@ export async function POST(context: APIContext): Promise<Response> {
           { status: 409 },
         );
       }
+      if (confirmResult.reason === 'in_progress') {
+        return Response.json(
+          { ok: false, code: 'CONFIRM_IN_FLIGHT', error: 'Confirmation is already in progress for this order.' },
+          { status: 409 },
+        );
+      }
+      if (confirmResult.reason === 'transition_conflict') {
+        return Response.json(
+          { ok: false, code: 'CONCURRENT_UPDATE', error: 'Order changed while confirming. Refresh and try again.' },
+          { status: 409 },
+        );
+      }
       // deduct_failed — D1 guard rejected a deduction. Should not happen
       // post-reserve; indicates DO/D1 drift. Surface as a conflict.
       return Response.json(

@@ -68,6 +68,9 @@ function buildDb(): DatabaseSync {
   raw.exec(readFileSync(resolve(MIGRATIONS, '0002_indexes.sql'), 'utf8'));
   raw.exec(readFileSync(resolve(MIGRATIONS, '0013_order_state_machine_constraints.sql'), 'utf8'));
   raw.exec(readFileSync(resolve(MIGRATIONS, '0017_variants_stock_generated.sql'), 'utf8'));
+  raw.exec(readFileSync(resolve(MIGRATIONS, '0011_master_prompt_v7_gaps.sql'), 'utf8'));
+  raw.exec(readFileSync(resolve(MIGRATIONS, '0024_stock_reservations_unique_constraint.sql'), 'utf8'));
+  raw.exec(readFileSync(resolve(MIGRATIONS, '0027_stock_reservations_status_rebuild.sql'), 'utf8'));
   return raw;
 }
 

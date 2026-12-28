@@ -13,7 +13,7 @@
 export type PaymentStatus = 'created' | 'pending' | 'processing' | 'paid' | 'partially_paid' | 'failed' | 'cancelled' | 'expired' | 'refunded' | 'partially_refunded';
 
 import { UddoktaPayClient } from './integrations/uddoktapay';
-import { syncConfirmedReservationsDoState, syncReleasedReservationsDoState } from './inventory';
+import { confirmReservationsForOrder, releaseReservedVariants } from './inventory';
 
 export interface VerifiedPayment {
   status: PaymentStatus;
@@ -102,7 +102,7 @@ export async function markPaymentPartiallyPaid(
 
 export type ApplyPaymentResult =
   | { ok: true; status: 'paid' | 'partially_paid' | 'paid_over_allocated'; isPartialPrepay: boolean; alreadyProcessed: boolean }
-  | { ok: false; code: 'PAYMENT_NOT_FOUND' | 'AMOUNT_MISMATCH' | 'INVOICE_ORDER_MISMATCH' };
+  | { ok: false; code: 'PAYMENT_NOT_FOUND' | 'AMOUNT_MISMATCH' | 'INVOICE_ORDER_MISMATCH' | 'ORDER_CANCELLED' };
 
 /**
  * Single source-of-truth for "a payment has been verified by the gateway".
@@ -173,24 +173,13 @@ export async function applyPaymentVerified(
 
   // 4. Decide partial vs full. The order is partial-prepay if metadata
   //    tags it OR if the captured amount is less than the order total.
-  const orderTotalPaisa = (await db
-    .prepare(`SELECT total_paisa FROM orders WHERE id = ?1`)
+  const orderRow = await db
+    .prepare(`SELECT total_paisa, status FROM orders WHERE id = ?1`)
     .bind(payment.order_id)
-    .first<{ total_paisa: number }>())?.total_paisa ?? Infinity;
+    .first<{ total_paisa: number; status: string }>();
+  const orderTotalPaisa = orderRow?.total_paisa ?? Infinity;
   const isPartialPrepay =
     verified.metadata?.type === 'partial_prepay' || payment.amount_paisa < orderTotalPaisa;
-
-  // 5. Read the active reservations. We need them on the JS side
-  //    because D1 has no way to bind a dynamic list of statements
-  //    without first materializing it via SELECT.
-  const reservations = await db
-    .prepare(
-      `SELECT id, variant_id, quantity FROM stock_reservations
-       WHERE order_id = ?1 AND status = 'active'`,
-    )
-    .bind(payment.order_id)
-    .all<{ id: string; variant_id: string; quantity: number }>();
-  const reservationRows = reservations.results ?? [];
 
   // 6. Build the entire side-effect batch up-front. P0-002 + P0-003:
   //    The payment_events claim, payments.status update, and (for full
@@ -222,6 +211,27 @@ export async function applyPaymentVerified(
       verified.rawResponse,
       now,
     );
+
+  // RT-04: money captured for an already-cancelled order must be recorded
+  // (so staff can refund it) but must never be reported as a successful
+  // payment verification or move stock.
+  if (orderRow?.status === 'cancelled') {
+    const variantRow = await db
+      .prepare(`SELECT variant_id FROM stock_reservations WHERE order_id = ?1 LIMIT 1`)
+      .bind(payment.order_id)
+      .first<{ variant_id: string }>();
+    await db.batch([
+      claimStmt,
+      db.prepare(
+        `UPDATE payments SET status = ?3, verified_at = ?1, updated_at = ?1
+         WHERE invoice_id = ?2 AND status IN ('created','pending','processing')`,
+      ).bind(now, invoiceId, applyEventStatus),
+      db.prepare(
+        `INSERT INTO low_stock_alerts (id, variant_id, message, created_at) VALUES (?1, ?2, ?3, ?4)`,
+      ).bind(crypto.randomUUID(), variantRow?.variant_id ?? 'unknown', 'paid verification arrived after order cancellation. Refund review required.', now),
+    ], { atomic: true });
+    return { ok: false, code: 'ORDER_CANCELLED' };
+  }
 
   if (isPartialPrepay) {
     // Partial-prepay path: only the claim, the payments.status update,
@@ -262,43 +272,13 @@ export async function applyPaymentVerified(
     };
   }
 
-  // Full-payment path: claim + payments.status + deduct + confirm +
-  // order.status, all atomic.
-  //
-  // INV-1 fix: the inventory deduct is gated on the reservations still
-  // being 'active'. If staff already manually confirmed this order (the
-  // delayed webhook arrived after a manual confirm), the reservations are
-  // already 'confirmed' and the stock already deducted — so we skip the
-  // deduct and only mark the payment verified, closing the
-  // "manual confirm + delayed webhook" double-deduct race. The
-  // payment_events claim still guards true webhook replays.
-  const hasActiveReservations = reservationRows.length > 0;
-  // INV-1: stock (quantity) is invariant under confirm — only
-  // reserved_quantity -> sold_quantity shifts (matches
-  // confirmReservationsForOrder in inventory.ts and directSale()'s
-  // arithmetic). This inline webhook-triggered deduct used to also
-  // decrement quantity, double-counting against adjustStock()'s exclusive
-  // ownership of that column and drifting `available` over time.
-  const deductStmts = hasActiveReservations
-    ? reservationRows.map((r) =>
-        db
-          .prepare(
-            `UPDATE inventory_items
-             SET reserved_quantity = reserved_quantity - ?1,
-                 sold_quantity = COALESCE(sold_quantity, 0) + ?1,
-                 updated_at = ?3
-             WHERE variant_id = ?2 AND reserved_quantity >= ?1`,
-          )
-          .bind(r.quantity, r.variant_id, now),
-      )
-    : [];
-  const confirmStmts = hasActiveReservations
-    ? reservationRows.map((r) =>
-        db
-          .prepare(`UPDATE stock_reservations SET status = 'confirmed', updated_at = ?2 WHERE id = ?1`)
-          .bind(r.id, now),
-      )
-    : [];
+  // Full-payment path (RT-01/RT-02 fix): the claim and payment status
+  // commit FIRST and are checked before any stock moves. The previous
+  // single-batch version checked the claim after deduct/confirm/order
+  // statements had already executed — a duplicate delivery still deducted
+  // (its deduct had no reservation-status guard), and a 0-change deduct
+  // still confirmed the reservation and flipped the order. Stock now moves
+  // only through confirmReservationsForOrder's verified per-item steps.
   const paymentStatusStmt = db
     .prepare(
       `UPDATE payments SET status = 'paid', verified_at = ?1, updated_at = ?1
@@ -312,94 +292,78 @@ export async function applyPaymentVerified(
     )
     .bind(payment.order_id, now);
 
-  const fullBatch = await db.batch(
-    [claimStmt, paymentStatusStmt, ...deductStmts, ...confirmStmts, orderStatusStmt],
-    { atomic: true },
-  );
-  const eventResult = fullBatch[0];
-  if (eventResult.meta.changes !== 1) {
-    // The claim was a duplicate. Either a concurrent delivery beat us,
-    // or a previous delivery already processed this invoice. The
-    // `payments.status`, deduct, confirm, and order.status updates
-    // that ran in the same batch are no-ops (the WHERE guards in each
-    // UPDATE return 0 changes for an already-processed payment).
-    return {
-      ok: true,
-      status: 'paid',
-      isPartialPrepay: false,
-      alreadyProcessed: true,
-    };
-  }
+  const claimBatch = await db.batch([claimStmt, paymentStatusStmt], { atomic: true });
+  const alreadyProcessed = claimBatch[0]?.meta.changes !== 1;
 
-  // INV-1: stock already consumed by a manual confirmation (the
-  // reservations were confirmed by staff before this webhook landed).
-  // The payment is now marked 'paid' above; do not deduct again.
-  if (!hasActiveReservations) {
-    return {
-      ok: true,
-      status: 'paid',
-      isPartialPrepay: false,
-      alreadyProcessed: false,
-    };
-  }
-
-  // The batch succeeded. Now re-read the order to detect
-  // over-allocation. If the deducts all hit 0 changes, the order
-  // status was not updated and we need to move to 'paid_over_allocated'.
-  const orderAfter = await db
-    .prepare(`SELECT status FROM orders WHERE id = ?1`)
+  const allReservations = await db
+    .prepare(
+      `SELECT id, variant_id, quantity, status FROM stock_reservations
+       WHERE order_id = ?1 AND status IN ('active','release_requested','confirmed')`,
+    )
     .bind(payment.order_id)
-    .first<{ status: string }>();
+    .all<{ id: string; variant_id: string; quantity: number; status: string }>();
+  const allReservationRows = allReservations.results ?? [];
 
-  if (orderAfter?.status === 'payment_verified') {
-    await syncConfirmedReservationsDoState(
-      env,
-      reservationRows.map((r) => ({ variantId: r.variant_id, qty: r.quantity, reservationId: r.id })),
-    );
-    return {
-      ok: true,
-      status: 'paid',
-      isPartialPrepay: false,
-      alreadyProcessed: false,
-    };
+  const freshOrder = async () =>
+    db.prepare(`SELECT status FROM orders WHERE id = ?1`).bind(payment.order_id).first<{ status: string }>();
+
+  if (allReservationRows.length === 0) {
+    await orderStatusStmt.run();
+    return { ok: true, status: 'paid', isPartialPrepay: false, alreadyProcessed };
   }
 
-  // P0-002: over-allocated transition is now a single atomic batch.
-  // Either all three statements commit (stock_reservations released,
-  // order moved to paid_over_allocated, alert written) or none do.
-  await db.batch(
-    [
-      db
-        .prepare(
-          `UPDATE stock_reservations
-           SET status = 'released', updated_at = ?2
-            WHERE order_id = ?1 AND status = 'active'`,
-        )
-        .bind(payment.order_id, now),
-      db
-        .prepare(
-          `UPDATE orders SET status = 'paid_over_allocated', updated_at = ?2
-           WHERE id = ?1 AND status NOT IN ('paid_over_allocated','cancelled','refunded')`,
-        )
-        .bind(payment.order_id, now),
-      db
-        .prepare(
-          `INSERT INTO low_stock_alerts (id, variant_id, message, created_at)
-           VALUES (?1, ?2, 'paid_over_allocated for order. Sourcing/substitution/refund needed.', ?3)`,
-        )
-        .bind(crypto.randomUUID(), reservationRows[0]?.variant_id ?? 'unknown', now),
-    ],
-    { atomic: true },
-  );
-  await syncReleasedReservationsDoState(
-    env,
-    reservationRows.map((r) => ({ variantId: r.variant_id, qty: r.quantity, reservationId: r.id })),
-  );
+  if (allReservationRows.every((r) => r.status === 'confirmed')) {
+    // Manual confirm already moved the stock; never deduct again.
+    await orderStatusStmt.run();
+    return { ok: true, status: 'paid', isPartialPrepay: false, alreadyProcessed };
+  }
 
+  const confirmResult = await confirmReservationsForOrder(env, payment.order_id, now);
+  if (confirmResult.ok) {
+    await orderStatusStmt.run();
+    const fresh = await freshOrder();
+    if (fresh?.status === 'cancelled') {
+      await db.prepare(
+        `INSERT INTO low_stock_alerts (id, variant_id, message, created_at) VALUES (?1, ?2, ?3, ?4)`,
+      ).bind(crypto.randomUUID(), allReservationRows[0]?.variant_id ?? 'unknown', 'paid verification arrived after order cancellation. Refund review required.', now).run().catch(() => {});
+      return { ok: false, code: 'ORDER_CANCELLED' };
+    }
+    return { ok: true, status: 'paid', isPartialPrepay: false, alreadyProcessed };
+  }
+  if (confirmResult.reason === 'in_progress') {
+    return { ok: true, status: 'paid', isPartialPrepay: false, alreadyProcessed: true };
+  }
+  if (confirmResult.reason === 'no_active_reservations') {
+    await orderStatusStmt.run();
+    return { ok: true, status: 'paid', isPartialPrepay: false, alreadyProcessed };
+  }
+
+  // deduct_failed: stock did not move — never report payment_verified.
+  // Release the unconfirmed reservations and move to the staff exception.
+  const releasable = allReservationRows
+    .filter((r) => r.status !== 'confirmed')
+    .map((r) => ({ variantId: r.variant_id, qty: r.quantity, reservationId: r.id }));
+  if (releasable.length > 0) {
+    await releaseReservedVariants(env, releasable, now).catch(() => {});
+  }
+  await db.batch([
+    db.prepare(
+      `UPDATE orders SET status = 'paid_over_allocated', updated_at = ?2
+       WHERE id = ?1 AND status NOT IN ('paid_over_allocated','cancelled','refunded')`,
+    ).bind(payment.order_id, now),
+    db.prepare(
+      `INSERT INTO low_stock_alerts (id, variant_id, message, created_at)
+       VALUES (?1, ?2, 'paid_over_allocated for order. Sourcing/substitution/refund needed.', ?3)`,
+    ).bind(crypto.randomUUID(), allReservationRows[0]?.variant_id ?? 'unknown', now),
+  ], { atomic: true });
+  const freshAfterFailure = await freshOrder();
+  if (freshAfterFailure?.status === 'cancelled') {
+    return { ok: false, code: 'ORDER_CANCELLED' };
+  }
   return {
     ok: true,
     status: 'paid_over_allocated',
     isPartialPrepay: false,
-    alreadyProcessed: false,
+    alreadyProcessed,
   };
 }

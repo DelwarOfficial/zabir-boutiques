@@ -106,7 +106,7 @@ export async function POST(context: APIContext): Promise<Response> {
 
   const payment = await env.DB
     .prepare(
-      "SELECT id, invoice_id, amount_paisa, status, transaction_id, provider_payment_method FROM payments WHERE order_id = ?1 ORDER BY created_at DESC LIMIT 1",
+      "SELECT id, invoice_id, amount_paisa, status, transaction_id, provider_payment_method, refunded_amount_paisa FROM payments WHERE order_id = ?1 ORDER BY created_at DESC LIMIT 1",
     )
     .bind(rr.order_id)
     .first<{
@@ -116,6 +116,7 @@ export async function POST(context: APIContext): Promise<Response> {
       status: string;
       transaction_id: string | null;
       provider_payment_method: string | null;
+      refunded_amount_paisa: number;
     }>();
   const paymentAmount = payment?.amount_paisa ?? 0;
 
@@ -168,7 +169,7 @@ export async function POST(context: APIContext): Promise<Response> {
 
   // Refund via payment provider when a paid payment exists and amount > 0.
   let refundPaid = 0;
-  if (payment && payment.status === "paid" && refundAmount > 0) {
+  if (payment && ["paid", "partially_paid", "partially_refunded"].includes(payment.status) && refundAmount > 0) {
     const verified = await verifyUddoktaPayment(payment.invoice_id, env.UDDOKTAPAY_API_KEY, env.UDDOKTAPAY_BASE_URL, env);
     if (verified.status !== "paid") {
       await env.DB
@@ -230,9 +231,11 @@ export async function POST(context: APIContext): Promise<Response> {
             .run();
           return Response.json({ ok: false, code: "REFUND_API_FAILED", status: refund.errorCode ?? "REFUND_FAILED" }, { status: 502 });
         }
+        const newRefundedTotal = (payment.refunded_amount_paisa ?? 0) + refundAmount;
+        const newPaymentStatus = newRefundedTotal >= payment.amount_paisa ? "refunded" : "partially_refunded";
         await env.DB
-          .prepare("UPDATE payments SET status = 'refunded', updated_at = ?2 WHERE id = ?1 AND status = 'paid'")
-          .bind(payment.id, now)
+          .prepare("UPDATE payments SET status = ?3, updated_at = ?2 WHERE id = ?1 AND status IN ('paid','partially_paid','partially_refunded')")
+          .bind(payment.id, now, newPaymentStatus)
           .run();
         refundPaid = refundAmount;
       } catch (err) {

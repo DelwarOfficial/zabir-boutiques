@@ -316,18 +316,23 @@ export async function confirmReservedVariants(
 }
 
 /**
- * Confirm all active reservations attached to an order in a single atomic
- * D1 batch, optionally embedding caller-supplied statements (order status
- * flip, history row) so the whole transition is atomic. Stock mutation is
- * routed exclusively through this library helper (the sanctioned D1 layer
- * that also syncs VariantInventoryDO state) — route handlers MUST NOT touch
- * inventory_items directly (V8 Guardrail #17 / drift code D-41).
+ * Confirm all reservations attached to an order via verified per-item
+ * steps (claim -> deduct+marker -> confirm), then run caller-supplied
+ * statements (order status flip, history row). A 0-change UPDATE does not
+ * roll back a D1 batch, so each step's result is checked before moving on
+ * and earlier items are compensated when a later deduct fails. Stock
+ * mutation is routed exclusively through this library helper (the
+ * sanctioned D1 layer that also syncs VariantInventoryDO state) — route
+ * handlers MUST NOT touch inventory_items directly (V8 Guardrail #17).
  *
  * Returns:
  *   - { ok: true, items } — reservations confirmed, DO state synced.
  *   - { ok: false, reason: 'no_active_reservations' } — nothing to confirm.
  *   - { ok: false, reason: 'deduct_failed', failedVariantId } — D1 guard
  *     rejected a deduction (should not happen post-reserve; indicates drift).
+ *   - { ok: false, reason: 'in_progress' } — another attempt owns a claim.
+ *   - { ok: false, reason: 'transition_conflict' } — stock confirmed but the
+ *     caller's guarded order transition matched 0 rows.
  */
 export async function confirmReservationsForOrder(
   env: Env,
@@ -336,59 +341,160 @@ export async function confirmReservationsForOrder(
   extraStmts: D1PreparedStatement[] = [],
 ): Promise<
   | { ok: true; items: ReservableItem[] }
-  | { ok: false; reason: 'no_active_reservations' | 'deduct_failed'; failedVariantId?: string }
+  | { ok: false; reason: 'no_active_reservations' | 'deduct_failed' | 'in_progress' | 'transition_conflict'; failedVariantId?: string }
 > {
   const db = env.DB;
+  // RT-03 fix: the previous single-batch version embedded the caller's
+  // order-flip in the same atomic batch and only checked deduct results
+  // afterwards — a 0-change deduct does not roll back a D1 batch, so the
+  // order flipped to staff_confirmed while stock never moved. Confirm now
+  // runs claim -> deduct(+marker) -> confirm per reservation, verifies
+  // every step, compensates earlier items on failure, and only then runs
+  // the caller's extra statements.
   const res = await db
     .prepare(
-      `SELECT id, variant_id, quantity FROM stock_reservations
-       WHERE order_id = ?1 AND status = 'active'`,
+      `SELECT id, variant_id, quantity, status, release_requested_at FROM stock_reservations
+       WHERE order_id = ?1 AND status IN ('active','release_requested','confirmed')`,
     )
     .bind(orderId)
-    .all<{ id: string; variant_id: string; quantity: number }>();
+    .all<{ id: string; variant_id: string; quantity: number; status: string; release_requested_at: string | null }>();
   const rows = res.results ?? [];
   if (rows.length === 0) return { ok: false, reason: 'no_active_reservations' };
 
-  const items: ReservableItem[] = rows.map((r) => ({
-    variantId: r.variant_id,
-    qty: r.quantity,
-    reservationId: r.id,
-  }));
+  const nowDate = new Date(`${now.replace(' ', 'T')}Z`);
+  const staleCutoff = Number.isNaN(nowDate.getTime()) ? now : nowSql(new Date(nowDate.getTime() - 120_000));
 
-  const inventoryStmtIndex: number[] = [];
-  const stmts: D1PreparedStatement[] = [];
-  for (const item of items) {
-    inventoryStmtIndex.push(stmts.length);
-    stmts.push(
-      // INV-1: stock (quantity) is invariant under confirm — only
-      // reserved_quantity -> sold_quantity shifts, matching directSale()'s
-      // arithmetic and V8 §11.3. stock only ever changes via adjustStock().
-      db.prepare(
-        `UPDATE inventory_items
-         SET reserved_quantity = reserved_quantity - ?1,
-             sold_quantity = COALESCE(sold_quantity, 0) + ?1,
-             updated_at = ?3
-         WHERE variant_id = ?2 AND reserved_quantity >= ?1`,
-      ).bind(item.qty, item.variantId, now),
-    );
-    stmts.push(
-      db.prepare(
-        `UPDATE stock_reservations SET status = 'confirmed', updated_at = ?2
+  const done: ReservableItem[] = [];
+  const confirmedHere: ReservableItem[] = [];
+
+  const markerIdFor = (reservationId: string) => `confirm:${reservationId}`;
+  const markerExists = async (reservationId: string) =>
+    !!(await db.prepare(`SELECT id FROM stock_adjustments WHERE id = ?1`).bind(markerIdFor(reservationId)).first());
+
+  const compensateItem = async (item: ReservableItem) => {
+    try {
+      await db.batch([
+        db.prepare(
+          `UPDATE inventory_items
+           SET reserved_quantity = reserved_quantity + ?1,
+               sold_quantity = sold_quantity - ?1,
+               updated_at = ?3
+           WHERE variant_id = ?2 AND sold_quantity >= ?1`,
+        ).bind(item.qty, item.variantId, now),
+        db.prepare(
+          `UPDATE stock_reservations SET status = 'active', release_requested_at = NULL, updated_at = ?2
+           WHERE id = ?1 AND status = 'confirmed'`,
+        ).bind(item.reservationId!, now),
+        db.prepare(`DELETE FROM stock_adjustments WHERE id = ?1`).bind(markerIdFor(item.reservationId!)),
+      ], { atomic: true });
+    } catch { /* best-effort compensation; caller sees deduct_failed */ }
+  };
+
+  for (const row of rows) {
+    const item: ReservableItem = { variantId: row.variant_id, qty: row.quantity, reservationId: row.id };
+    if (row.status === 'confirmed') { done.push(item); continue; }
+
+    if (row.status === 'active') {
+      const claim = await db.prepare(
+        `UPDATE stock_reservations SET status = 'release_requested', release_requested_at = ?2, updated_at = ?2
          WHERE id = ?1 AND status = 'active'`,
-      ).bind(item.reservationId!, now),
-    );
-  }
-  stmts.push(...extraStmts);
+      ).bind(row.id, now).run();
+      if (claim.meta.changes !== 1) {
+        const fresh = await db.prepare(`SELECT status FROM stock_reservations WHERE id = ?1`).bind(row.id).first<{ status: string }>();
+        if (fresh?.status === 'confirmed') { done.push(item); continue; }
+        return { ok: false, reason: 'in_progress', failedVariantId: item.variantId };
+      }
+    } else {
+      // release_requested: a previous attempt claimed it. Resume only when
+      // the claim is stale (crashed attempt); otherwise another attempt owns it.
+      const takeover = await db.prepare(
+        `UPDATE stock_reservations SET release_requested_at = ?2, updated_at = ?2
+         WHERE id = ?1 AND status = 'release_requested' AND release_requested_at < ?3`,
+      ).bind(row.id, now, staleCutoff).run();
+      if (takeover.meta.changes !== 1) {
+        return { ok: false, reason: 'in_progress', failedVariantId: item.variantId };
+      }
+    }
 
-  const results = await db.batch(stmts, { atomic: true });
-  const failedIndex = inventoryStmtIndex.findIndex(
-    (i) => results[i]?.meta.changes !== 1,
-  );
-  if (failedIndex !== -1) {
-    return { ok: false, reason: 'deduct_failed', failedVariantId: items[failedIndex].variantId };
+    // Deduct + deterministic marker in one atomic batch. The marker insert
+    // is gated on changes() from the deduct so a 0-change deduct cannot
+    // leave a false marker; a PK conflict on retry proves a prior attempt
+    // already deducted.
+    const markerId = markerIdFor(row.id);
+    let deductChanges: number | null = null;
+    try {
+      const deductResults = await db.batch([
+        db.prepare(
+          `UPDATE inventory_items
+           SET reserved_quantity = reserved_quantity - ?1,
+               sold_quantity = COALESCE(sold_quantity, 0) + ?1,
+               updated_at = ?3
+           WHERE variant_id = ?2 AND reserved_quantity >= ?1
+             AND EXISTS (SELECT 1 FROM stock_reservations WHERE id = ?4 AND status = 'release_requested')`,
+        ).bind(item.qty, item.variantId, now, row.id),
+        db.prepare(
+          `INSERT INTO stock_adjustments (id, variant_id, delta, reason, adjusted_by, created_at)
+           SELECT ?1, ?2, ?3, 'order_confirm', NULL, ?4 WHERE (SELECT changes()) = 1`,
+        ).bind(markerId, item.variantId, item.qty, now),
+      ], { atomic: true });
+      deductChanges = deductResults[0]?.meta.changes ?? 0;
+    } catch {
+      if (!(await markerExists(row.id))) {
+        await db.prepare(
+          `UPDATE stock_reservations SET status = 'active', release_requested_at = NULL, updated_at = ?2
+           WHERE id = ?1 AND status = 'release_requested'`,
+        ).bind(row.id, now).run().catch(() => {});
+        for (const prev of confirmedHere) await compensateItem(prev);
+        return { ok: false, reason: 'deduct_failed', failedVariantId: item.variantId };
+      }
+      deductChanges = 1; // prior attempt deducted; marker proves it
+    }
+
+    if (deductChanges !== 1) {
+      await db.batch([
+        db.prepare(`DELETE FROM stock_adjustments WHERE id = ?1`).bind(markerId),
+        db.prepare(
+          `UPDATE stock_reservations SET status = 'active', release_requested_at = NULL, updated_at = ?2
+           WHERE id = ?1 AND status = 'release_requested'`,
+        ).bind(row.id, now),
+      ], { atomic: true }).catch(() => {});
+      for (const prev of confirmedHere) await compensateItem(prev);
+      return { ok: false, reason: 'deduct_failed', failedVariantId: item.variantId };
+    }
+
+    // Marker fallback if changes() did not survive the batch connection.
+    if (!(await markerExists(row.id))) {
+      await db.prepare(
+        `INSERT OR IGNORE INTO stock_adjustments (id, variant_id, delta, reason, adjusted_by, created_at)
+         VALUES (?1, ?2, ?3, 'order_confirm', NULL, ?4)`,
+      ).bind(markerId, item.variantId, item.qty, now).run().catch(() => {});
+    }
+
+    const confirm = await db.prepare(
+      `UPDATE stock_reservations SET status = 'confirmed', updated_at = ?2
+       WHERE id = ?1 AND status = 'release_requested'`,
+    ).bind(row.id, now).run();
+    if (confirm.meta.changes !== 1) {
+      const fresh = await db.prepare(`SELECT status FROM stock_reservations WHERE id = ?1`).bind(row.id).first<{ status: string }>();
+      if (fresh?.status !== 'confirmed') {
+        return { ok: false, reason: 'in_progress', failedVariantId: item.variantId };
+      }
+    }
+    done.push(item);
+    confirmedHere.push(item);
   }
-  await syncConfirmedReservationsDoState(env, items);
-  return { ok: true, items };
+
+  // Caller side effects (order flip + history) run only after every stock
+  // step verified, sequentially so a failed flip cannot leave orphan history.
+  for (const stmt of extraStmts) {
+    const r = await stmt.run();
+    if (r.meta.changes !== 1) {
+      return { ok: false, reason: 'transition_conflict' };
+    }
+  }
+
+  await syncConfirmedReservationsDoState(env, done);
+  return { ok: true, items: done };
 }
 
 /**
