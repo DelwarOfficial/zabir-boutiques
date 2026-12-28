@@ -249,9 +249,8 @@ describe("verifyBackup Phase-7 drill", () => {
     ]);
     const db = makeD1();
     const result = await verifyBackup(db, r2, env);
-    // ok is still true (the backup is fresh and decryptable) but
-    // signatureValid is false.
-    expect(result.ok).toBe(true);
+    // RT-12: a bad signature is a failed verification, not a pass.
+    expect(result.ok).toBe(false);
     expect(result.drillResult?.signatureValid).toBe(false);
   });
 });

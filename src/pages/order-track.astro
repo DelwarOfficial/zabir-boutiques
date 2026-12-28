@@ -4,6 +4,8 @@
  * Phone + order number lookup, rate-limited, normalized phone.
  */
 import RootLayout from "@/layouts/RootLayout.astro";
+
+const cspNonce = Astro.locals.cspNonce;
 ---
 
 <RootLayout title="Track Order — Zabir Boutiques">
@@ -14,6 +16,7 @@ import RootLayout from "@/layouts/RootLayout.astro";
     </span>
     <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">Where's my order?</h1>
     <p class="mt-2 text-sm leading-6 text-[var(--muted)]">See your latest delivery status. Use the phone number from checkout and the order number on your confirmation.</p>
+    <p id="payment-outcome" class="hidden mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-3 text-sm font-semibold" role="status"></p>
     <form class="mt-6 grid gap-4" method="post" action="/api/orders/track">
       <label class="block">
         <span class="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Phone Number</span>
@@ -30,4 +33,25 @@ import RootLayout from "@/layouts/RootLayout.astro";
       </button>
     </form>
   </section>
+  <script is:inline nonce={cspNonce}>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var orderNumber = params.get('order_number');
+      if (orderNumber) {
+        var input = document.querySelector('input[name="order_number"]');
+        if (input) input.value = orderNumber.toUpperCase();
+      }
+      var outcome = params.get('payment');
+      var banner = document.getElementById('payment-outcome');
+      if (!banner || !outcome) return;
+      var messages = {
+        paid: 'Payment received — thank you. Enter your phone number below to see the latest delivery status.',
+        pending: 'Payment is still processing. Check back in a few minutes with your phone number and order number.',
+        failed: 'Payment could not be verified. If money left your account, contact us with your order number.',
+        cancelled: 'Payment was cancelled. You can retry checkout or pay on delivery where available.'
+      };
+      banner.textContent = messages[outcome] || '';
+      banner.classList.toggle('hidden', !messages[outcome]);
+    })();
+  </script>
 </RootLayout>

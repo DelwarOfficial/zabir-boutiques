@@ -178,7 +178,7 @@ export function CartDrawer() {
             className="tap-44 -mr-2 p-2 rounded-full hover:bg-[var(--surface-storefront-soft)] text-[var(--muted)] hover:text-[var(--ink-storefront)] transition cursor-pointer"
             aria-label="Close cart"
           >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
@@ -187,7 +187,7 @@ export function CartDrawer() {
           {cart.items.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-center">
               <div className="rounded-full bg-[var(--surface-storefront-soft)] p-5 text-[var(--muted)]">
-                <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
                   <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                 </svg>
               </div>
@@ -215,9 +215,9 @@ export function CartDrawer() {
                           className="tap-44 flex items-center justify-center h-7 w-7 rounded-lg border border-[var(--border-storefront)] text-[var(--ink-storefront-secondary)] hover:border-[var(--brand-storefront)] cursor-pointer"
                         >
                           {item.quantity > 1 ? (
-                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M20 12H4"/></svg>
+                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M20 12H4"/></svg>
                           ) : (
-                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                           )}
                         </button>
                         <span className="w-6 text-center text-xs font-bold tabular">{item.quantity}</span>
@@ -226,7 +226,7 @@ export function CartDrawer() {
                           onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
                           className="tap-44 flex items-center justify-center h-7 w-7 rounded-lg border border-[var(--border-storefront)] text-[var(--ink-storefront-secondary)] hover:border-[var(--brand-storefront)] cursor-pointer"
                         >
-                          <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+                          <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14"/></svg>
                         </button>
                       </div>
                     </div>
@@ -257,7 +257,7 @@ export function CartDrawer() {
                 />
                 {coupon.code && (
                   <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--success-storefront)]">
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M5 13l4 4L19 7"/></svg>
+                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path d="M5 13l4 4L19 7"/></svg>
                   </span>
                 )}
               </div>
@@ -309,7 +309,7 @@ export function CartDrawer() {
               className="press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-storefront)] text-white text-sm font-extrabold shadow-[0_8px_24px_rgba(138,90,18,0.25)] hover:brightness-110 transition cursor-pointer"
             >
               Proceed to checkout
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M9 5l7 7-7 7"/></svg>
             </a>
           </div>
         )}

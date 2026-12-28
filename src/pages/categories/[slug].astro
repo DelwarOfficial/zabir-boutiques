@@ -64,7 +64,7 @@ const breadcrumbSchema = {
   </Fragment>
 
   <nav class="text-[11px] uppercase tracking-[0.18em] font-bold text-[var(--muted)]" aria-label="Breadcrumb">
-    <a href="/" class="hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
+    <a href="/" class="tap-44 inline-flex items-center hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
     <span class="text-[var(--ink-storefront)]">{category.name}</span>
   </nav>
 
@@ -86,7 +86,7 @@ const breadcrumbSchema = {
       <select 
         id="sort-select" 
         onchange="const u = new URL(location); u.searchParams.set('sort', this.value); location.href = u.search;"
-        class="h-9 px-3 text-xs font-bold rounded-lg border border-[var(--border-storefront)] bg-[var(--surface-storefront)] text-[var(--ink-storefront-secondary)] outline-none focus:border-[var(--brand-storefront)] cursor-pointer"
+        class="tap-44 h-11 px-3 text-xs font-bold rounded-lg border border-[var(--border-storefront)] bg-[var(--surface-storefront)] text-[var(--ink-storefront-secondary)] outline-none focus:border-[var(--brand-storefront)] cursor-pointer"
       >
         <option value="newest" selected={sortBy === "newest"}>Newest</option>
         <option value="price_asc" selected={sortBy === "price_asc"}>Price: Low to High</option>

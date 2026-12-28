@@ -30,6 +30,15 @@ type AbandonedCartEmail = {
   recovery_url: string;
 };
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function formatTaka(paisa: number): string {
   return `৳${(paisa / 100).toFixed(0)}`;
 }
@@ -40,8 +49,8 @@ function templateFor(type: EmailType, order: OrderLike): { subject: string; html
       return {
         subject: `Order Confirmed — ${order.order_number}`,
         html: `<h1>Thanks for your order!</h1>
-<p>Hi ${order.name},</p>
-<p>Your order <strong>${order.order_number}</strong> is confirmed. Total: ${formatTaka(order.total_paisa)}. Payment: ${order.payment_method}.</p>
+<p>Hi ${escapeHtml(order.name)},</p>
+<p>Your order <strong>${escapeHtml(order.order_number)}</strong> is confirmed. Total: ${formatTaka(order.total_paisa)}. Payment: ${escapeHtml(order.payment_method)}.</p>
 <p>We'll notify you when it ships.</p>
 <p>— Zabir Boutiques</p>`,
       };
@@ -49,25 +58,25 @@ function templateFor(type: EmailType, order: OrderLike): { subject: string; html
       return {
         subject: `Payment Received — ${order.order_number}`,
         html: `<h1>Payment received</h1>
-<p>We've received your ${order.payment_method.toUpperCase()} payment for order <strong>${order.order_number}</strong>.</p>`,
+<p>We've received your ${escapeHtml(order.payment_method.toUpperCase())} payment for order <strong>${escapeHtml(order.order_number)}</strong>.</p>`,
       };
     case "order_shipped":
       return {
         subject: `Your order is on the way — ${order.order_number}`,
         html: `<h1>Shipped</h1>
-<p>Order <strong>${order.order_number}</strong> is on its way to ${order.address}.</p>`,
+<p>Order <strong>${escapeHtml(order.order_number)}</strong> is on its way to ${escapeHtml(order.address)}.</p>`,
       };
     case "order_delivered":
       return {
         subject: `Delivered — ${order.order_number}`,
         html: `<h1>Delivered</h1>
-<p>Your order <strong>${order.order_number}</strong> was delivered. Thank you!</p>`,
+<p>Your order <strong>${escapeHtml(order.order_number)}</strong> was delivered. Thank you!</p>`,
       };
     case "return_confirmed":
       return {
         subject: `Return Confirmed — ${order.order_number}`,
         html: `<h1>Return approved</h1>
-<p>Your return for <strong>${order.order_number}</strong> is approved. Refund will be processed within 5 business days.</p>`,
+<p>Your return for <strong>${escapeHtml(order.order_number)}</strong> is approved. Refund will be processed within 5 business days.</p>`,
       };
   }
 }
@@ -128,7 +137,7 @@ export async function sendPasswordResetEmail(
   const now = new Date().toISOString().replace("T", " ").slice(0, 19);
   const subject = "Reset your Zabir Boutiques staff password";
   const html = `<h1>Password reset requested</h1>
-<p>Hi ${payload.fullName},</p>
+<p>Hi ${escapeHtml(payload.fullName)},</p>
 <p>A password reset was requested for your Zabir Boutiques staff account.</p>
 <p style="margin:1.5rem 0;"><a href="${payload.resetLink}" style="display:inline-block;padding:0.65rem 1.5rem;background:#b8860b;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;">Reset password</a></p>
 <p>This link expires in <strong>1 hour</strong>.</p>
@@ -177,7 +186,7 @@ export async function sendAbandonedCartEmail(
   const now = new Date().toISOString().replace("T", " ").slice(0, 19);
   const subject = 'Complete your Zabir Boutiques checkout';
   const html = `<h1>Your cart is still waiting</h1>
-<p>Hi ${payload.name},</p>
+<p>Hi ${escapeHtml(payload.name)},</p>
 <p>You left items in your cart at Zabir Boutiques. Continue checkout before the saved cart goes stale.</p>
 <p><a href="${payload.recovery_url}">Resume your checkout</a></p>
 <p>If the button does not open your saved cart directly, visit checkout on the same device/browser you used earlier.</p>`;

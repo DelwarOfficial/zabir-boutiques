@@ -39,6 +39,12 @@ export async function POST(context: APIContext): Promise<Response> {
        ON CONFLICT(phone) DO UPDATE SET granted = excluded.granted, order_number = excluded.order_number, created_at = excluded.created_at`
     ).bind(phone.phone, orderNumber, granted, nowSql()).run();
 
+    // RT-14: project into customers immediately so staff lists/detail and
+    // any consent-based targeting cannot lag or invert after revocation.
+    await env.DB.prepare(
+      `UPDATE customers SET marketing_consent = ?2, updated_at = ?3 WHERE phone = ?1`
+    ).bind(phone.phone, granted, nowSql()).run();
+
     return Response.json({ ok: true, granted: granted === 1 });
   } catch {
     return Response.json({ ok: false, error: 'Could not save consent.' }, { status: 500 });

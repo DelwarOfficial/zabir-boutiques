@@ -10,6 +10,7 @@ import { normalizeBangladeshPhone } from '../../../lib/phone';
 import { normalizeEmail } from '../../../lib/email-address';
 import { releaseReservedVariants, reserveVariants } from '../../../lib/inventory';
 import { insertReservedOrderWithRetry } from '../../../lib/orders';
+import { upsertCustomerFromOrder } from '../../../lib/customers';
 import { nowSql } from '../../../lib/dates';
 import { checkIdempotency, claimIdempotency, completeIdempotency, failIdempotency, recordOrderInProgress } from '../../../lib/idempotency';
 import { doClaim, doComplete, doFail, doPeek, resolveDirectCheckoutStub } from '../../../lib/do-client';
@@ -170,7 +171,11 @@ export async function POST(context: APIContext): Promise<Response> {
     return Response.json({ ok: false, code: 'MISSING_IDEMPOTENCY_KEY', message: 'Please try again.' }, { status: 400 });
   }
 
-  // Turnstile
+  // Turnstile (RT-28: fail closed outside local dev when unconfigured)
+  const isLocalSite = (env.PUBLIC_SITE_URL ?? '').includes('localhost') || (env.PUBLIC_SITE_URL ?? '').includes('127.0.0.1');
+  if (!env.TURNSTILE_SECRET_KEY && !isLocalSite) {
+    return Response.json({ ok: false, code: 'TURNSTILE_NOT_CONFIGURED', message: 'Bot protection is not configured. Please try again later.' }, { status: 503 });
+  }
   if (env.TURNSTILE_SECRET_KEY) {
     const token = typeof body.turnstile === 'string' ? body.turnstile : context.request.headers.get('CF-Turnstile-Token');
     if (!token) {
@@ -335,6 +340,7 @@ export async function POST(context: APIContext): Promise<Response> {
     orderPersisted = true;
 
     await recordOrderInProgress(env.DB, idempotencyKey, orderId);
+    await upsertCustomerFromOrder(env.DB, { phone: phoneResult.phone, name: nameInput, email: customerEmail, totalPaisa });
 
     // Clear the direct checkout session with conversion tracking
     if (env.DIRECT_CHECKOUT_DO) {

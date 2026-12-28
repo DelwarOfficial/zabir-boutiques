@@ -124,6 +124,10 @@ export async function POST(context: APIContext): Promise<Response> {
   // so say so loudly on each attempt rather than failing open in silence.
   if (!env.TURNSTILE_SECRET_KEY) {
     safeLog.error('[staff.login] TURNSTILE_SECRET_KEY is not configured — bot protection is DISABLED for staff login', {});
+    const isLocalSite = (env.PUBLIC_SITE_URL ?? '').includes('localhost') || (env.PUBLIC_SITE_URL ?? '').includes('127.0.0.1');
+    if (!isLocalSite) {
+      return Response.json({ error: 'Bot protection is not configured. Please try again later.' }, { status: 503 });
+    }
   }
   if (env.TURNSTILE_SECRET_KEY && !step2Verified) {
     const token = typeof body.turnstile === "string" ? body.turnstile : context.request.headers.get("CF-Turnstile-Token");

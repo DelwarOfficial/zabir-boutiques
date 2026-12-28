@@ -42,6 +42,13 @@ const RATE_LIMITS: Array<{ pattern: RegExp; limit: number; windowSeconds: number
   { pattern: /^\/api\/me\/consent$/, limit: 10, windowSeconds: 60 },
   { pattern: /^\/api\/me\/checkout-profile$/, limit: 15, windowSeconds: 60 },
   { pattern: /^\/api\/products\/[^/]+\/reviews$/, limit: 5, windowSeconds: 60 },
+  // RT-27: buy-now/cart/OTP surfaces previously had no middleware limit.
+  { pattern: /^\/api\/buy-now\/submit$/, limit: 20, windowSeconds: 60, critical: true },
+  { pattern: /^\/api\/buy-now\/session$/, limit: 30, windowSeconds: 60 },
+  { pattern: /^\/api\/cart$/, limit: 120, windowSeconds: 60 },
+  { pattern: /^\/api\/me\/verify-phone\/send$/, limit: 10, windowSeconds: 60 },
+  { pattern: /^\/api\/me\/verify-phone\/confirm$/, limit: 20, windowSeconds: 60 },
+  { pattern: /^\/api\/checkout\/validate-coupon$/, limit: 30, windowSeconds: 60 },
 ];
 
 export const onRequest: MiddlewareHandler = async (context, next) => {

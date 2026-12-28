@@ -185,13 +185,14 @@ export async function handleOrderEmailBatch(
       // Load order details for the email template
       const order = await env.DB
         .prepare(
-          `SELECT o.id, o.name, o.phone, o.address, o.total_paisa, o.payment_method,
+          `SELECT o.id, o.order_number, o.name, o.phone, o.address, o.total_paisa, o.payment_method,
                   o.email, o.status
            FROM orders o WHERE o.id = ?1`
         )
         .bind(orderId)
         .first<{
           id: string;
+          order_number: string;
           name: string;
           phone: string;
           address: string;
@@ -216,7 +217,7 @@ export async function handleOrderEmailBatch(
         .all<{ product_name: string; variant_label: string; quantity: number; total_price_paisa: number }>();
 
       const orderLike = {
-        order_number: orderId.slice(0, 8).toUpperCase(),
+        order_number: order.order_number,
         name: order.name,
         phone: order.phone,
         address: order.address,
@@ -431,7 +432,8 @@ export async function handleD1BackupBatch(
   for (const msg of batch.messages) {
     try {
       const { backupD1ToR2 } = await import("../lib/maintenance/backup");
-      await backupD1ToR2(env.DB, env.BACKUPS, env);
+      const backupResult = await backupD1ToR2(env.DB, env.BACKUPS, env);
+      if (!backupResult.written) throw new Error("d1 backup not written (BACKUPS binding missing?)");
       await writeAuditLog(env.DB, {
         actorStaffId: null,
         actorRole: null,

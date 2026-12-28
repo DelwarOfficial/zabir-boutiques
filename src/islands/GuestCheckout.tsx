@@ -424,7 +424,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           <h1 className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">Place order without login</h1>
           <p className="mt-1 text-sm text-[var(--muted)]">Cash on Delivery by default · No OTP, no account.</p>
         </div>
-        <a href="/orders" className="chip press">My orders <ChevronRight className="h-3 w-3" aria-hidden="true" /></a>
+        <a href="/orders" className="chip press tap-44 inline-flex items-center">My orders <ChevronRight className="h-3 w-3" aria-hidden="true" /></a>
       </header>
 
       {removedNotice ? (

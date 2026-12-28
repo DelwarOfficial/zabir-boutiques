@@ -24,6 +24,15 @@ export async function upsertCustomerFromOrder(
          total_spent_paisa = total_spent_paisa + excluded.total_spent_paisa,
          updated_at = excluded.updated_at`
     ).bind(order.phone, order.name, email, createdAt, order.totalPaisa).run();
+    // RT-14: keep the duplicated consent flag projected from the consent
+    // ledger (latest row wins) so grants/revocations after the one-time
+    // backfill are reflected in staff lists.
+    await db.prepare(
+      `UPDATE customers SET marketing_consent = COALESCE(
+         (SELECT granted FROM customer_marketing_consent WHERE phone = ?1 ORDER BY created_at DESC LIMIT 1),
+         marketing_consent)
+       WHERE phone = ?1`
+    ).bind(order.phone).run();
   } catch {
     // CRM bookkeeping must never fail an order; staff backfill can repair.
   }

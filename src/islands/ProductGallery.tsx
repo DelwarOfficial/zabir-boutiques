@@ -73,7 +73,7 @@ export function ProductGallery({ imageUrls, title }: Props) {
               className="absolute left-3 top-1/2 -translate-y-1/2 tap-44 p-2 rounded-full bg-white/80 dark:bg-black/80 shadow-md text-[var(--ink-storefront)] hover:scale-105 transition cursor-pointer"
               aria-label="Previous image"
             >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M15 19l-7-7 7-7"/></svg>
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M15 19l-7-7 7-7"/></svg>
             </button>
             <button
               type="button"
@@ -81,7 +81,7 @@ export function ProductGallery({ imageUrls, title }: Props) {
               className="absolute right-3 top-1/2 -translate-y-1/2 tap-44 p-2 rounded-full bg-white/80 dark:bg-black/80 shadow-md text-[var(--ink-storefront)] hover:scale-105 transition cursor-pointer"
               aria-label="Next image"
             >
-              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 5l7 7-7 7"/></svg>
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M9 5l7 7-7 7"/></svg>
             </button>
           </>
         )}

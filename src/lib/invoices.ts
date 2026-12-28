@@ -28,6 +28,7 @@
  */
 
 import { assertPaisa } from "./money";
+import { upsertCustomerFromOrder } from "./customers";
 import { writeAuditLog } from "./audit";
 import { doSyncFromD1, doDirectSale, doReverseDirectSale, doNextInvoiceNumber } from "./do-client";
 
@@ -483,6 +484,15 @@ export async function createInvoice(
         await doSyncFromD1(env as any, l.variantId, row.quantity, row.reserved_quantity ?? 0, row.sold_quantity ?? 0).catch(() => {});
       }
     }
+  }
+
+  if (input.customerPhone) {
+    await upsertCustomerFromOrder(db, {
+      phone: input.customerPhone,
+      name: input.customerName ?? 'Walk-in customer',
+      email: null,
+      totalPaisa,
+    });
   }
 
   return {

@@ -106,6 +106,12 @@ export async function POST(context: APIContext): Promise<Response> {
     quantity: item.quantity,
   }));
 
+  // RT-28: fail closed outside local dev when Turnstile is unconfigured;
+  // a missing secret must not silently disable bot protection in production.
+  const isLocalSite = (env.PUBLIC_SITE_URL ?? '').includes('localhost') || (env.PUBLIC_SITE_URL ?? '').includes('127.0.0.1');
+  if (!env.TURNSTILE_SECRET_KEY && !isLocalSite) {
+    return Response.json({ ok: false, code: 'TURNSTILE_NOT_CONFIGURED', message: 'Bot protection is not configured. Please try again later.' }, { status: 503 });
+  }
   if (env.TURNSTILE_SECRET_KEY) {
     const token = typeof body.turnstile === 'string' ? body.turnstile : context.request.headers.get('CF-Turnstile-Token');
     if (!token) {
@@ -400,7 +406,7 @@ export async function POST(context: APIContext): Promise<Response> {
     createdOrderNumber = orderNumber;
     orderPersisted = true;
 
-    void upsertCustomerFromOrder(env.DB, { phone: phoneResult.phone, name: nameInput, email: customerEmail, totalPaisa });
+    await upsertCustomerFromOrder(env.DB, { phone: phoneResult.phone, name: nameInput, email: customerEmail, totalPaisa });
 
     await recordOrderInProgress(env.DB, idempotencyKey, orderId);
 

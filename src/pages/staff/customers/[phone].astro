@@ -34,7 +34,6 @@ const consentRow = await env.DB.prepare(
 const fmt = (paisa: number) => `৳${Math.floor(paisa / 100).toLocaleString('en-IN')}`;
 const canManage = can(user.role, 'orders.update');
 const cspNonce = Astro.locals.cspNonce;
-const phoneJson = JSON.stringify(phone);
 ---
 
 <StaffLayout title={`Customer ${customer.name}`} user={user}>
@@ -85,9 +84,9 @@ const phoneJson = JSON.stringify(phone);
 
       <div class="rounded-lg border border-[var(--line)] bg-[var(--surface)] p-4">
         <h2 class="text-sm font-extrabold">Internal notes</h2>
-        <form id="notes-form" class="mt-2 space-y-2">
-            <textarea name="notes" class="w-full rounded-md border border-[var(--line)] p-2 text-sm" rows="4">{customer.notes}</textarea>
-            <button type="submit" class="rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white cursor-pointer">Save notes</button>
+        <form id="notes-form" class="mt-2 space-y-2" data-phone={phone}>
+            <textarea name="notes" class="w-full rounded-md border border-[var(--line)] p-2 text-sm" rows="4" readonly={!canManage}>{customer.notes}</textarea>
+            {canManage && <button type="submit" class="tap-44 rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white cursor-pointer">Save notes</button>}
             <p id="notes-status" class="hidden text-xs font-bold"></p>
           </form>
       </div>
@@ -96,15 +95,15 @@ const phoneJson = JSON.stringify(phone);
 
   <script is:inline nonce={cspNonce}>
     (function () {
-      var phoneJs = JSON.parse('{phoneJson}');
       var form = document.getElementById('notes-form');
       if (!form) return;
+      var phoneJs = form.dataset.phone || '';
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         var token = (document.querySelector('meta[name="zb-csrf"]') || {}).content || '';
         var notes = form.querySelector('textarea').value;
         var status = document.getElementById('notes-status');
-        fetch('/api/staff/customers/\'' + phoneJs + '\'/notes', {
+        fetch('/api/staff/customers/' + encodeURIComponent(phoneJs) + '/notes', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': token },
           body: JSON.stringify({ notes: notes }),

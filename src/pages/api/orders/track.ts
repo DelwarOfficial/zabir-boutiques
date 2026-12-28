@@ -12,10 +12,18 @@ export async function POST(context: APIContext): Promise<Response> {
   const env = getEnv(context);
 
   let body: any;
+  const contentType = context.request.headers.get('content-type') ?? '';
   try {
-    body = await context.request.json();
+    // RT-31: the public tracking pages submit native forms
+    // (application/x-www-form-urlencoded); accept both encodings instead
+    // of rejecting every browser submission as invalid JSON.
+    if (contentType.includes('application/x-www-form-urlencoded') || contentType.includes('multipart/form-data')) {
+      body = Object.fromEntries((await context.request.formData()).entries());
+    } else {
+      body = await context.request.json();
+    }
   } catch {
-    return Response.json({ error: 'Invalid JSON body' }, { status: 400 });
+    return Response.json({ error: 'Invalid request body' }, { status: 400 });
   }
 
   const phoneResult = normalizeBangladeshPhone(body.phone ?? '');

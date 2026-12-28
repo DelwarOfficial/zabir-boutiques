@@ -72,6 +72,28 @@ const TABLES = [
   "api_audit_logs",
   "ai_budget_limits",
   "customer_phone_otps",
+  // RT-12: tables added after the original manifest. A backup missing
+  // these is silently unrestorable for CRM/tax/identity data.
+  "guest_carts",
+  "checkout_sessions",
+  "provider_health",
+  "direct_checkout_activity",
+  "roles",
+  "role_permissions",
+  "password_reset_tokens",
+  "password_reset_rate_limits",
+  "pending_deletions",
+  "csrf_signing_keys",
+  "tax_rates",
+  "ai_generation_trials",
+  "customer_marketing_consent",
+  "product_reviews",
+  "customers",
+  "suppliers",
+  "purchase_orders",
+  "goods_receipts",
+  "pos_cash_drawer_sessions",
+  "courier_cod_remittance",
 ];
 
 /** AES-256-GCM encrypt with random 12-byte IV. Output layout: [iv(12) | ciphertext | tag(16)]. */
@@ -110,6 +132,7 @@ export async function backupD1ToR2(
   const ts = nowSql().replace(/[: ]/g, "-");
   let size = 0;
 
+  const failedTables: string[] = [];
   const stmts: string[] = [];
   stmts.push(`-- Zabir Boutiques D1 backup ${ts}`);
   stmts.push(`PRAGMA foreign_keys = OFF;`);
@@ -136,8 +159,14 @@ export async function backupD1ToR2(
         stmts.push(`INSERT INTO ${table} (${cols.join(",")}) VALUES (${vals});`);
       }
     } catch (err) {
+      failedTables.push(table);
       stmts.push(`-- Skipped ${table}: ${(err as Error).message}`);
     }
+  }
+  // RT-12: a backup missing tables must fail loudly, never encrypt+sign
+  // a partial dump as if it were a complete restore point.
+  if (failedTables.length > 0) {
+    throw new Error(`D1 backup incomplete; failed tables: ${failedTables.join(', ')}`);
   }
   stmts.push(`COMMIT;`);
   stmts.push(`PRAGMA foreign_keys = ON;`);
@@ -358,6 +387,8 @@ export async function verifyBackup(
   const drillSummary = drill
     ? `drill: downloaded=${drill.downloaded} decrypted=${drill.decrypted} sig=${drill.signatureValid} tables=${Object.keys(drill.rowCountByTable).length}${topTables ? " top=" + topTables : ""}`
     : "drill: not run";
+  // RT-12: a failed drill is a failed verification — never ok:true.
+  const drillOk = !!drill && drill.downloaded && drill.decrypted && drill.signatureValid;
   await db
     .prepare(
       `INSERT INTO low_stock_alerts (id, variant_id, message, created_at)
@@ -365,10 +396,10 @@ export async function verifyBackup(
     )
     .bind(
       crypto.randomUUID(),
-      `verifyBackup ok key=${latest.key} age=${ageHours.toFixed(1)}h ${drillSummary}`,
+      `verifyBackup ${drillOk ? 'ok' : 'FAILED'} key=${latest.key} age=${ageHours.toFixed(1)}h ${drillSummary}`,
       nowSql(),
     )
     .run();
 
-  return { ok: true, latestKey: latest.key, ageHours, drillResult: drill };
+  return { ok: drillOk, latestKey: latest.key, ageHours, drillResult: drill };
 }

@@ -103,9 +103,16 @@ async function anonymizeCustomer(db: D1Database, phone: string, phoneLocal: stri
     .all<{ id: string }>();
   const orderIds = (orders.results ?? []).map((r) => r.id);
 
+  const anonPhone = `deleted-${crypto.randomUUID()}`;
   await db.batch([
     db.prepare(`UPDATE orders SET name = ?2, address = ?3, email = NULL, phone = ?2, updated_at = ?4 WHERE phone IN (?1, ?5)`).bind(phone, anon, anon, now, phoneLocal),
     db.prepare(`UPDATE cart_activity SET customer_name = ?2, customer_email = NULL, customer_phone = NULL WHERE customer_phone IN (?1, ?3)`).bind(phone, anon, phoneLocal),
+    // RT-17: scrub every other PII store keyed by phone, not just orders/cart.
+    db.prepare(`UPDATE customers SET phone = ?6, name = 'Deleted customer', email = NULL, notes = '' WHERE phone IN (?1, ?5)`).bind(phone, anon, anon, now, phoneLocal, anonPhone),
+    db.prepare(`DELETE FROM customer_marketing_consent WHERE phone IN (?1, ?2)`).bind(phone, phoneLocal),
+    db.prepare(`UPDATE product_reviews SET phone = ?3, name = 'Deleted customer' WHERE phone IN (?1, ?2)`).bind(phone, phoneLocal, anonPhone),
+    db.prepare(`DELETE FROM customer_phone_otps WHERE phone = ?1`).bind(phone),
+    db.prepare(`UPDATE pending_deletions SET phone = phone_hash, phone_local = 'deleted' WHERE phone IN (?1, ?2)`).bind(phone, phoneLocal),
   ]);
 
   await redactAuditLogForOrders(db, orderIds, 'customer_data_deletion', now);

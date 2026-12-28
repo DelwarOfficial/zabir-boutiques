@@ -1,5 +1,6 @@
 import type { APIContext } from 'astro';
 import { trackMetric } from '../../../lib/analytics';
+import { getEnv } from '../../../lib/env';
 
 // N-24: this endpoint is unauthenticated by necessity (fires from every
 // visitor's browser before any session exists) — closed-set validation on
@@ -10,6 +11,14 @@ const VALID_RATINGS = new Set(['good', 'needs-improvement', 'poor']);
 // C4: conversion funnel — same closed-set defense as the CWV names above.
 const FUNNEL_EVENTS = new Set(['add_to_cart', 'begin_checkout', 'purchase']);
 
+function metricEnv(context: APIContext) {
+  try {
+    return getEnv(context);
+  } catch {
+    return context as any;
+  }
+}
+
 export async function POST(context: APIContext): Promise<Response> {
   try {
     const body: any = await context.request.json();
@@ -18,7 +27,7 @@ export async function POST(context: APIContext): Promise<Response> {
     if (FUNNEL_EVENTS.has(rawName)) {
       const value = typeof body.value === 'number' && Number.isFinite(body.value) ? Math.max(0, Math.min(body.value, 10_000_000)) : 0;
       const page = typeof body.page === 'string' ? body.page.slice(0, 200) : 'unknown';
-      trackMetric(context as any, {
+      trackMetric(metricEnv(context), {
         name: 'funnel_event',
         indexes: [rawName],
         doubles: { value_taka: value },
@@ -33,7 +42,7 @@ export async function POST(context: APIContext): Promise<Response> {
     const rating = VALID_RATINGS.has(rawRating) ? rawRating : 'unknown';
     const page = typeof body.page === 'string' ? body.page.slice(0, 200) : 'unknown';
 
-    trackMetric(context as any, {
+    trackMetric(metricEnv(context), {
       name: 'web_vital',
       indexes: [name, rating],
       doubles: { value_ms: value },

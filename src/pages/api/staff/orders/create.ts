@@ -14,6 +14,7 @@ import { requireAuth, assertStaffAccess, isOwnerTier, RbacError } from '../../..
 import { normalizeBangladeshPhone } from '../../../../lib/phone';
 import { reserveVariants, releaseReservedVariants, confirmReservationsForOrder } from '../../../../lib/inventory';
 import { insertReservedOrderWithRetry } from '../../../../lib/orders';
+import { upsertCustomerFromOrder } from '../../../../lib/customers';
 import { loadVariantSnapshots, calculateAuthoritativeSubtotal, calculateDeliveryPaisa, resolveShippingZone, type CheckoutCartItem } from '../../../../lib/checkout-pricing';
 import { assertPaisa, applyCouponAtomic, releaseCouponUsageAtomic, recordCouponClaim, type CouponClaim } from '../../../../lib/money';
 import { checkFraudBD, decideFraudRisk } from '../../../../lib/fraud';
@@ -210,6 +211,13 @@ export async function POST(context: APIContext): Promise<Response> {
     await env.DB.prepare(
       `UPDATE orders SET created_by = ?2, order_channel = ?3, advance_paisa = ?4, balance_paisa = ?5 WHERE id = ?1`
     ).bind(orderId, user.id, channel, prepayment.advancePaisa, prepayment.balancePaisa).run();
+
+    await upsertCustomerFromOrder(env.DB, {
+      phone: phoneResult.phone,
+      name: customerName,
+      email: typeof body.email === 'string' ? body.email : null,
+      totalPaisa,
+    });
 
     // For in-store: immediately confirm reservations (deduct stock). Routed
     // through the library helper (sanctioned D1 layer + DO sync) so the route
