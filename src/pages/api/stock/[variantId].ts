@@ -16,7 +16,7 @@ export async function GET(context: APIContext): Promise<Response> {
   }
 
   const row = await env.DB.prepare(
-    `SELECT (quantity - reserved_quantity) AS available
+    `SELECT (quantity - reserved_quantity - COALESCE(sold_quantity, 0)) AS available
      FROM inventory_items
      WHERE variant_id = ?1 AND is_available = 1`
   ).bind(variantId).first<{ available: number }>();

@@ -71,10 +71,14 @@ const validProductSnapshot = productSnapshot?.every(row =>
 // Dev fallback: real snapshot (production) or placeholder + Facebook-photo
 // demo products for live category testing. Demo items carry isDemo: true —
 // no order affordances anywhere (ProductCard/PDP render a demo chip instead).
+// RT-08: the fallback must never ship in a production build — a missing
+// snapshot there means an empty catalog (visible failure), not fake seed
+// products. Test mode keeps the fallback so catalog tests can run.
 const DEV_FALLBACK_PRODUCTS: DemoProduct[] = [...DEMO_PRODUCTS, ...FACEBOOK_ALBUM_PRODUCTS];
+const allowFallback = import.meta.env.DEV || import.meta.env.MODE === 'test';
 
 export const CATALOG_CATEGORIES = categorySnapshot?.length && validCategorySnapshot ? categoriesFromSnapshot(categorySnapshot) : STORE_TAXONOMY;
-export const CATALOG_PRODUCTS = productSnapshot?.length && validProductSnapshot ? productsFromSnapshot(productSnapshot) : DEV_FALLBACK_PRODUCTS;
+export const CATALOG_PRODUCTS = productSnapshot?.length && validProductSnapshot ? productsFromSnapshot(productSnapshot) : allowFallback ? DEV_FALLBACK_PRODUCTS : [];
 
 export function productsForCatalogCategory(categorySlug: string) {
   return CATALOG_PRODUCTS.filter((product) => product.categorySlug === categorySlug || product.subcategorySlug === categorySlug);

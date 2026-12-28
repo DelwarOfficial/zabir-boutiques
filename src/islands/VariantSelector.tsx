@@ -29,52 +29,43 @@ export function VariantSelector(props: Props) {
     baseSize = props.baseVariantLabel.trim();
   }
 
-  // Generate variants list (real first, mock others if it's a sized/colored product)
-  const variants: VariantOption[] = [
-    {
-      id: props.baseVariantId,
-      size: baseSize,
-      color: baseColor,
-      availableQuantity: props.baseAvailableQuantity,
-      pricePaisa: props.basePricePaisa,
-    }
-  ];
+  // RT-07: only real D1 variants are selectable. The snapshot base variant
+  // renders immediately; the variants API then replaces the list with the
+  // product's actual published variants. No option is ever fabricated —
+  // a synthetic id here can only fail at checkout.
+  const baseOption: VariantOption = {
+    id: props.baseVariantId,
+    size: baseSize,
+    color: baseColor,
+    availableQuantity: props.baseAvailableQuantity,
+    pricePaisa: props.basePricePaisa,
+  };
+  const [variants, setVariants] = useState<VariantOption[]>([baseOption]);
+  const [selectedSize, setSelectedSize] = useState(baseSize);
+  const [selectedColor, setSelectedColor] = useState(baseColor);
 
-  const isOneSize = baseSize === 'One Size' && baseColor === 'Default';
-
-  // If not One Size, generate a couple of mock sizes/colors for interactive PDP showcase
-  if (!isOneSize) {
-    const sizes = ['S', 'M', 'L', 'XL'].filter(s => s !== baseSize);
-    sizes.forEach((s, idx) => {
-      variants.push({
-        id: `${props.baseVariantId}-size-${s.toLowerCase()}`,
-        size: s,
-        color: baseColor,
-        // Make some sizes low stock or out of stock for demonstration
-        availableQuantity: idx === 1 ? 0 : props.baseAvailableQuantity + idx,
-        pricePaisa: props.basePricePaisa,
-      });
-    });
-
-    // Mock an alternative color
-    const altColor = baseColor === 'Maroon' ? 'Emerald' : 'Black';
-    ['S', 'M', 'L', 'XL'].forEach((s) => {
-      variants.push({
-        id: `${props.baseVariantId}-color-${s.toLowerCase()}`,
-        size: s,
-        color: altColor,
-        availableQuantity: props.baseAvailableQuantity - 2 > 0 ? props.baseAvailableQuantity - 2 : 5,
-        pricePaisa: props.basePricePaisa + 20000, // Slightly more expensive
-      });
-    });
-  }
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/products/variants?productId=${encodeURIComponent(props.productId)}`)
+      .then((r) => r.json())
+      .then((data: unknown) => {
+        const variants = (data as { variants?: VariantOption[] })?.variants;
+        if (cancelled || !Array.isArray(variants) || variants.length === 0) return;
+        setVariants(variants);
+        const base = variants.find((v) => v.id === props.baseVariantId);
+        if (base) {
+          setSelectedSize(base.size);
+          setSelectedColor(base.color);
+        }
+      })
+      .catch(() => { /* keep the snapshot base variant only */ });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.productId]);
 
   // List unique colors and sizes
   const uniqueColors = Array.from(new Set(variants.map(v => v.color)));
   const uniqueSizes = Array.from(new Set(variants.map(v => v.size)));
-
-  const [selectedSize, setSelectedSize] = useState(baseSize);
-  const [selectedColor, setSelectedColor] = useState(baseColor);
 
   // Find currently active variant option
   const activeVariant = variants.find(
@@ -83,8 +74,8 @@ export function VariantSelector(props: Props) {
 
   // Notify other islands (AddToCart, BuyNow, PriceDisplay) about the variant change
   useEffect(() => {
-    const label = activeVariant.size === 'One Size' 
-      ? activeVariant.size 
+    const label = activeVariant.size === 'One Size'
+      ? activeVariant.size
       : `${activeVariant.size} / ${activeVariant.color}`;
 
     // Dispatch custom DOM event
@@ -101,7 +92,7 @@ export function VariantSelector(props: Props) {
     );
   }, [selectedSize, selectedColor, activeVariant]);
 
-  if (isOneSize) return null; // No options to select if it is one size
+  if (variants.length <= 1) return null; // No options to select with a single real variant
 
   return (
     <div className="mt-5 space-y-4 border-t border-[var(--border-storefront)] pt-4">

@@ -14,9 +14,18 @@ const DB_ID = process.env.CF_D1_DATABASE_ID;
 const TOKEN = process.env.CF_D1_READ_TOKEN;
 
 if (!ACCOUNT || !DB_ID || !TOKEN) {
-  console.warn('[snapshots] Missing required env vars: CF_ACCOUNT_ID, CF_D1_DATABASE_ID, CF_D1_READ_TOKEN');
-  console.warn('[snapshots] Skipping D1 snapshot generation — build will use fallback data.');
-  process.exit(0);
+  // RT-08: fail closed. Previously this exited 0 and production silently
+  // shipped the seed/demo fallback catalog while the live D1 catalog
+  // diverged (featured product PDPs 404'd). Local preview without D1
+  // access must opt in explicitly with ALLOW_MISSING_SNAPSHOT=1.
+  if (process.env.ALLOW_MISSING_SNAPSHOT === '1') {
+    console.warn('[snapshots] Missing required env vars: CF_ACCOUNT_ID, CF_D1_DATABASE_ID, CF_D1_READ_TOKEN');
+    console.warn('[snapshots] ALLOW_MISSING_SNAPSHOT=1 — skipping snapshot generation (local preview only).');
+    process.exit(0);
+  }
+  console.error('[snapshots] Missing required env vars: CF_ACCOUNT_ID, CF_D1_DATABASE_ID, CF_D1_READ_TOKEN');
+  console.error('[snapshots] Refusing to build a catalog without the D1 snapshot. Set the env vars, or ALLOW_MISSING_SNAPSHOT=1 for local preview.');
+  process.exit(1);
 }
 
 const BASE_URL = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/d1/database/${DB_ID}/query`;
@@ -53,7 +62,7 @@ const products = await d1Query(
      COALESCE('/cdn-cgi/image/fit=cover,width=512/' || pi.r2_key, NULL) AS image_url,
      v.id AS variant_id,
      v.variant_label,
-     MAX(0, COALESCE(i.quantity, 0) - COALESCE(i.reserved_quantity, 0)) AS available_quantity
+     MAX(0, COALESCE(i.quantity, 0) - COALESCE(i.reserved_quantity, 0) - COALESCE(i.sold_quantity, 0)) AS available_quantity
    FROM products p
    JOIN categories c ON c.id = p.category_id
    LEFT JOIN categories parent ON parent.id = c.parent_id
