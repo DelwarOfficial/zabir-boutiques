@@ -40,5 +40,5 @@ export const CSP_SERVED_SCRIPT_HASHES: readonly string[] = [
 export const CSP_SERVED_STYLE_HASHES: readonly string[] = [
   "'sha256-vv9IoKo7BSLbWcUHr3tNmfNVmm5L/9Cfn2H6LMk7/ow='",
   "'sha256-BQduhCWoChE3HYpmXC1/MAHqQQhZtxX8fy9SH+xybuY='",
-  "'sha256-bRnZYj85f0kmZSRnDqfEwxRn6fxAn1rDeW9A4QGD9zE='",
+  "'sha256-IFg/Tvg8jB5zUKPYyPiDPLXzVcNaVfNdHqARbny5shI='",
 ];

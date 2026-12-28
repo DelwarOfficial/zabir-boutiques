@@ -269,7 +269,7 @@ export function CartDrawer() {
                 disabled={coupon.code !== '' || coupon.loading}
                 value={coupon.code || couponCodeInput}
                 onChange={(e) => setCouponCodeInput(e.target.value)}
-                className={`tap-44 h-12 min-w-0 flex-1 rounded-full border px-5 text-base outline-none transition ${coupon.code ? 'border-[var(--success)] bg-[var(--bg)] font-bold text-[var(--success)]' : 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] focus:border-[var(--brand)]'}`}
+                className={`tap-44 h-12 min-w-0 flex-1 rounded-full border px-5 text-base outline-none transition ${coupon.code ? 'border-[var(--success)] bg-[var(--bg)] font-bold text-[var(--success)]' : 'border-[var(--line-strong)] bg-[var(--bg)] text-[var(--ink)] focus:border-[var(--brand)]'}`}
               />
               {coupon.code ? (
                 <button

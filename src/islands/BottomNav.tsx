@@ -37,7 +37,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-0 bottom-0 z-50 md:hidden glass-nav safe-bottom pt-1.5 shadow-[0_-8px_30px_rgba(0,0,0,0.06)]"
+      className="fixed inset-x-0 bottom-0 z-50 md:hidden glass-nav safe-bottom pt-1.5"
     >
       <div className="mx-auto grid max-w-md grid-cols-4 gap-1 px-1">
         {navItems.map((item) => {
@@ -54,7 +54,7 @@ export function BottomNav() {
             >
               <span
                 aria-hidden="true"
-                className={`relative mb-0.5 grid h-7 w-7 place-items-center rounded-full transition-all duration-300 ${
+                className={`relative mb-0.5 grid h-7 w-7 place-items-center rounded-full transition-colors duration-300 ${
                   active ? "bg-[var(--brand-light)] scale-110" : "bg-transparent scale-100"
                 }`}
               >
@@ -62,7 +62,7 @@ export function BottomNav() {
                 {item.label === "Cart" && cart.itemCount > 0 ? (
                   <span
                     key={bump}
-                    className="pop absolute -right-1 -top-1 grid min-h-[16px] min-w-[16px] place-items-center rounded-full bg-[var(--brand)] px-1 text-[9px] font-bold text-white shadow-sm"
+                    className="pop absolute -right-1 -top-1 grid min-h-[16px] min-w-[16px] place-items-center rounded-full bg-[var(--brand)] px-1 text-[9px] font-bold text-[var(--bg)]"
                     aria-label={`${cart.itemCount} items in cart`}
                   >
                     {cartLabel}

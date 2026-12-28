@@ -443,7 +443,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const paymentLabel = paymentMethod === "cod" ? "Cash on delivery" : "Online payment (UddoktaPay)";
 
   // The storefront draws its own round fields; the shared .control class has its own corners.
-  const FIELD = "h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
+  const FIELD = "h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
   const LABEL = "mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]";
   const HELP = "mt-1 block text-base font-semibold";
   const PICKED = "bg-[var(--ink)] text-[var(--bg)]";

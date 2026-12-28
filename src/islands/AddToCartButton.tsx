@@ -86,12 +86,12 @@ export function AddToCartButton(props: Props) {
         type="button"
         onClick={add}
         disabled={disabled}
-        className={`press tap-44 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold transition-all duration-200 ${
+        className={`press tap-44 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold transition-colors duration-200 ${
           disabled
             ? "cursor-not-allowed bg-[var(--surface-soft)] text-[var(--muted)]"
             : added
-              ? "bg-[var(--success)] text-white"
-              : "bg-[var(--brand)] text-white shadow-[0_8px_24px_rgba(161,98,7,0.25)] hover:brightness-110"
+              ? "bg-[var(--success)] text-[var(--bg)]"
+              : "bg-[var(--brand)] text-[var(--bg)] hover:brightness-110"
         }`}
       >
         {added ? <Check className="h-5 w-5" aria-hidden="true" /> : <ShoppingBag className="h-5 w-5" aria-hidden="true" />}
@@ -105,12 +105,12 @@ export function AddToCartButton(props: Props) {
       type="button"
       onClick={add}
       disabled={disabled}
-      className={`press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+      className={`press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors duration-200 ${
         disabled
           ? "cursor-not-allowed border border-[var(--line)] bg-[var(--surface-soft)] text-[var(--muted)]"
           : added
             ? "border border-[var(--success)] bg-[var(--success)]/10 text-[var(--success)]"
-            : "border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--brand)] hover:text-[var(--brand)] hover:bg-[var(--brand-light)]"
+            : "border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--brand)] hover:text-[var(--brand)] hover:bg-[var(--brand-light)]"
       } ${pulse ? "pop" : ""}`}
     >
       {added ? <Check className="h-4 w-4" aria-hidden="true" /> : <ShoppingBag className="h-4 w-4" aria-hidden="true" />}

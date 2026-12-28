@@ -34,7 +34,7 @@ type Props = {
 
 // The storefront draws its own round fields; the shared .control class has its own corners.
 const FIELD =
-  "h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
+  "h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
 const LABEL = "mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]";
 const HELP = "mt-1 block text-[13px] font-semibold";
 const CHIP = "tap-44 flex h-11 min-w-[3.5rem] cursor-pointer items-center justify-center rounded-full px-4 text-base font-semibold transition";

@@ -30,7 +30,7 @@ export function PwaInstallHint() {
 
   return (
     <div
-      className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-md rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-lg md:bottom-6"
+      className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-md rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 md:bottom-6"
       role="region"
       aria-label="Install app"
     >
@@ -41,7 +41,7 @@ export function PwaInstallHint() {
       <div className="mt-3 flex gap-2">
         <button
           type="button"
-          className="rounded-md bg-[var(--brand)] px-3 py-1.5 text-xs font-semibold text-white"
+          className="rounded-md bg-[var(--brand)] px-3 py-1.5 text-xs font-semibold text-[var(--bg)]"
           onClick={async () => {
             await deferred.prompt();
             await deferred.userChoice;

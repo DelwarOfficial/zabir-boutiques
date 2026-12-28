@@ -23,11 +23,11 @@ const settings: PublicSettings = await loadPublicSettings(env.DB);
     <form class="mt-8 grid gap-4" method="post" action="/api/orders/track">
       <label class="block">
         <span lang="en" class="mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]">Phone number</span>
-        <input name="phone" type="tel" inputmode="tel" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="017XXXXXXXX" autocomplete="tel" required />
+        <input name="phone" type="tel" inputmode="tel" class="h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="017XXXXXXXX" autocomplete="tel" required />
       </label>
       <label class="block">
         <span lang="en" class="mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]">Order number</span>
-        <input name="order_number" type="text" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="ZB-20260606-A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="tracking-number-help" required />
+        <input name="order_number" type="text" class="h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="ZB-20260606-A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="tracking-number-help" required />
         <span id="tracking-number-help" lang="en" class="mt-2 block text-[13px] text-[var(--ink-secondary)]">You'll find this on your order confirmation.</span>
       </label>
       <button type="submit" lang="en" class="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90">

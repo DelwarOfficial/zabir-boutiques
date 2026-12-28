@@ -32,7 +32,7 @@ const phone = store["store.phone"].trim();
       <div data-reveal class="flex gap-4">
         <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">Phone</dt>
         <dd>
-          <a data-store-phone href={`tel:${phone.replace(/[\s()-]/g, "")}`} class="tap-44 font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">{phone}</a>
+          <a data-store-phone href={`tel:${phone.replace(/[\s()-]/g, "")}`} class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">{phone}</a>
         </dd>
       </div>
     )}

@@ -98,7 +98,7 @@ export function VariantSelector(props: Props) {
   if (variants.length <= 1) return null; // No options to select with a single real variant
 
   const picked = 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]';
-  const open = 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--ink)]';
+  const open = 'border-[var(--line-strong)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--ink)]';
 
   return (
     <div lang="en" className="mt-6 grid gap-4">

@@ -76,10 +76,10 @@ export function BuyNowButton({ productId, variantId: initialVariantId, quantity 
         type="button"
         onClick={handleBuyNow}
         disabled={disabled || loading}
-        className={`press tap-44 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold transition-all duration-200 ${
+        className={`press tap-44 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold transition-colors duration-200 ${
           disabled
             ? "cursor-not-allowed bg-[var(--surface-soft)] text-[var(--muted)]"
-            : "bg-[var(--danger)] text-white shadow-[0_8px_24px_rgba(220,38,38,0.25)] hover:brightness-110"
+            : "bg-[var(--danger)] text-[var(--bg)] hover:brightness-110"
         }`}
       >
         {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Zap className="h-5 w-5" />}
@@ -93,10 +93,10 @@ export function BuyNowButton({ productId, variantId: initialVariantId, quantity 
       type="button"
       onClick={handleBuyNow}
       disabled={disabled || loading}
-      className={`press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-all duration-200 ${
+      className={`press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors duration-200 ${
         disabled
           ? "cursor-not-allowed border border-[var(--line)] bg-[var(--surface-soft)] text-[var(--muted)]"
-          : "border border-[var(--danger)] bg-[var(--danger)]/10 text-[var(--danger)] hover:bg-[var(--danger)] hover:text-white"
+          : "border border-[var(--danger)] bg-[var(--danger)]/10 text-[var(--danger)] hover:bg-[var(--danger)] hover:text-[var(--bg)]"
       }`}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
