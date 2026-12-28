@@ -147,9 +147,30 @@ const websiteSchema = {
       </div>
       <a href="/categories/pakistani-collection" class="shrink-0 press text-sm font-bold text-[var(--brand)] hover:text-[var(--brand-strong)]">View all →</a>
     </div>
-    <div class="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4">
+    <div id="featured-grid" class="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4" data-fallback="static">
       {featured.map((product) => <ProductCard product={product} />)}
     </div>
+    <script is:inline>
+      (function () {
+        // L4: freshness — latest published products hydrate this strip without
+        // a rebuild; the prerendered fallback stays visible until then.
+        fetch('/api/public/featured').then(function (r) { return r.json(); }).then(function (d) {
+          if (!d.ok || !d.products || d.products.length === 0) return;
+          var grid = document.getElementById('featured-grid');
+          if (!grid) return;
+          grid.innerHTML = d.products.map(function (p) {
+            return '<article class="group shine-card press fade-up">' +
+              '<a href="/products/' + p.slug + '" class="block" aria-label="' + p.name.replace(/[<>&"]/g, '') + '">' +
+              '<div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">' +
+              '<img src="' + p.imageUrl + '" alt="" width="400" height="500" loading="lazy" decoding="async" class="h-full w-full object-cover" />' +
+              '</div>' +
+              '<div class="p-3 sm:p-4"><h3 class="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug min-h-[2.5rem]">' + p.name.replace(/[<>&"]/g, '') + '</h3>' +
+              '<p class="mt-1 text-sm font-extrabold tabular">৳' + p.priceTaka.toLocaleString('en-IN') + '</p></div>' +
+              '</a></article>';
+          }).join('');
+        }).catch(function () {});
+      })();
+    </script>
   </section>
 
   <!-- Demo catalog (dev-only): Facebook photos as preview products. No cart/checkout. -->
