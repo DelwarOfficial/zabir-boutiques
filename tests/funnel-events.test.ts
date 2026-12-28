@@ -8,27 +8,26 @@ const vitals = readFileSync('src/pages/api/analytics/vitals.ts', 'utf8');
 describe('funnel event client (C4)', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', vi.fn());
-    vi.stubGlobal('navigator', { sendBeacon: vi.fn() });
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('uses sendBeacon with a JSON payload when available', () => {
+  it('posts a JSON payload via keepalive fetch', () => {
     trackFunnel('add_to_cart', 4850);
-    const beacon = (navigator as any).sendBeacon as ReturnType<typeof vi.fn>;
-    expect(beacon).toHaveBeenCalledTimes(1);
-    const [url, payload] = beacon.mock.calls[0];
+    const fetchMock = fetch as ReturnType<typeof vi.fn>;
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe('/api/analytics/vitals');
-    const parsed = JSON.parse(payload);
+    expect(init.keepalive).toBe(true);
+    const parsed = JSON.parse(init.body);
     expect(parsed.name).toBe('add_to_cart');
     expect(parsed.value).toBe(4850);
     expect(parsed.page).toBeTypeOf('string');
   });
 
-  it('falls back to fetch keepalive when sendBeacon is missing', async () => {
-    vi.stubGlobal('navigator', {});
-    trackFunnel('purchase', 13150);
-    await vi.waitFor(() => { expect(fetch).toHaveBeenCalled(); });
-    expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].keepalive).toBe(true);
+  it('clamps non-positive or non-finite values to 0', () => {
+    trackFunnel('begin_checkout', Number.NaN);
+    const parsed = JSON.parse((fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body);
+    expect(parsed.value).toBe(0);
   });
 });
 

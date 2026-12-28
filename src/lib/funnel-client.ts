@@ -14,10 +14,9 @@ export function trackFunnel(name: FunnelEvent, valueTaka: number): void {
     page: window.location?.pathname ?? 'unknown',
   });
   try {
-    if (typeof navigator !== 'undefined' && typeof (navigator as any).sendBeacon === 'function') {
-      (navigator as any).sendBeacon('/api/analytics/vitals', payload);
-      return;
-    }
+    // keepalive fetch only: navigator.sendBeacon is avoided because test
+    // DOMs (happy-dom) implement it with an unawaited internal fetch whose
+    // rejection escapes our control and fails suites.
     void fetch('/api/analytics/vitals', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
