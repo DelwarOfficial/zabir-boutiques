@@ -11,6 +11,7 @@ import { normalizeEmail } from '../../lib/email-address';
 import { normalizeBangladeshPhone } from '../../lib/phone';
 import { releaseReservedVariants, reserveVariants } from '../../lib/inventory';
 import { insertReservedOrderWithRetry } from '../../lib/orders';
+import { upsertCustomerFromOrder } from '../../lib/customers';
 import { nowSql } from '../../lib/dates';
 import { checkIdempotency, claimIdempotency, completeIdempotency, failIdempotency, recordOrderInProgress } from '../../lib/idempotency';
 import { doClaim, doComplete, doFail, doPeek, resolveCartStub } from '../../lib/do-client';
@@ -398,6 +399,8 @@ export async function POST(context: APIContext): Promise<Response> {
     createdOrderId = orderId;
     createdOrderNumber = orderNumber;
     orderPersisted = true;
+
+    void upsertCustomerFromOrder(env.DB, { phone: phoneResult.phone, name: nameInput, email: customerEmail, totalPaisa });
 
     await recordOrderInProgress(env.DB, idempotencyKey, orderId);
 
