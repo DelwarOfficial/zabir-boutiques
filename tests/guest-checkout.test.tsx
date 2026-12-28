@@ -1,4 +1,4 @@
-// @vitest-environment happy-dom
+﻿// @vitest-environment happy-dom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
@@ -49,7 +49,7 @@ let checkoutResponse: any;
 function fillContact() {
   fireEvent.change(screen.getByLabelText('Customer phone'), { target: { value: '01712345678' } });
   fireEvent.change(screen.getByPlaceholderText('Ayesha Rahman'), { target: { value: 'Ayesha Rahman' } });
-  // N-28: email is required — a COD order can be escalated to partial_prepay
+  // N-28: email is required â€” a COD order can be escalated to partial_prepay
   // and the payment provider rejects a charge without an email.
   fireEvent.change(screen.getByPlaceholderText('ayesha@example.com'), { target: { value: 'ayesha@example.com' } });
 }
@@ -109,7 +109,7 @@ describe('GuestCheckout', () => {
     expect(screen.getByText('Red')).toBeTruthy();
   });
 
-  it('renders every section at once (single scroll — no wizard steps)', () => {
+  it('renders every section at once (single scroll â€” no wizard steps)', () => {
     mockCartItems = [CART_ITEM];
     render(<GuestCheckout />);
     for (const heading of ['Contact', 'Delivery', 'Payment', 'Review & Place Order']) {
@@ -131,7 +131,7 @@ describe('GuestCheckout', () => {
     render(<GuestCheckout />);
     fillFormAndPlaceOrder();
     await waitFor(() => {
-      expect(screen.getByText('Order placed!')).toBeTruthy();
+      expect(screen.getByText('অর্ডার সফল!')).toBeTruthy();
       expect(screen.getByText('ORD-001')).toBeTruthy();
     });
   });
@@ -155,7 +155,7 @@ describe('GuestCheckout', () => {
     render(<GuestCheckout />);
     fillFormAndPlaceOrder();
     await waitFor(() => {
-      expect(screen.getByText('Order placed!')).toBeTruthy();
+      expect(screen.getByText('অর্ডার সফল!')).toBeTruthy();
       expect(screen.getByText('ORD-002')).toBeTruthy();
     });
   });

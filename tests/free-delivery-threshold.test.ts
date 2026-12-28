@@ -74,7 +74,7 @@ describe('express checkout (C3, Task 9)', () => {
   });
 
   it('checkout offers OTP autofill that reuses the verification primitives', () => {
-    expect(island).toContain('Returning customer?');
+    expect(island).toContain('আগে অর্ডার করেছেন?');
     expect(island).toContain('/api/me/verify-phone/send');
     expect(island).toContain('/api/me/verify-phone/confirm');
     expect(island).toContain('/api/me/checkout-profile');
