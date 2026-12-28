@@ -1,0 +1,55 @@
+---
+/**
+ * /staff/customers — searchable customer list (C1). orders.view RBAC.
+ */
+import StaffLayout from "@/layouts/StaffLayout.astro";
+import PageHeader from "@/components/staff/PageHeader.astro";
+import { getCurrentStaffUser, can } from "../../lib/rbac";
+import { getEnv } from "../../lib/env";
+
+const user = await getCurrentStaffUser(Astro);
+if (!user) return Astro.redirect("/staff/login");
+if (!can(user.role, "orders.view")) return new Response("Forbidden", { status: 403 });
+
+const env = getEnv(Astro);
+const q = (Astro.url.searchParams.get("q") || "").trim();
+const like = `%${q}%`;
+const rows = await env.DB.prepare(
+  `SELECT phone, name, email, orders_count, total_spent_paisa, last_order_at, marketing_consent
+   FROM customers
+   WHERE (?1 = '' OR phone LIKE ?2 OR name LIKE ?2 OR email LIKE ?2)
+   ORDER BY last_order_at DESC LIMIT 100`
+).bind(q, like).all<any>();
+const customers = rows.results ?? [];
+const fmt = (paisa: number) => `৳${Math.floor(paisa / 100).toLocaleString('en-IN')}`;
+---
+
+<StaffLayout title="Customers" user={user}>
+  <PageHeader title="Customers" subtitle="Every phone that ever ordered — aggregates refreshed per order.">
+    <form slot="actions" method="get" class="flex gap-1.5">
+      <input name="q" value={q} placeholder="Search phone / name / email" class="h-9 rounded-md border border-[var(--line)] px-3 text-xs" />
+      <button type="submit" class="h-9 rounded-md bg-brand px-3 text-xs font-semibold text-white cursor-pointer">Search</button>
+    </form>
+  </PageHeader>
+
+  <div class="overflow-x-auto rounded-lg border border-[var(--line)] bg-[var(--surface)]">
+    <table class="w-full text-sm">
+      <thead class="bg-[var(--surface-soft)] text-left text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+        <tr><th class="px-3 py-2">Phone</th><th class="px-3 py-2">Name</th><th class="px-3 py-2">Orders</th><th class="px-3 py-2">Spent</th><th class="px-3 py-2">Last order</th><th class="px-3 py-2">Offers</th></tr>
+      </thead>
+      <tbody>
+        {customers.length === 0 && <tr><td colspan="6" class="px-3 py-6 text-center text-[var(--muted)]">No customers {q ? `matching "${q}"` : 'yet'}.</td></tr>}
+        {customers.map((c) => (
+          <tr class="border-t border-[var(--line)]">
+            <td class="px-3 py-2 font-mono text-xs"><a href={`/staff/customers/${c.phone}`} class="font-bold text-brand hover:underline">{c.phone}</a></td>
+            <td class="px-3 py-2">{c.name}</td>
+            <td class="px-3 py-2 tabular">{c.orders_count}</td>
+            <td class="px-3 py-2 tabular">{fmt(c.total_spent_paisa)}</td>
+            <td class="px-3 py-2 text-xs text-[var(--muted)]">{c.last_order_at}</td>
+            <td class="px-3 py-2 text-xs">{c.marketing_consent ? '✓ opted-in' : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</StaffLayout>

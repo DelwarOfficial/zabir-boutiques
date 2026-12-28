@@ -58,3 +58,24 @@ describe('customers migration + wiring (C1)', () => {
     expect(readFileSync('src/pages/api/checkout.ts', 'utf8')).toContain('upsertCustomerFromOrder');
   });
 });
+
+describe('Customer 360 staff pages (C1, Task 8)', () => {
+  const list = readFileSync('src/pages/staff/customers.astro', 'utf8');
+  const detail = readFileSync('src/pages/staff/customers/[phone].astro', 'utf8');
+  const notes = readFileSync('src/pages/api/staff/customers/[phone]/notes.ts', 'utf8');
+
+  it('list page: orders.view RBAC, searchable', () => {
+    expect(list).toMatch(/orders\.view/);
+    expect(list).toContain('FROM customers');
+  });
+  it('detail page: aggregates + history + consent + notes (CSRF-fetched)', () => {
+    expect(detail).toContain('total_spent_paisa');
+    expect(detail).toContain('customer_marketing_consent');
+    expect(detail).toContain('zb-csrf');
+    expect(detail).toContain('/notes');
+  });
+  it('notes endpoint: orders.update RBAC + length cap', () => {
+    expect(notes).toMatch(/orders\.update/);
+    expect(notes).toMatch(/slice\(0, 2000\)/);
+  });
+});
