@@ -2,6 +2,7 @@ import { Check, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
 import type { Paisa } from "../lib/money";
+import { trackFunnel } from "../lib/funnel-client";
 
 type Props = {
   productId: string;
@@ -66,6 +67,7 @@ export function AddToCartButton(props: Props) {
       quantity: 1,
       availableQuantity: activeQty,
     });
+    trackFunnel('add_to_cart', activePrice / 100);
     tryVibrate();
     setAdded(true);
     setPulse(true);

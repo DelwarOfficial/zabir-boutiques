@@ -63,6 +63,11 @@ export function BuyNowLandingForm({
   const turnstileWidgetId = useRef<string | null>(null);
 
   useEffect(() => {
+    void import('../lib/funnel-client').then(({ trackFunnel }) => trackFunnel('begin_checkout', totalPaisa / 100));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (!turnstileSiteKey) return;
     const id = 'cf-turnstile-script';
     if (document.getElementById(id)) return;
@@ -165,6 +170,7 @@ export function BuyNowLandingForm({
         }
 
         idempotencyKeyRef.current = null;
+        void import('../lib/funnel-client').then(({ trackFunnel }) => trackFunnel('purchase', totalPaisa / 100));
         setStatus({ type: "success", orderNumber: payload.order_number || "Pending", redirectUrl: payload.checkout_url });
         if (payload.checkout_url) {
           window.setTimeout(() => { window.location.href = payload.checkout_url as string; }, 2000);

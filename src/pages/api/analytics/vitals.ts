@@ -7,11 +7,26 @@ import { trackMetric } from '../../../lib/analytics';
 // Analytics Engine dataset, on top of the rate limit in middleware.ts.
 const VALID_METRIC_NAMES = new Set(['CLS', 'FCP', 'FID', 'INP', 'LCP', 'TTFB']);
 const VALID_RATINGS = new Set(['good', 'needs-improvement', 'poor']);
+// C4: conversion funnel — same closed-set defense as the CWV names above.
+const FUNNEL_EVENTS = new Set(['add_to_cart', 'begin_checkout', 'purchase']);
 
 export async function POST(context: APIContext): Promise<Response> {
   try {
     const body: any = await context.request.json();
     const rawName = typeof body.name === 'string' ? body.name : '';
+
+    if (FUNNEL_EVENTS.has(rawName)) {
+      const value = typeof body.value === 'number' && Number.isFinite(body.value) ? Math.max(0, Math.min(body.value, 10_000_000)) : 0;
+      const page = typeof body.page === 'string' ? body.page.slice(0, 200) : 'unknown';
+      trackMetric(context as any, {
+        name: 'funnel_event',
+        indexes: [rawName],
+        doubles: { value_taka: value },
+        blobs: [page],
+      });
+      return new Response(null, { status: 204 });
+    }
+
     const name = VALID_METRIC_NAMES.has(rawName) ? rawName : 'unknown';
     const value = typeof body.value === 'number' && Number.isFinite(body.value) ? Math.max(0, Math.min(body.value, 3_600_000)) : 0;
     const rawRating = typeof body.rating === 'string' ? body.rating : '';

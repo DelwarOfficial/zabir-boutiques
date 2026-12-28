@@ -8,6 +8,7 @@ import { addPaisa, formatPaisa, type Paisa } from "../lib/money";
 import { calculateVatPaisa } from "../lib/vat";
 import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
 import { normalizeEmail } from "../lib/email-address";
+import { trackFunnel } from "../lib/funnel-client";
 
 type DeliveryZone = "inside_dhaka" | "outside_dhaka";
 type PaymentMethod = "cod" | "uddoktapay";
@@ -98,6 +99,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         // re-validates everything server-side.
       }
     })();
+    void import('../lib/funnel-client').then(({ trackFunnel }) => trackFunnel('begin_checkout', cart.subtotalPaisa / 100));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const shippingCosts = useMemo<Record<DeliveryZone, Paisa>>(() => ({
@@ -273,6 +275,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         idempotencyKeyRef.current = null;
         cart.clear();
         localStorage.removeItem('zb-coupon');
+        trackFunnel('purchase', totalPaisa / 100);
         setStatus({ type: "success", orderNumber: payload.order_number || "Pending", redirectUrl: payload.checkout_url });
         if (payload.checkout_url) {
           window.setTimeout(() => { window.location.href = payload.checkout_url as string; }, 1500);

@@ -163,6 +163,10 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? "https://zabirbou
             window.dispatchEvent(new CustomEvent('zb-cart-updated'));
             window.dispatchEvent(new CustomEvent('zb-cart-open'));
 
+            try {
+              fetch('/api/analytics/vitals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'add_to_cart', value: (item.unitPricePaisa || 0) / 100, page: location.pathname }) });
+            } catch (e) {}
+
             if (typeof window.showToast === 'function') {
               window.showToast("Added " + item.title + " to cart!", 'success');
             }
