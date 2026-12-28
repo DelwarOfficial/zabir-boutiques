@@ -3,11 +3,13 @@ export const prerender = true;
 import RootLayout from "@/layouts/RootLayout.astro";
 import { ProductGallery } from "@/islands/ProductGallery";
 import { VariantSelector } from "@/islands/VariantSelector";
-import { CATALOG_PRODUCTS } from "@/data/catalog";
+import PhotoCredit from "@/components/product/PhotoCredit.astro";
+import PurchaseInfo from "@/components/product/PurchaseInfo.astro";
+import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "@/data/catalog";
 import { formatPaisa } from "@/lib/money";
 import { ogImageFromProduct } from "@/lib/image-resizing";
-import ProductDetails from "@/components/product/ProductDetails.astro";
 import { collectionPhotoForSeed, photosForCollection } from "@/data/storefront-photos";
+import { IN_STOCK, stockLabel } from "@/lib/stock-text";
 
 export function getStaticPaths() {
   return CATALOG_PRODUCTS.map((product) => ({ params: { slug: product.slug }, props: { product } }));
@@ -16,13 +18,39 @@ export function getStaticPaths() {
 const { product } = Astro.props;
 const cspNonce = Astro.locals.cspNonce;
 const isDemo = product.isDemo === true;
-const lowStock = product.availableQuantity > 0 && product.availableQuantity <= 3;
 const outOfStock = product.availableQuantity <= 0;
 const SITE = Astro.site?.origin ?? "https://zabirboutiques.com";
+
+// Seed products carry no photo of their own: the first photo of their
+// collection stands in, labelled as such. The rest of the collection is shown
+// further down, starting at the second photo, so no photo repeats on the page.
 const collectionPhoto = collectionPhotoForSeed(product.imageUrl);
 const collectionPhotos = photosForCollection(product.categorySlug);
-const ogImage = ogImageFromProduct(collectionPhoto ? "/assets/zabir-logo.jpg" : product.imageUrl, SITE);
+const morePhotos = collectionPhoto ? collectionPhotos.slice(1) : collectionPhotos;
+const albumName = collectionPhotos[0]?.album;
 
+const categoryName = CATALOG_CATEGORIES.find((category) => category.slug === product.categorySlug)?.name ?? product.categorySlug;
+const stockText = stockLabel(product.availableQuantity, IN_STOCK);
+// A size of "One Size" says nothing to a shopper, so it is not shown.
+const showVariant = Boolean(product.variantLabel) && product.variantLabel !== "One Size";
+
+const buyHref = `/buy-now/${product.slug}?variantId=${product.variantId}`;
+// Both add-to-cart buttons carry their payload as data (see storefront-events.ts),
+// so they work before any island hydrates and move with the chosen variant.
+const addToCartPayload = JSON.stringify({
+  productId: product.id,
+  variantId: product.variantId,
+  title: product.title,
+  imageUrl: product.imageUrl,
+  variantLabel: product.variantLabel,
+  unitPricePaisa: product.pricePaisa,
+  quantity: 1,
+  availableQuantity: product.availableQuantity,
+});
+
+const pageDescription = `${product.title} from the ${categoryName} at Zabir Boutiques, Wari, Dhaka. Order online with cash on delivery across Bangladesh.`;
+// The collection photo is not a photo of this exact product, so it is not offered as one.
+const ogImage = ogImageFromProduct(collectionPhoto ? "/assets/zabir-logo.jpg" : product.imageUrl, SITE);
 const galleryImages = [product.imageUrl].filter(Boolean);
 
 const productJsonLd = JSON.stringify({
@@ -47,138 +75,166 @@ const breadcrumbJsonLd = JSON.stringify({
   "@type": "BreadcrumbList",
   "itemListElement": [
     { "@type": "ListItem", "position": 1, "name": "Home", "item": `${SITE}/` },
-    { "@type": "ListItem", "position": 2, "name": product.categorySlug, "item": `${SITE}/categories/${product.categorySlug}` },
+    { "@type": "ListItem", "position": 2, "name": categoryName, "item": `${SITE}/categories/${product.categorySlug}` },
     { "@type": "ListItem", "position": 3, "name": product.title, "item": `${SITE}/products/${product.slug}` },
   ],
 });
 ---
 
-<RootLayout title={`${product.title} | Zabir Boutiques`} activeCategory={product.categorySlug} ogImage={ogImage} description={product.title}>
+<RootLayout title={`${product.title} | Zabir Boutiques`} description={pageDescription} activeCategory={product.categorySlug} ogImage={ogImage} bottomNav={isDemo}>
   {!isDemo && <script type="application/ld+json" set:html={productJsonLd} />}
   <script type="application/ld+json" set:html={breadcrumbJsonLd} />
-  
-  <article class="grid gap-5 md:grid-cols-[0.9fr_1fr] fade-up">
-    <!-- Left: Gallery Island -->
-    <div class="md:sticky md:top-32 self-start min-w-0">
-      {collectionPhoto ? (
-        <figure>
-          <img src={collectionPhoto.src} alt={collectionPhoto.alt} width="600" height="750" fetchpriority="high" decoding="async" class="aspect-[4/5] w-full object-cover object-top" />
-          <figcaption class="mt-3 text-sm text-[var(--muted)]">
-            <a href={collectionPhoto.source} class="underline underline-offset-4">Collection photo</a> · Exact product photo unavailable.
-          </figcaption>
-        </figure>
-      ) : (
-        <ProductGallery client:idle imageUrls={galleryImages} title={product.title} />
+
+  <article data-product-view data-product-id={product.id} data-product-slug={product.slug} class="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:grid-rows-[auto_1fr] md:items-start md:gap-x-10 md:gap-y-0">
+    <!-- What it is and what it costs come first in reading order, so a phone
+         shows them above the fold instead of under its purchase bar. -->
+    <div class="min-w-0 md:col-start-2 md:row-start-1">
+      <h1 lang="en" class="font-heading text-[clamp(2rem,4.6vw,2.75rem)] font-extrabold leading-[1.08] tracking-tight text-[var(--ink)]">{product.title}</h1>
+      <p lang="bn" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">
+        <a href={`/categories/${product.categorySlug}`} class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]"><span lang="en">{categoryName}</span></a> কালেকশনের পণ্য। অনলাইনে অর্ডার করা যায়।
+      </p>
+
+      <div class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <p data-pdp-price class="tabular font-heading text-3xl font-extrabold text-[var(--ink)]">{formatPaisa(product.pricePaisa)}</p>
+        {showVariant && <span data-pdp-variant lang="en" class="text-base font-semibold text-[var(--ink-secondary)]">{product.variantLabel}</span>}
+      </div>
+      <p data-pdp-stock lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink)]">{stockText}</p>
+
+      {isDemo && (
+        <p lang="bn" class="mt-5 text-xl leading-relaxed text-[var(--ink)]">এটি একটি ডেমো পণ্য, শুধু দেখার জন্য। অর্ডার করা যায় না।</p>
       )}
     </div>
 
-    <!-- Right: Product info -->
-    <div class="md:py-2 min-w-0">
-      <nav class="text-[11px] uppercase tracking-[0.18em] font-bold text-[var(--muted)]" aria-label="Breadcrumb">
-        <a href="/" class="tap-44 inline-flex items-center hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
-        <a href={`/categories/${product.categorySlug}`} class="tap-44 inline-flex items-center hover:text-[var(--brand-storefront)]">{product.categorySlug.replace(/-/g, " ")}</a>
-      </nav>
-      <h1 class="mt-2 text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[var(--ink-storefront)]">{product.title}</h1>
-      <p class="mt-1 text-sm text-[var(--muted)]">{product.variantLabel}</p>
-      
-      <!-- PDP Price element (updates dynamically on client-side variant changes) -->
-      <p id="pdp-price" class="mt-3 text-3xl font-extrabold text-[var(--ink-storefront)] tabular">{formatPaisa(product.pricePaisa)}</p>
-      
-      <p class={`mt-2 inline-flex items-center gap-1.5 text-xs font-bold ${outOfStock ? "text-[var(--danger-storefront)]" : lowStock ? "text-amber-600 animate-pulse" : "text-[var(--success-storefront)]"}`}>
-        <span class={`h-1.5 w-1.5 rounded-full ${outOfStock ? "bg-[var(--danger-storefront)]" : lowStock ? "bg-amber-500" : "bg-[var(--success-storefront)]"}`} aria-hidden="true"></span>
-        {outOfStock ? "Out of stock" : lowStock ? `Only ${product.availableQuantity} in stock — order soon` : `${product.availableQuantity} in stock`}
-      </p>
-
-      {isDemo && (
-        <p class="mt-3 rounded-xl border border-[var(--border-storefront)] bg-[var(--brand-light)] p-3 text-xs font-semibold text-[var(--brand-storefront)]">
-          Demo product — assembled from our Facebook page for live testing. Not orderable; details are placeholders.
-        </p>
+    <figure data-reveal class="md:col-start-1 md:row-span-2 md:row-start-1">
+      {collectionPhoto ? (
+        <>
+          <img
+            src={collectionPhoto.src}
+            alt={collectionPhoto.alt}
+            width="600"
+            height="750"
+            fetchpriority="high"
+            decoding="async"
+            class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top"
+          />
+          <figcaption lang="bn" class="mt-3 text-[13px] text-[var(--ink-secondary)]">
+            কালেকশনের ছবি। এই পণ্যের আলাদা ছবি এখনো তোলা হয়নি।
+          </figcaption>
+        </>
+      ) : (
+        <ProductGallery client:idle imageUrls={galleryImages} title={product.title} />
       )}
+    </figure>
 
-      <!-- Variant Selector Island -->
-      {!isDemo && (
-      <VariantSelector 
-        client:idle 
+    <div data-reveal-group class="min-w-0 md:col-start-2 md:row-start-2">
+      {!isDemo && <VariantSelector
+        client:idle
         productId={product.id}
         baseVariantId={product.variantId}
         baseVariantLabel={product.variantLabel}
         basePricePaisa={product.pricePaisa}
         baseAvailableQuantity={product.availableQuantity}
-      />
-      )}
+      />}
 
       {!isDemo && (
-      <div class="mt-6 hidden md:grid grid-cols-2 gap-4">
-        <button
-          type="button"
-          id="pdp-add-to-cart-btn"
-          class="press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-all duration-200 border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--brand-storefront)] hover:text-[var(--brand-storefront)] hover:bg-[var(--brand-light)] cursor-pointer"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span class="btn-text">Add to cart</span>
-        </button>
-        <a
-          id="pdp-buy-now-btn"
-          href={`/buy-now/${product.slug}?variantId=${product.variantId}`}
-          class="press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-all duration-200 border border-[var(--danger-storefront)] bg-[var(--danger-storefront)]/10 text-[var(--danger-storefront)] hover:bg-[var(--danger-storefront)] hover:text-white"
-        >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          <span>Buy Now</span>
-        </a>
-      </div>
+        <div data-reveal class="mt-6 grid gap-3 xl:grid-cols-2">
+          <a
+            data-pdp-buy
+            href={outOfStock ? undefined : buyHref}
+            aria-disabled={outOfStock || undefined}
+            lang="bn"
+            class="press tap-44 flex h-12 items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90 aria-disabled:opacity-40"
+          >
+            এখনই কিনুন
+          </a>
+          <button
+            type="button"
+            data-add-to-cart={addToCartPayload}
+            disabled={outOfStock}
+            lang="bn"
+            class="press tap-44 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <span data-add-label>কার্টে যোগ করুন</span>
+          </button>
+        </div>
       )}
 
-      <div class="mt-8 grid gap-3 text-sm leading-6 text-[var(--muted)] stagger">
-        <p class="shell-card p-3.5 flex gap-2 items-start text-xs">
-          <svg class="h-4 w-4 mt-0.5 text-[var(--brand-storefront)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
-          <span>Stock reserves on D1 conditionally. Displayed stock is never trusted during checkout.</span>
-        </p>
-        <p class="shell-card p-3.5 flex gap-2 items-start text-xs">
-          <svg class="h-4 w-4 mt-0.5 text-[var(--brand-storefront)] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
-          <span>Inside Dhaka ৳70 · Outside Dhaka ৳130. COD default; UddoktaPay available.</span>
-        </p>
-        <p class="shell-card p-3.5 flex gap-2 items-start text-xs">
-          <svg class="h-4 w-4 mt-0.5 text-[var(--brand-storefront)] shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884"/></svg>
-          <span>WhatsApp +880 1985-516000 for urgent delivery.</span>
-        </p>
-      </div>
-
-      <ProductDetails description={product.title} />
-
-      <!-- Reviews (C2): approved reviews fetched client-side; PDP is prerendered. -->
-      <section id="product-reviews" class="mt-8 border-t border-[var(--line)] pt-6">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold">Reviews</h2>
-          <span id="reviews-average" class="text-xs font-bold text-[var(--muted)]"></span>
-        </div>
-        <div id="reviews-list" class="mt-3 space-y-3"></div>
-        <p id="reviews-empty" class="hidden rounded-xl border border-dashed border-[var(--line)] p-4 text-center text-sm font-semibold text-[var(--muted)]">
-          No reviews yet — bought this piece? Your review helps others.
-        </p>
-        <form id="review-form" class="mt-4 grid gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-4" novalidate>
-          <p class="text-xs font-bold text-[var(--muted)]">Write a review (verified delivered orders only)</p>
-          <input id="review-phone" class="control" type="tel" placeholder="017XXXXXXXX" autocomplete="tel" required />
-          <input id="review-order" class="control" type="text" placeholder="Order number (ZB-…)" required />
-          <input id="review-name" class="control" type="text" placeholder="Your name" />
-          <select id="review-rating" class="control" aria-label="Rating">
-            <option value="5">★★★★★ Excellent</option>
-            <option value="4">★★★★ Good</option>
-            <option value="3">★★★ Average</option>
-            <option value="2">★★ Poor</option>
-            <option value="1">★ Bad</option>
-          </select>
-          <textarea id="review-body" class="control min-h-20" placeholder="Fabric, fit, delivery — how was it?" required></textarea>
-          <p id="review-status" class="hidden text-xs font-bold"></p>
-          <button type="submit" class="press tap-44 h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-sm font-bold text-[var(--ink)] hover:border-[var(--brand)]">Submit review</button>
-        </form>
-      </section>
+      <PurchaseInfo />
     </div>
   </article>
 
+  {morePhotos.length > 0 && (
+    <section aria-labelledby="more-photos-title" class="mt-12 md:mt-16">
+      <div data-reveal-group>
+        <h2 id="more-photos-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">কালেকশনের আরও ছবি</h2>
+        {albumName && (
+          <p lang="bn" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">
+            আমাদের Facebook পেজের{' '}
+            <a href={morePhotos[0].source} target="_blank" rel="noopener noreferrer" class="tap-44 font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]"><span lang="en">{albumName}</span>{' '}অ্যালবাম</a>{' '}
+            থেকে আরও কিছু ছবি।
+          </p>
+        )}
+      </div>
+      <div data-reveal-group class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {morePhotos.map((photo) => (
+          <a data-reveal href={photo.source} target="_blank" rel="noopener noreferrer" class="block no-underline">
+            <img src={photo.src} alt={photo.alt} width="480" height="600" loading="lazy" decoding="async" class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top" />
+          </a>
+        ))}
+      </div>
+      <a
+        data-reveal
+        href={`/categories/${product.categorySlug}`}
+        lang="bn"
+        class="press tap-44 mt-6 inline-flex h-12 items-center rounded-full border border-[var(--ink)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--ink)] hover:text-[var(--bg)]"
+      >
+        পুরো {categoryName} দেখুন
+      </a>
+    </section>
+  )}
+
+  <!-- Reviews: approved reviews fetched client-side; the page is prerendered. -->
+  <section id="product-reviews" aria-labelledby="reviews-title" class="mt-12 md:mt-16 md:grid md:grid-cols-2 md:items-start md:gap-x-10">
+    <div>
+    <div data-reveal-group>
+      <h2 id="reviews-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">রিভিউ</h2>
+      <p lang="bn" data-reveal class="mt-2 max-w-md text-xl leading-relaxed text-[var(--ink)]">রিভিউ শুধু ডেলিভারি হওয়া অর্ডারের ক্রেতারাই লিখতে পারেন।</p>
+      <p id="reviews-average" lang="bn" data-reveal class="mt-4 hidden text-base font-semibold text-[var(--ink)]"></p>
+    </div>
+    <div id="reviews-list" class="mt-6 grid gap-3"></div>
+    <p id="reviews-empty" lang="bn" class="mt-4 hidden text-base text-[var(--ink-secondary)]">এখনো কোনো রিভিউ নেই।</p>
+    </div>
+
+    <form id="review-form" novalidate class="mt-8 grid gap-2 bg-[var(--surface-soft)] px-5 py-6 sm:px-8 md:mt-0">
+      <h3 lang="bn" class="mb-2 text-base font-bold text-[var(--ink)]">রিভিউ লিখুন</h3>
+      <label for="review-phone" lang="bn" class="text-[13px] font-semibold text-[var(--ink-secondary)]">মোবাইল নম্বর (অর্ডারে দেওয়া নম্বর)</label>
+      <input id="review-phone" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" required />
+      <label for="review-order" lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">অর্ডার নম্বর</label>
+      <input id="review-order" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="text" placeholder="ZB-XXXXXXXX" required />
+      <label for="review-name" lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">আপনার নাম (না দিলেও চলে)</label>
+      <input id="review-name" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="text" autocomplete="name" />
+      <label for="review-rating" lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">কেমন লেগেছে</label>
+      <select id="review-rating" class="tap-44 h-12 w-full cursor-pointer rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none focus:border-[var(--brand)]">
+        <option value="5" lang="bn">৫ · চমৎকার</option>
+        <option value="4" lang="bn">৪ · ভালো</option>
+        <option value="3" lang="bn">৩ · মোটামুটি</option>
+        <option value="2" lang="bn">২ · মন্দ</option>
+        <option value="1" lang="bn">১ · খারাপ</option>
+      </select>
+      <label for="review-body" lang="bn" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">আপনার অভিজ্ঞতা</label>
+      <textarea id="review-body" class="min-h-28 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 py-3 text-base leading-relaxed text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="কাপড়, ফিটিং, ডেলিভারি — কেমন লেগেছে" required></textarea>
+      <p id="review-status" role="status" lang="bn" class="hidden text-base font-semibold"></p>
+      <button type="submit" lang="bn" class="press tap-44 mt-2 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:opacity-40 sm:w-auto sm:justify-self-start">রিভিউ পাঠান</button>
+    </form>
+  </section>
+
   <script is:inline nonce={cspNonce}>
     (function () {
-      var slug = document.querySelector('meta[name="product-slug"]');
       var path = location.pathname.split('/').pop();
+      // Reviewer-controlled name and body are set as text, never as markup.
+      // A rating reads as "৪.৮ out of ৫" in Bangla numerals, so no symbol icons are needed.
+      function bn(value) { return String(value).replace(/\d/g, function (d) { return '০১২৩৪৫৬৭৮৯'[d]; }); }
       function render(data) {
         var list = document.getElementById('reviews-list');
         if (!list) return;
@@ -188,187 +244,98 @@ const breadcrumbJsonLd = JSON.stringify({
           return;
         }
         var avg = document.getElementById('reviews-average');
-        if (avg && data.average) avg.textContent = '★ ' + data.average + ' · ' + data.reviews.length + ' review' + (data.reviews.length === 1 ? '' : 's');
-        // RT-10: reviewer-controlled name/body are text, never HTML.
+        if (avg && data.average) {
+          avg.textContent = 'গড় ৫ এর মধ্যে ' + bn(data.average) + ' · ' + bn(data.reviews.length) + 'টি রিভিউ';
+          avg.classList.remove('hidden');
+        }
         list.replaceChildren();
         data.reviews.forEach(function (r) {
-          var stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
           var card = document.createElement('div');
-          card.className = 'rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-3';
+          card.className = 'bg-[var(--surface-soft)] px-5 py-4';
           var heading = document.createElement('p');
-          heading.className = 'text-xs font-bold';
-          heading.textContent = stars + ' · ' + r.name;
+          heading.className = 'text-[13px] font-bold text-[var(--ink)]';
+          heading.textContent = '৫ এর মধ্যে ' + bn(r.rating) + ' · ' + r.name;
           var body = document.createElement('p');
-          body.className = 'mt-1 text-sm leading-6 text-[var(--muted)]';
+          body.className = 'mt-1 text-base leading-relaxed text-[var(--ink)]';
           body.textContent = r.body;
           card.appendChild(heading);
           card.appendChild(body);
           list.appendChild(card);
         });
       }
-      fetch('/api/products/' + path + '/reviews').then(function (r) { return r.json(); }).then(render).catch(function () {});
+      fetch('/api/products/' + encodeURIComponent(path) + '/reviews').then(function (r) { return r.json(); }).then(render).catch(function () {});
       var form = document.getElementById('review-form');
       if (form) {
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var status = document.getElementById('review-status');
           var btn = form.querySelector('button[type="submit"]');
+          function say(text) {
+            if (!status) return;
+            status.textContent = text;
+            status.classList.remove('hidden');
+          }
+          var value = function (id) { var field = document.getElementById(id); return field ? field.value.trim() : ''; };
+          var phone = value('review-phone');
+          var order = value('review-order');
+          var body = value('review-body');
+          // Say what is missing here, in the shopper's words, before the server has to.
+          if (!phone || !order || body.length < 4) {
+            say('মোবাইল নম্বর, অর্ডার নম্বর আর কয়েক লাইন লিখুন — তিনটিই লাগবে।');
+            return;
+          }
           if (btn) btn.disabled = true;
-          fetch('/api/products/' + path + '/reviews', {
+          fetch('/api/products/' + encodeURIComponent(path) + '/reviews', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              phone: (document.getElementById('review-phone') || {}).value || '',
-              order_number: (document.getElementById('review-order') || {}).value || '',
-              name: (document.getElementById('review-name') || {}).value || '',
+              phone: phone,
+              order_number: order,
+              name: value('review-name'),
               rating: Number((document.getElementById('review-rating') || {}).value || 0),
-              body: (document.getElementById('review-body') || {}).value || '',
+              body: body,
             }),
           }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); }).then(function (res) {
-            if (status) {
-              status.textContent = res.ok ? (res.d.message || 'Submitted!') : (res.d.error || 'Failed');
-              status.classList.remove('hidden');
-              status.className = status.className.replace('text-[var(--danger)]', '') + (res.ok ? ' text-[var(--success)]' : ' text-[var(--danger)]');
-            }
+            // The server explains a refused order in its own words; that is more useful than a vague line.
+            say(res.ok ? 'ধন্যবাদ! আপনার রিভিউ যাচাই করে দেখানো হবে।' : (res.d.error || 'রিভিউ পাঠানো যায়নি, আবার চেষ্টা করুন।'));
             if (res.ok) form.reset();
             if (btn) btn.disabled = false;
-          }).catch(function () { if (btn) btn.disabled = false; });
+          }).catch(function () { say('রিভিউ পাঠানো যায়নি, আবার চেষ্টা করুন।'); if (btn) btn.disabled = false; });
         });
       }
     })();
   </script>
 
-  <!-- Mobile Sticky Bottom CTA -->
+  <!-- Phone: one bar in the place of the bottom navigation, holding the price and both actions. -->
   {!isDemo && (
-  <div class="sticky-cta md:hidden">
-    <div class="flex items-center gap-3">
-      <div class="min-w-0 flex-1">
-        <p class="line-clamp-1 text-[11px] font-semibold text-[var(--muted)]">{product.title}</p>
-        <p id="mobile-pdp-price" class="text-base font-extrabold tabular">{formatPaisa(product.pricePaisa)}</p>
-      </div>
-      <div class="flex gap-2">
-        <div class="w-32">
-          <button
-            type="button"
-            id="mobile-pdp-add-to-cart-btn"
-            class="press tap-44 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold transition-all duration-200 bg-[var(--brand-storefront)] text-white shadow-[0_8px_24px_rgba(161,98,7,0.25)] hover:brightness-110 cursor-pointer"
-          >
-            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-            <span class="btn-text">Add</span>
-          </button>
+    <div class="sticky-cta md:hidden">
+      <div class="flex items-center gap-3">
+        <div class="min-w-0 flex-1">
+          <p lang="en" class="line-clamp-1 text-[13px] font-semibold text-[var(--ink)]">{product.title}</p>
+          <p data-pdp-price class="tabular text-base font-extrabold text-[var(--ink)]">{formatPaisa(product.pricePaisa)}</p>
         </div>
-        <div class="w-32">
-          <a
-            id="mobile-pdp-buy-now-btn"
-            href={`/buy-now/${product.slug}?variantId=${product.variantId}`}
-            class="press tap-44 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold transition-all duration-200 bg-[var(--danger-storefront)] text-white shadow-[0_8px_24px_rgba(220,38,38,0.25)] hover:brightness-110"
-          >
-            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            <span>Buy Now</span>
-          </a>
-        </div>
+        <button
+          type="button"
+          data-add-to-cart={addToCartPayload}
+          disabled={outOfStock}
+          lang="bn"
+          class="press tap-44 flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--bg)] px-4 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span data-add-label>যোগ</span>
+        </button>
+        <a
+          data-pdp-buy
+          href={outOfStock ? undefined : buyHref}
+          aria-disabled={outOfStock || undefined}
+          lang="bn"
+          class="press tap-44 flex h-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-5 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90 aria-disabled:opacity-40"
+        >
+          এখনই কিনুন
+        </a>
       </div>
     </div>
-  </div>
   )}
 
-  <script is:inline define:vars={{ product }}>
-    (function() {
-      const productId = product.id;
-      let activeVariantId = product.variantId;
-      let activeVariantLabel = product.variantLabel;
-      let activePricePaisa = product.pricePaisa;
-      let activeQty = product.availableQuantity;
-
-      function updateButtons() {
-        const desktopAddBtn = document.getElementById('pdp-add-to-cart-btn');
-        const mobileAddBtn = document.getElementById('mobile-pdp-add-to-cart-btn');
-        const desktopBuyBtn = document.getElementById('pdp-buy-now-btn');
-        const mobileBuyBtn = document.getElementById('mobile-pdp-buy-now-btn');
-
-        const isOutOfStock = activeQty <= 0;
-
-        [desktopAddBtn, mobileAddBtn].forEach(btn => {
-          if (!btn) return;
-          if (isOutOfStock) {
-            btn.disabled = true;
-            btn.classList.add('cursor-not-allowed', 'opacity-50');
-            btn.classList.remove('press');
-            const textNode = btn.querySelector('.btn-text');
-            if (textNode) textNode.textContent = btn.id.includes('mobile') ? "Sold Out" : "Out of stock";
-            btn.onclick = null;
-          } else {
-            btn.disabled = false;
-            btn.classList.remove('cursor-not-allowed', 'opacity-50');
-            btn.classList.add('press');
-            const textNode = btn.querySelector('.btn-text');
-            if (textNode) textNode.textContent = btn.id.includes('mobile') ? "Add" : "Add to cart";
-            
-            btn.onclick = function() {
-              if (typeof window.addItemToLocalCart === 'function') {
-                window.addItemToLocalCart({
-                  productId: productId,
-                  variantId: activeVariantId,
-                  title: product.title,
-                  imageUrl: product.imageUrl,
-                  variantLabel: activeVariantLabel,
-                  unitPricePaisa: activePricePaisa,
-                  quantity: 1,
-                  availableQuantity: activeQty
-                });
-              }
-            };
-          }
-        });
-
-        [desktopBuyBtn, mobileBuyBtn].forEach(btn => {
-          if (!btn) return;
-          if (isOutOfStock) {
-            btn.removeAttribute('href');
-            btn.classList.add('cursor-not-allowed', 'opacity-50');
-            btn.classList.remove('press');
-            btn.onclick = function(e) { e.preventDefault(); };
-          } else {
-            btn.href = `/buy-now/${product.slug}?variantId=${activeVariantId}`;
-            btn.classList.remove('cursor-not-allowed', 'opacity-50');
-            btn.classList.add('press');
-            btn.onclick = null;
-          }
-        });
-      }
-
-      window.addEventListener('zb-variant-changed', function(e) {
-        if (e.detail.productId === productId) {
-          activeVariantId = e.detail.variantId;
-          activeVariantLabel = e.detail.variantLabel;
-          activePricePaisa = e.detail.pricePaisa;
-          activeQty = e.detail.availableQuantity;
-
-          const formatted = '৳' + Math.floor(activePricePaisa / 100).toLocaleString('en-US');
-          const desktopPrice = document.getElementById('pdp-price');
-          const mobilePrice = document.getElementById('mobile-pdp-price');
-          if (desktopPrice) desktopPrice.textContent = formatted;
-          if (mobilePrice) mobilePrice.textContent = formatted;
-
-          updateButtons();
-        }
-      });
-
-      // Initial run
-      updateButtons();
-    })();
-  </script>
-  {collectionPhotos.length > 0 && (
-    <section aria-labelledby="collection-inspiration" class="my-10">
-      <h2 id="collection-inspiration" class="font-heading text-2xl font-bold">More from the collection</h2>
-      <div class="mt-4 grid grid-cols-2 gap-3 sm:max-w-lg">
-        {collectionPhotos.map((photo) => (
-          <a href={photo.source} aria-label={`View on Facebook: ${photo.alt}`}>
-            <img src={photo.src} alt={photo.alt} width="320" height="400" loading="lazy" decoding="async" class="aspect-[4/5] w-full object-cover object-top" />
-          </a>
-        ))}
-      </div>
-      <a href={`/categories/${product.categorySlug}`} class="mt-3 inline-flex min-h-11 items-center font-semibold text-[var(--brand)] hover:underline">Shop this collection →</a>
-    </section>
-  )}
+  <PhotoCredit />
 </RootLayout>

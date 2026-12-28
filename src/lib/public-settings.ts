@@ -42,6 +42,12 @@ const DELIVERY_AREA: Record<DeliveryZone, string> = {
 
 const DELIVERY_UNKNOWN = "ডেলিভারি চার্জ চেকআউটে দেখানো হয়";
 
+// Migration 0037 seeded 70 and 150 under keys labelled "paisa": seventy paisa,
+// under one taka. No courier charges that little, so a charge below this floor
+// is read as a units mistake, not as a price. The storefront then points to
+// checkout, where the server computes the charge, instead of printing "৳0".
+const IMPLAUSIBLE_DELIVERY_PAISA = 1000;
+
 const WHATSAPP_URL = /^(?:https?:\/\/)?(?:www\.)?wa\.me\/(\d+)\/?$/i;
 const PHONE_NUMBER = /^\+?[\d\s()-]+$/;
 
@@ -61,14 +67,15 @@ export function whatsappHref(value: string | undefined): string | null {
 
 /**
  * One true sentence about the delivery charge for a zone. Never guesses:
- * a missing, blank, negative or non-integer setting yields the fallback that
- * points the customer to checkout, where the server computes the charge.
+ * a missing, blank, negative or non-integer setting, or one too small to be a
+ * real fee, yields the fallback that points the customer to checkout, where
+ * the server computes the charge.
  */
 export function deliveryNote(settings: Record<string, string | undefined>, zone: DeliveryZone): string {
   const raw = settings[DELIVERY_KEYS[zone]];
   if (raw === undefined || raw.trim() === "") return DELIVERY_UNKNOWN;
   const paisa = Number(raw);
-  if (!Number.isSafeInteger(paisa) || paisa < 0) return DELIVERY_UNKNOWN;
+  if (!Number.isSafeInteger(paisa) || paisa < 0 || (paisa > 0 && paisa < IMPLAUSIBLE_DELIVERY_PAISA)) return DELIVERY_UNKNOWN;
   const area = DELIVERY_AREA[zone];
   if (paisa === 0) return `${area} ফ্রি ডেলিভারি`;
   return `${area} ডেলিভারি চার্জ ${formatPaisa(paisa as Paisa)}`;

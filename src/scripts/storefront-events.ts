@@ -10,6 +10,7 @@
 import { deliveryNote, whatsappHref, type DeliveryZone } from '../lib/public-settings';
 import { bindRevealMotion } from './reveal';
 import { bindCatalogView } from './catalog-view';
+import { bindProductView } from './product-view';
 
 function showPhotoFallback(image: HTMLImageElement): void {
   const fallback = image.closest('[data-product-media]')?.querySelector('[data-media-fallback]');
@@ -54,6 +55,12 @@ async function hydrateStoreDetails(): Promise<void> {
       const zone = note.dataset.deliveryNote as DeliveryZone | undefined;
       if (zone === 'inside' || zone === 'outside') note.textContent = deliveryNote(settings, zone);
     }
+    // When both zones say the same thing, say it once (as the page was rendered).
+    for (const group of document.querySelectorAll<HTMLElement>('[data-delivery-notes]')) {
+      const [inside, outside] = group.querySelectorAll<HTMLElement>('[data-delivery-note]');
+      const extra = group.querySelector<HTMLElement>('[data-delivery-note-extra]');
+      if (extra && inside && outside) extra.hidden = inside.textContent === outside.textContent;
+    }
   } catch {
     // Keep the server-rendered defaults.
   }
@@ -88,6 +95,8 @@ function bindShellEvents(): void {
 
   // Listing pages are prerendered: filter and sort are applied in the browser.
   bindCatalogView();
+  // The product page follows the chosen variant without a reload.
+  bindProductView();
 }
 
 if (document.readyState === 'loading') {

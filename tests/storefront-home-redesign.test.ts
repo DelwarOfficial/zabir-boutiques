@@ -56,12 +56,30 @@ describe('delivery note', () => {
     }
   });
 
+  it('does not print a charge that can only be a units mistake (migration 0037 seeded 70 and 150 as paisa)', () => {
+    expect(deliveryNote({ delivery_inside_dhaka_paisa: '70' }, 'inside')).toBe('ডেলিভারি চার্জ চেকআউটে দেখানো হয়');
+    expect(deliveryNote({ delivery_outside_dhaka_paisa: '150' }, 'outside')).toBe('ডেলিভারি চার্জ চেকআউটে দেখানো হয়');
+    // Free is a real choice, and a real fee is shown.
+    expect(deliveryNote({ delivery_inside_dhaka_paisa: '0' }, 'inside')).toBe('ঢাকার ভিতরে ফ্রি ডেলিভারি');
+    expect(deliveryNote({ delivery_inside_dhaka_paisa: '6000' }, 'inside')).toBe('ঢাকার ভিতরে ডেলিভারি চার্জ ৳60');
+  });
+
+  it('shows two different zone charges side by side, but a shared sentence only once', () => {
+    const notes = read('src/components/primitives/DeliveryNotes.astro');
+    expect(notes).toMatch(/data-delivery-note="inside"/);
+    expect(notes).toMatch(/data-delivery-note="outside"/);
+    expect(notes).toContain('hidden={inside === outside}');
+    expect(notes).toContain('data-delivery-note-extra');
+    expect(read('src/pages/index.astro')).toContain('<DeliveryNotes');
+    expect(read('src/scripts/storefront-events.ts')).toContain('data-delivery-note-extra');
+  });
+
   it('home hydrates its contact details and delivery note from /api/public/settings', () => {
     const home = read('src/pages/index.astro');
     expect(home).toContain('data-store-whatsapp');
     expect(home).toContain('data-store-address');
-    expect(home).toMatch(/data-delivery-note="inside"/);
-    expect(home).toMatch(/data-delivery-note="outside"/);
+    // The two zone notes live in one shared component, so home and the product page cannot drift.
+    expect(home).toContain('<DeliveryNotes');
     const events = read('src/scripts/storefront-events.ts');
     expect(events).toContain('/api/public/settings');
     expect(events).toContain('data-store-whatsapp');

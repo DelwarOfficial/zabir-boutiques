@@ -1,0 +1,41 @@
+---
+import { PUBLIC_SETTINGS_DEFAULTS as store, whatsappHref } from "@/lib/public-settings";
+import DeliveryNotes from "@/components/primitives/DeliveryNotes.astro";
+
+// What a shopper needs to know before ordering, in the open (not behind tabs).
+// The delivery charge comes from the store settings (DeliveryNotes) and the
+// WhatsApp link from the owner's setting, both refreshed in the browser
+// (data-delivery-note, data-store-whatsapp), so they never drift from what
+// checkout charges or what the owner set.
+// The owner may store a link or a bare number; anything else yields no link.
+const whatsapp = whatsappHref(store["store.social_whatsapp"]);
+---
+
+<div class="mt-8">
+  <dl lang="bn" class="grid gap-4 text-base text-[var(--ink)]">
+    <div data-reveal class="flex gap-4">
+      <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">ডেলিভারি</dt>
+      <dd><DeliveryNotes /></dd>
+    </div>
+    <div data-reveal class="flex gap-4">
+      <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">পেমেন্ট</dt>
+      <dd>ক্যাশ অন ডেলিভারি, পণ্য হাতে পেয়ে টাকা দিন</dd>
+    </div>
+    {whatsapp && (
+      <div data-reveal class="flex gap-4">
+        <dt class="w-20 shrink-0 font-semibold text-[var(--ink-secondary)]">প্রশ্ন</dt>
+        <dd>
+          মাপ, কাপড় বা পণ্য নিয়ে জানতে{' '}
+          <a
+            data-store-whatsapp
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]"
+          >
+            WhatsApp-এ লিখুন</a>
+        </dd>
+      </div>
+    )}
+  </dl>
+</div>

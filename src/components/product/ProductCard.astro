@@ -4,6 +4,7 @@ import ProductImage from "@/components/product/ProductImage.astro";
 import StockBadge from "@/components/product/StockBadge.astro";
 import PriceDisplay from "@/components/product/PriceDisplay.astro";
 import { collectionPhotoForSeed } from "@/data/storefront-photos";
+import { SOLD_OUT } from "@/lib/stock-text";
 
 const siteOrigin = Astro.site?.origin;
 
@@ -84,7 +85,7 @@ const soldOut = product.availableQuantity <= 0;
         class="press tap-44 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] text-base font-semibold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-        {soldOut ? 'স্টক নেই' : 'যোগ করুন'}
+        {soldOut ? SOLD_OUT : 'যোগ করুন'}
       </button>
     )}
   </div>

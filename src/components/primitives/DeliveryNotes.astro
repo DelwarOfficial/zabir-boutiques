@@ -1,0 +1,18 @@
+---
+import { PUBLIC_SETTINGS_DEFAULTS as store, deliveryNote } from "@/lib/public-settings";
+
+// The delivery charge for both zones, in one place so home and the product
+// page cannot drift. Prerendered pages render the shared defaults and the
+// storefront script refreshes each note from /api/public/settings
+// (data-delivery-note). When both zones say the same thing (both unset, or one
+// flat fee), the second one is hidden here and again after refresh.
+const inside = deliveryNote(store, "inside");
+const outside = deliveryNote(store, "outside");
+---
+
+<span data-delivery-notes>
+  <span data-delivery-note="inside">{inside}</span><span
+    data-delivery-note-extra
+    hidden={inside === outside}
+  > · <span data-delivery-note="outside">{outside}</span></span>
+</span>

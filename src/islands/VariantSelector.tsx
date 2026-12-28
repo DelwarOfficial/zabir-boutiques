@@ -74,9 +74,12 @@ export function VariantSelector(props: Props) {
 
   // Notify other islands (AddToCart, BuyNow, PriceDisplay) about the variant change
   useEffect(() => {
+    // The label the cart shows: a size on its own unless there is a real colour.
     const label = activeVariant.size === 'One Size'
       ? activeVariant.size
-      : `${activeVariant.size} / ${activeVariant.color}`;
+      : activeVariant.color === 'Default'
+        ? activeVariant.size
+        : `${activeVariant.size} / ${activeVariant.color}`;
 
     // Dispatch custom DOM event
     window.dispatchEvent(
@@ -94,13 +97,16 @@ export function VariantSelector(props: Props) {
 
   if (variants.length <= 1) return null; // No options to select with a single real variant
 
+  const picked = 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]';
+  const open = 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--ink)]';
+
   return (
-    <div className="mt-5 space-y-4 border-t border-[var(--border-storefront)] pt-4">
+    <div lang="bn" className="mt-6 grid gap-4">
       {/* Colors */}
       {uniqueColors.length > 1 && (
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-[var(--ink-storefront-secondary)] uppercase tracking-wider">
-            Color: <span className="text-[var(--ink-storefront)]">{selectedColor}</span>
+        <div className="grid gap-2">
+          <span className="text-base font-semibold text-[var(--ink)]">
+            রং: <span lang="en" className="font-bold">{selectedColor}</span>
           </span>
           <div className="flex flex-wrap gap-2">
             {uniqueColors.map(color => (
@@ -108,11 +114,7 @@ export function VariantSelector(props: Props) {
                 key={color}
                 type="button"
                 onClick={() => setSelectedColor(color)}
-                className={`tap-44 px-4 py-1.5 text-xs font-bold rounded-full border transition cursor-pointer ${
-                  selectedColor === color
-                    ? 'border-[var(--brand-storefront)] bg-[var(--brand-storefront-light)] text-[var(--brand-storefront)] shadow-sm'
-                    : 'border-[var(--border-storefront)] bg-[var(--surface-storefront)] text-[var(--ink-storefront-secondary)] hover:border-[var(--brand-storefront)]'
-                }`}
+                className={`tap-44 flex h-11 cursor-pointer items-center rounded-full border px-5 text-base font-semibold transition ${selectedColor === color ? picked : open}`}
               >
                 {color}
               </button>
@@ -123,9 +125,9 @@ export function VariantSelector(props: Props) {
 
       {/* Sizes */}
       {uniqueSizes.length > 1 && (
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-[var(--ink-storefront-secondary)] uppercase tracking-wider">
-            Size: <span className="text-[var(--ink-storefront)]">{selectedSize}</span>
+        <div className="grid gap-2">
+          <span className="text-base font-semibold text-[var(--ink)]">
+            সাইজ: <span lang="en" className="font-bold">{selectedSize}</span>
           </span>
           <div className="flex flex-wrap gap-2">
             {uniqueSizes.map(size => {
@@ -139,12 +141,10 @@ export function VariantSelector(props: Props) {
                   type="button"
                   disabled={outOfStock}
                   onClick={() => !outOfStock && setSelectedSize(size)}
-                  className={`tap-44 min-w-[3rem] h-9 px-3 text-xs font-bold rounded-lg border transition cursor-pointer ${
+                  className={`tap-44 flex h-11 min-w-[3.5rem] cursor-pointer items-center justify-center rounded-full border px-4 text-base font-semibold transition ${
                     outOfStock
-                      ? 'border-[var(--border-storefront-soft)] text-[var(--muted-soft)] bg-[var(--surface-storefront-soft)] cursor-not-allowed line-through'
-                      : selectedSize === size
-                        ? 'border-[var(--brand-storefront)] bg-[var(--brand-storefront-light)] text-[var(--brand-storefront)] shadow-sm'
-                        : 'border-[var(--border-storefront)] bg-[var(--surface-storefront)] text-[var(--ink-storefront-secondary)] hover:border-[var(--brand-storefront)]'
+                      ? 'cursor-not-allowed border-[var(--line)] text-[var(--muted)] line-through'
+                      : selectedSize === size ? picked : open
                   }`}
                 >
                   {size}

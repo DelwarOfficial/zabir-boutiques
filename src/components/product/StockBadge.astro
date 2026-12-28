@@ -1,4 +1,6 @@
 ---
+import { stockLabel } from "@/lib/stock-text";
+
 interface Props {
   availableQuantity: number;
   class?: string;
@@ -6,9 +8,7 @@ interface Props {
 
 const { availableQuantity, class: className = '' } = Astro.props;
 // Stock copy comes from the real quantity only; nothing here invents scarcity.
-const lowStock = availableQuantity > 0 && availableQuantity <= 3;
-const soldOut = availableQuantity <= 0;
+const label = stockLabel(availableQuantity);
 ---
 
-{lowStock && <p lang="bn" class={`text-[13px] font-semibold text-[var(--ink)] ${className}`}>মাত্র {availableQuantity}টি আছে</p>}
-{soldOut && <p lang="bn" class={`text-[13px] font-semibold text-[var(--ink)] ${className}`}>স্টক নেই</p>}
+{label && <p lang="bn" class={`text-[13px] font-semibold text-[var(--ink)] ${className}`}>{label}</p>}

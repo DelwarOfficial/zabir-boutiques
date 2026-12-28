@@ -526,12 +526,12 @@ img {
 /* Touch-friendly tap target (44px min) */
 .tap-44 { min-height: 44px; min-width: 44px; }
 
-/* Sticky bottom CTA on mobile (used on PDP, checkout) */
+/* Sticky purchase bar on a phone (product page). Plain and opaque, like the
+   rest of the chrome, and set apart by tone rather than a line. On that page
+   it takes the place of the bottom navigation, so it sits flush at the bottom. */
 .sticky-cta {
-  position: sticky; bottom: 0; z-index: 30;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--line);
+  position: sticky; bottom: 0; z-index: 40;
+  background: var(--surface-soft);
   padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
 }
 

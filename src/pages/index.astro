@@ -5,7 +5,8 @@ import ProductCard from "@/components/product/ProductCard.astro";
 import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "@/data/catalog";
 import { DEMO_CATALOG_ENABLED, FACEBOOK_DEMO_PRODUCTS } from "@/data/facebook-demo-products";
 import { photosForCollection } from "@/data/storefront-photos";
-import { PUBLIC_SETTINGS_DEFAULTS as store, deliveryNote } from "@/lib/public-settings";
+import { PUBLIC_SETTINGS_DEFAULTS as store } from "@/lib/public-settings";
+import DeliveryNotes from "@/components/primitives/DeliveryNotes.astro";
 import PhotoCredit from "@/components/product/PhotoCredit.astro";
 
 const site = Astro.site?.origin ?? 'https://zabirboutiques.com';
@@ -83,7 +84,7 @@ const websiteSchema = {
       <dl lang="bn" data-reveal class="mt-6 grid gap-1 text-base text-[var(--ink)]">
         <div class="flex gap-3">
           <dt class="shrink-0 font-semibold text-[var(--muted)]">ডেলিভারি</dt>
-          <dd><span data-delivery-note="inside">{deliveryNote(store, 'inside')}</span> · <span data-delivery-note="outside">{deliveryNote(store, 'outside')}</span></dd>
+          <dd><DeliveryNotes /></dd>
         </div>
         <div class="flex gap-3">
           <dt class="shrink-0 font-semibold text-[var(--muted)]">পেমেন্ট</dt>
