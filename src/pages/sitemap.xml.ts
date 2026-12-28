@@ -5,6 +5,7 @@
  */
 import type { APIContext } from 'astro';
 import { getEnv } from '../lib/env';
+import { blogUrls } from '../lib/maintenance/sitemap';
 
 export async function GET(context: APIContext) {
   const env = getEnv(context);
@@ -41,6 +42,7 @@ export async function GET(context: APIContext) {
     `<url><loc>${site}/privacy</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>`,
     `<url><loc>${site}/terms</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>`,
     `<url><loc>${site}/return-policy</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>`,
+    ...blogUrls(site),
   ];
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

@@ -13,6 +13,7 @@
  * path is now actually executed.
  */
 import { nowSql } from "../dates";
+import { BLOG_POSTS } from "../../data/blog-posts";
 
 // PUBLIC_SITE_URL is set via wrangler.jsonc vars / Cloudflare dashboard at
 // runtime. The fallback here is a build-time constant for local dev only.
@@ -26,6 +27,20 @@ function escapeXml(s: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+/**
+ * The blog and its posts. They are static pages, so each one last changed
+ * on the day it was published. Shared by the nightly job and the fallback
+ * endpoint, so both sitemaps list the same pages.
+ */
+export function blogUrls(site: string): string[] {
+  return [
+    `  <url><loc>${site}/blog</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
+    ...BLOG_POSTS.map(
+      (post) => `  <url><loc>${site}/blog/${escapeXml(post.slug)}</loc><lastmod>${post.publishedAt}</lastmod><changefreq>monthly</changefreq><priority>0.4</priority></url>`,
+    ),
+  ];
 }
 
 export async function generateSitemap(
@@ -47,6 +62,7 @@ export async function generateSitemap(
   for (const p of products.results ?? []) {
     urls.push(`  <url><loc>${SITE}/products/${escapeXml(p.slug)}</loc><lastmod>${p.updated_at}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>`);
   }
+  urls.push(...blogUrls(SITE));
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

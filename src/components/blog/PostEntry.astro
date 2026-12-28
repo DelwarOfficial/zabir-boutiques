@@ -1,0 +1,26 @@
+---
+import { formatPostDate, type BlogPost } from "@/data/blog-posts";
+
+// One post in a list: its own title as the heading, its one sentence, and when it was published.
+// Large where the posts are the page (the blog); small under a section heading (a post's
+// "More posts"), so the heading stays above the things it lists.
+interface Props {
+  post: BlogPost;
+  size?: "large" | "small";
+}
+
+const { post, size = "large" } = Astro.props;
+const scale = size === "small" ? { title: "text-xl", text: "text-base" } : { title: "text-3xl", text: "text-xl" };
+---
+
+<li lang="en" data-reveal>
+  <h2 class:list={["font-heading font-extrabold leading-tight tracking-tight text-[var(--ink)]", scale.title]}>
+    <a href={`/blog/${post.slug}`} class="tap-44 inline-flex no-underline hover:text-[var(--brand)]">{post.title}</a>
+  </h2>
+  <p class:list={["mt-3 leading-relaxed text-[var(--ink)]", scale.text]}>{post.excerpt}</p>
+  <p class="mt-2 text-base text-[var(--ink-secondary)]">
+    <time datetime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+    <span aria-hidden="true"> · </span>
+    {post.category}
+  </p>
+</li>

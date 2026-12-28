@@ -1,0 +1,26 @@
+---
+export const prerender = true;
+import RootLayout from "@/layouts/RootLayout.astro";
+import OtherCollections from "@/components/product/OtherCollections.astro";
+import PostEntry from "@/components/blog/PostEntry.astro";
+import { postsNewestFirst } from "@/data/blog-posts";
+
+// Everything shown here comes from the posts data: each post's own title, its one sentence
+// and the day it was published. Nothing is written on the page that the posts do not say.
+const posts = postsNewestFirst();
+const pageDescription = "Notes from Zabir Boutiques on looking after your clothes and getting them delivered.";
+---
+
+<RootLayout title="Blog | Zabir Boutiques" description={pageDescription}>
+  <section aria-labelledby="blog-title" class="pb-8 md:pb-12">
+    <div data-reveal-group>
+      <h1 id="blog-title" lang="en" data-reveal class="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">Blog</h1>
+      <p lang="en" data-reveal class="mt-4 max-w-5xl text-xl leading-relaxed text-[var(--ink)]">{pageDescription}</p>
+    </div>
+    <ul data-reveal-group class="mt-10 grid gap-10 md:mt-14 md:grid-cols-2 md:gap-x-12 md:gap-y-14">
+      {posts.map((post) => <PostEntry post={post} />)}
+    </ul>
+  </section>
+
+  <OtherCollections exclude="" title="Collections" />
+</RootLayout>

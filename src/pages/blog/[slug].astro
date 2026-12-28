@@ -1,22 +1,43 @@
 ---
 export const prerender = true;
 import RootLayout from "@/layouts/RootLayout.astro";
-import { BLOG_POSTS } from "@/data/blog-posts";
+import OtherCollections from "@/components/product/OtherCollections.astro";
+import PostEntry from "@/components/blog/PostEntry.astro";
+import { BLOG_POSTS, postsNewestFirst, formatPostDate } from "@/data/blog-posts";
 
 export function getStaticPaths() {
   return BLOG_POSTS.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }
 
 const { post } = Astro.props;
-const site = Astro.site?.origin ?? 'https://zabirboutiques.com';
+// Every post but this one, newest first.
+const others = postsNewestFirst().filter((other) => other.slug !== post.slug);
 ---
 
-<RootLayout title={`${post.title} | Zabir Boutiques Blog`}>
-  <article class="mx-auto max-w-3xl py-6">
-    <p class="text-xs font-black uppercase tracking-[0.2em] text-[var(--brand)]">{post.category}</p>
-    <h1 class="mt-2 text-3xl font-black">{post.title}</h1>
-    <p class="mt-2 text-sm text-[var(--muted)]">{post.publishedAt}</p>
-    <p class="mt-6 text-base leading-7 text-[var(--ink)]">{post.excerpt}</p>
-    <link rel="canonical" href={`${site}/blog/${post.slug}`} />
+<RootLayout title={`${post.title} | Zabir Boutiques Blog`} description={post.excerpt}>
+  <article lang="en" class="max-w-5xl pb-8 md:pb-12">
+    <header data-reveal-group>
+      <h1 lang="en" data-reveal class="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">{post.title}</h1>
+      <p data-reveal class="mt-4 text-base text-[var(--ink-secondary)]">
+        <a href="/blog" class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">Blog</a>
+        <span aria-hidden="true"> · </span>
+        <time datetime={post.publishedAt}>{formatPostDate(post.publishedAt)}</time>
+        <span aria-hidden="true"> · </span>
+        {post.category}
+      </p>
+    </header>
+
+    <p data-reveal class="mt-8 text-xl leading-relaxed text-[var(--ink)] md:text-3xl md:leading-snug">{post.excerpt}</p>
+
+    {others.length > 0 && (
+      <section aria-labelledby="more-posts-title" class="mt-12 md:mt-16">
+        <h2 id="more-posts-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">More posts</h2>
+        <ul data-reveal-group class="mt-5 grid gap-10">
+          {others.map((other) => <PostEntry post={other} size="small" />)}
+        </ul>
+      </section>
+    )}
   </article>
+
+  <OtherCollections exclude="" title="Collections" />
 </RootLayout>

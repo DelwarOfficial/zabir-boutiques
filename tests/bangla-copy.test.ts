@@ -32,6 +32,7 @@ describe('money-path copy is English', () => {
       'src/pages/buy-now/[slug].astro', 'src/pages/cart.astro', 'src/pages/checkout.astro', 'src/pages/about.astro',
       'src/pages/order-track.astro', 'src/pages/orders.astro', 'src/pages/terms.astro', 'src/pages/privacy.astro',
       'src/pages/return-policy.astro', 'src/pages/404.astro', 'src/pages/500.astro',
+      'src/pages/blog/index.astro', 'src/pages/blog/[slug].astro', 'src/components/blog/PostEntry.astro', 'src/data/blog-posts.ts',
       'src/lib/public-settings.ts', 'src/lib/stock-text.ts', 'src/lib/catalog-sort.ts', 'src/lib/phone.ts', 'src/lib/whatsapp-order.ts',
       'src/scripts/catalog-view.ts',
     ];
