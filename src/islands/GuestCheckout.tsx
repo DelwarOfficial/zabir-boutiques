@@ -6,6 +6,7 @@ import { captureCartVersion, reconcileCartState } from "../lib/cart-reconcile";
 import { buildWhatsAppOrderUrl } from "../lib/whatsapp-order";
 import { addPaisa, formatPaisa, type Paisa } from "../lib/money";
 import { calculateVatPaisa } from "../lib/vat";
+import { trackFunnel } from "../lib/funnel-client";
 import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
 import { normalizeEmail } from "../lib/email-address";
 import { trackFunnel } from "../lib/funnel-client";
@@ -45,6 +46,70 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const [consentChecked, setConsentChecked] = useState(false);
   const [consentSaving, setConsentSaving] = useState(false);
   const [consentState, setConsentState] = useState<{ type: "idle" | "saved" }>({ type: "idle" });
+
+  // Express checkout (C3): phone OTP → autofill last delivery profile.
+  const [expressPhone, setExpressPhone] = useState("");
+  const [expressCode, setExpressCode] = useState("");
+  const [expressPending, setExpressPending] = useState(false);
+  const [expressState, setExpressState] = useState<{ type: "idle" | "code" | "done" | "error"; message?: string }>({ type: "idle" });
+
+  async function startExpress() {
+    if (!expressPhone.trim()) return;
+    setExpressPending(true);
+    try {
+      const res = await fetch("/api/me/verify-phone/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: expressPhone }),
+      });
+      const data = await res.json().catch(() => ({} as any));
+      if (data.ok) {
+        setExpressState({ type: "code" });
+        if (data.dev_code) setExpressCode(String(data.dev_code));
+      } else {
+        setExpressState({ type: "error", message: data.code === 'RATE_LIMITED' ? 'Too many attempts — try in a few minutes.' : 'Could not send the code.' });
+      }
+    } catch {
+      setExpressState({ type: "error", message: 'Network problem — try again.' });
+    } finally {
+      setExpressPending(false);
+    }
+  }
+
+  async function verifyExpress() {
+    setExpressPending(true);
+    try {
+      const confirmRes = await fetch("/api/me/verify-phone/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: expressPhone, code: expressCode }),
+      });
+      const confirmData = await confirmRes.json().catch(() => ({} as any));
+      if (!confirmData.ok || !confirmData.token) {
+        setExpressState({ type: "error", message: confirmData.code === 'EXPIRED' ? 'Code expired — resend.' : confirmData.code === 'TOO_MANY_ATTEMPTS' ? 'Too many attempts.' : 'Wrong code — check and retry.' });
+        return;
+      }
+      const profileRes = await fetch("/api/me/checkout-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${confirmData.token}` },
+        body: JSON.stringify({ phone: expressPhone }),
+      });
+      const profile = (await profileRes.json().catch(() => null)) as null | { ok?: boolean; found?: boolean; profile?: { name?: string; email?: string; address?: string; shippingZone?: string } };
+      if (!profileRes.ok || !profile?.ok || !profile.found) {
+        setExpressState({ type: "done" });
+        return;
+      }
+      setName(profile.profile?.name || name);
+      setEmail(profile.profile?.email || email);
+      setAddress(profile.profile?.address || address);
+      if (profile.profile?.shippingZone === 'outside_dhaka') setZone('outside_dhaka'); else setZone('inside_dhaka');
+      setExpressState({ type: "done" });
+    } catch {
+      setExpressState({ type: "error", message: 'Network problem — try again.' });
+    } finally {
+      setExpressPending(false);
+    }
+  }
 
   // Server-cart reconciliation on mount [design F2/F3/F7]: the CartDO is the
   // order-ready source; remove unorderable rows (enrichItems 'Unknown'),
@@ -378,6 +443,46 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
             submitCheckout();
           }}
         >
+      {/* Returning-customer express autofill (C3): phone OTP → profile. */}
+      <section className="rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-4">
+        <h2 className="text-sm font-extrabold flex items-center gap-2"><Sparkles className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> Returning customer?</h2>
+        {expressState.type === "idle" ? (
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <input
+              value={expressPhone}
+              onChange={(e) => setExpressPhone(e.target.value)}
+              inputMode="tel"
+              placeholder="017XXXXXXXX"
+              autoComplete="tel"
+              className="control sm:max-w-xs"
+              aria-label="Phone used for a previous order"
+            />
+            <button type="button" onClick={startExpress} disabled={expressPending} className="press tap-44 inline-flex h-11 items-center rounded-full border border-[var(--brand)] px-5 text-sm font-bold text-[var(--brand)] disabled:opacity-50">
+              {expressPending ? "Sending…" : "Send code"}
+            </button>
+          </div>
+        ) : expressState.type === "code" ? (
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <input
+              value={expressCode}
+              onChange={(e) => setExpressCode(e.target.value)}
+              inputMode="numeric"
+              placeholder="6-digit code"
+              autoComplete="one-time-code"
+              className="control sm:max-w-[12rem]"
+              aria-label="Verification code"
+            />
+            <button type="button" onClick={verifyExpress} disabled={expressPending} className="press tap-44 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-5 text-sm font-bold text-white disabled:opacity-50">
+              {expressPending ? "Verifying…" : "Autofill my details"}
+            </button>
+          </div>
+        ) : expressState.type === "done" ? (
+          <p className="mt-2 text-xs font-bold text-[var(--success)]">✓ Details filled from your last order — review and adjust below.</p>
+        ) : (
+          <p className="mt-2 text-xs font-bold text-[var(--danger)]">{expressState.message}</p>
+        )}
+      </section>
+
           <section className="space-y-4 fade-in">
               <h2 className="text-base font-extrabold flex items-center gap-2"><User className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> Contact</h2>
               <label className="block">

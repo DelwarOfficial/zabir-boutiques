@@ -56,3 +56,27 @@ describe('free-delivery threshold (L5, server-authoritative)', () => {
     expect(island).toMatch(/cart\.subtotalPaisa >= freeDeliveryThreshold/);
   });
 });
+
+describe('express checkout (C3, Task 9)', () => {
+  const endpoint = readFileSync('src/pages/api/me/checkout-profile.ts', 'utf8');
+  const island = readFileSync('src/islands/GuestCheckout.tsx', 'utf8');
+
+  it('profile endpoint: OTP-token protected, phone-bound, no order contents leaked', () => {
+    expect(endpoint).toContain('verifyPhoneToken');
+    expect(endpoint).toContain('PHONE_TOKEN_MISMATCH');
+    expect(endpoint).not.toContain('SELECT * FROM orders WHERE phone IN (?1, ?2) ORDER BY created_at DESC LIMIT 100');
+    expect(endpoint).toMatch(/address IS NOT NULL AND address != ''/);
+  });
+
+  it('rate-limited in middleware', () => {
+    const mw = readFileSync('src/middleware.ts', 'utf8');
+    expect(mw).toContain(String.raw`me\/checkout-profile`);
+  });
+
+  it('checkout offers OTP autofill that reuses the verification primitives', () => {
+    expect(island).toContain('Returning customer?');
+    expect(island).toContain('/api/me/verify-phone/send');
+    expect(island).toContain('/api/me/verify-phone/confirm');
+    expect(island).toContain('/api/me/checkout-profile');
+  });
+});

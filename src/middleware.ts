@@ -40,6 +40,7 @@ const RATE_LIMITS: Array<{ pattern: RegExp; limit: number; windowSeconds: number
   // Core Web Vitals metric), not dozens.
   { pattern: /^\/api\/analytics\/vitals$/, limit: 60, windowSeconds: 60 },
   { pattern: /^\/api\/me\/consent$/, limit: 10, windowSeconds: 60 },
+  { pattern: /^\/api\/me\/checkout-profile$/, limit: 15, windowSeconds: 60 },
   { pattern: /^\/api\/products\/[^/]+\/reviews$/, limit: 5, windowSeconds: 60 },
 ];
 
