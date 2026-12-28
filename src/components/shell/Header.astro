@@ -147,6 +147,18 @@ import BrandLogo from "@/components/BrandLogo.astro";
 
 <script is:inline>
   (function () {
+    // App bar: depth appears once content scrolls under it.
+    var bar = document.querySelector('header.glass-nav');
+    function onScroll() {
+      if (!bar) return;
+      bar.classList.toggle('is-scrolled', window.scrollY > 8);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+<script is:inline>
+  (function () {
     var x = new XMLHttpRequest();
     x.open('GET', '/api/public/settings');
     x.onload = function () {

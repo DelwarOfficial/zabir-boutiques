@@ -159,6 +159,10 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* App-feel typography: headings never orphan a word; body wraps pleasantly. */
+h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
 .font-heading {
   font-family: Georgia, "Times New Roman", serif;
 }
@@ -170,6 +174,12 @@ button, input, textarea, select {
 img {
   display: block;
   max-width: 100%;
+  outline: 1px solid rgba(0, 0, 0, 0.08);
+  outline-offset: -1px;
+}
+[data-theme="dark"] img {
+  outline: 1px solid rgba(255, 255, 255, 0.08);
+  outline-offset: -1px;
 }
 
 .scrollbar-none {
@@ -434,6 +444,11 @@ img {
   backdrop-filter: saturate(1.6) blur(14px);
   -webkit-backdrop-filter: saturate(1.6) blur(14px);
   border-bottom: 1px solid var(--line);
+  transition: box-shadow 200ms ease, background-color 200ms ease;
+}
+/* App bar: gains depth once the page scrolls (Phase 1, app feel) */
+.glass-nav.is-scrolled {
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.09);
 }
 
 /* Soft chip */
