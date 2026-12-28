@@ -1,7 +1,8 @@
 import { AlertTriangle, ArrowRight, CheckCircle2, ChevronRight, Loader2, MapPin, Minus, Package, Plus, ShieldCheck, Sparkles, Trash2, Truck, User } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
-import { applyOutOfStockUpdate, readCartSessionId } from "../lib/cart-store";
+import { applyOutOfStockUpdate, fetchCartFromServer, readCart, readCartSessionId, writeVersion } from "../lib/cart-store";
+import { captureCartVersion, reconcileCartState } from "../lib/cart-reconcile";
 import { addPaisa, formatPaisa, type Paisa } from "../lib/money";
 import { calculateVatPaisa } from "../lib/vat";
 import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
@@ -46,6 +47,61 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const [step, setStep] = useState<Step>(0);
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
+  const [removedNotice, setRemovedNotice] = useState<string | null>(null);
+
+  // Server-cart reconciliation on mount [design F2/F3/F7]: the CartDO is the
+  // order-ready source; remove unorderable rows (enrichItems 'Unknown'),
+  // seed it from the local cart only when the server cart is empty, and
+  // capture the DO version so later mutations don't 409. Never replace_all.
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/cart", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ action: "get" }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          items?: Array<{ variantId: string; quantity: number; title?: string }>;
+          currentVersion?: number;
+        };
+        if (!data.ok || !Array.isArray(data.items)) return;
+        const version = captureCartVersion(data);
+        if (version !== null) writeVersion(version);
+        const { unknownOnServer, missingOnServer } = reconcileCartState(readCart(), data.items);
+        let removed = 0;
+        for (const variantId of unknownOnServer) {
+          const r = await fetch("/api/cart", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ action: "remove", variantId }),
+          });
+          if (r.ok) removed++;
+        }
+        if (data.items.length === 0) {
+          for (const item of missingOnServer) {
+            await fetch("/api/cart", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+              body: JSON.stringify({ action: "add", variantId: item.variantId, quantity: item.quantity }),
+            });
+          }
+        }
+        if (removed > 0) {
+          setRemovedNotice(`Removed ${removed} unavailable item${removed === 1 ? "" : "s"} from your cart.`);
+        }
+        void fetchCartFromServer();
+      } catch {
+        // Offline/stale: keep whatever the local cart shows; submit still
+        // re-validates everything server-side.
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const shippingCosts = useMemo<Record<DeliveryZone, Paisa>>(() => ({
     inside_dhaka: (Number.isSafeInteger(insideDhakaPaisa) && insideDhakaPaisa! >= 0 ? insideDhakaPaisa! : 7000) as Paisa,
     outside_dhaka: (Number.isSafeInteger(outsideDhakaPaisa) && outsideDhakaPaisa! >= 0 ? outsideDhakaPaisa! : 13000) as Paisa,
@@ -269,6 +325,13 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         </div>
         <a href="/orders" className="chip press">My orders <ChevronRight className="h-3 w-3" aria-hidden="true" /></a>
       </header>
+
+      {removedNotice ? (
+        <div className="flex gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-3 text-sm font-semibold text-[var(--ink)] fade-in" role="status">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden="true" />
+          <span>{removedNotice}</span>
+        </div>
+      ) : null}
 
       {/* Stepper */}
       <ol className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scroll-x-snap" aria-label="Checkout steps">

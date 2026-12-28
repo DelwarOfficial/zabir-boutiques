@@ -54,7 +54,7 @@ function readVersion(): number {
   return cachedVersion;
 }
 
-function writeVersion(version: number) {
+export function writeVersion(version: number) {
   cachedVersion = version;
   if (typeof window !== "undefined") {
     try {
