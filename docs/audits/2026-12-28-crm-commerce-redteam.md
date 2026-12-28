@@ -619,7 +619,7 @@ Performed only unauthenticated GET/header checks; no orders, payments, messages,
 | 2 Catalog | `ac666c8` | RT-07 real variants API (mock generator deleted), RT-08 snapshot fail-closed + sold-inclusive availability + prod-no-fallback | Fixed + tests |
 | 3 CRM/security | `d1b2bb6` | RT-13 all-channel CRM upsert, RT-14 consent projection (+migration 0075), RT-16 notes URL, RT-17 deletion coverage, RT-10 reviews textContent, RT-29 email escape/order number, RT-31 tracking form + callback banner, RT-33 analytics env, RT-12 backup manifest/fail-on-skip/honest verify, RT-11 static CSP `_headers`, RT-27 rate-limit coverage, RT-28 Turnstile fail-closed, RT-34/35 tap targets + strokeWidth | Fixed + tests |
 | 4 Platform | `e7ae4d5` | RT-18 payload-bound idempotency + TTL alignment (+migration 0076), RT-19 staff-create idempotency, RT-20 payments/create persist-first + metadata binding, RT-21 buy-now resolved method, RT-22 DO sync swallow, RT-23 coupon release compensation, RT-24 coupon IP key, RT-25 cart contact wiring, RT-26 fraud consumer verified helper, RT-30 POS aggregate precheck, RT-32 ledger-aware migration runner | Fixed + tests |
-| 5 Close-out | this commit | RT-05 already-cancelled partially_paid refund path via staff cancel | Fixed + test |
+| 5 Close-out | `fc831e2`, `a5b50f6` | RT-05 already-cancelled partially_paid refund path via staff cancel; failed-claim resubmission (402→partial_prepay retry unblocked); static `_headers` CSP verified against served bytes (self-review found the post-build helper was base64-encoding content instead of hashing — fixed and empirically verified `missing: []` for all inline scripts) | Fixed + tests |
 
 **Deferred / residual (explicit):**
 
