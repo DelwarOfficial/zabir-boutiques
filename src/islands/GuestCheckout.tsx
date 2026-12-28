@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, CheckCircle2, ChevronRight, Loader2, MapPin, Minus, Package, Plus, ShieldCheck, Sparkles, Trash2, Truck, User } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, ChevronRight, Loader2, Minus, Package, Plus, ShieldCheck, Sparkles, Trash2, Truck, User } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
 import { applyOutOfStockUpdate, fetchCartFromServer, readCart, readCartSessionId, writeVersion } from "../lib/cart-store";
@@ -26,13 +26,6 @@ type CouponValidationResponse = {
   discountPaisa?: number;
 };
 
-type Step = 0 | 1 | 2 | 3;
-const STEPS: Array<{ id: Step; label: string; icon: typeof User }> = [
-  { id: 0, label: "Contact", icon: User },
-  { id: 1, label: "Delivery", icon: MapPin },
-  { id: 2, label: "Payment", icon: ShieldCheck },
-  { id: 3, label: "Review", icon: Package },
-];
 
 export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhakaPaisa, vatRatePercent }: { turnstileSiteKey?: string; insideDhakaPaisa?: number; outsideDhakaPaisa?: number; vatRatePercent?: number }) {
   const cart = useLocalCart();
@@ -44,7 +37,6 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const [zone, setZone] = useState<DeliveryZone>("inside_dhaka");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [status, setStatus] = useState<CheckoutStatus>({ type: "idle" });
-  const [step, setStep] = useState<Step>(0);
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [removedNotice, setRemovedNotice] = useState<string | null>(null);
@@ -265,7 +257,6 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               code: "OUT_OF_STOCK",
               message: payload.message || "One cart item just went out of stock. We updated your cart with the latest available quantity.",
             });
-            setStep(3);
             return;
           }
           setStatus({ type: "error", code: payload.code || "CHECKOUT_FAILED", message: payload.message || "Checkout failed. Please try again." });
@@ -333,38 +324,6 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         </div>
       ) : null}
 
-      {/* Stepper */}
-      <ol className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scroll-x-snap" aria-label="Checkout steps">
-        {STEPS.map((s, i) => {
-          const done = step > s.id;
-          const active = step === s.id;
-          const Icon = s.icon;
-          return (
-            <li key={s.id} className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setStep(s.id)}
-                className={`press tap-44 inline-flex items-center gap-1.5 rounded-full border px-3 h-9 text-xs font-semibold transition ${
-                  active
-                    ? "border-[var(--brand)] bg-[var(--brand)] text-white shadow-sm"
-                    : done
-                      ? "border-[var(--success)] bg-[var(--success)]/10 text-[var(--success)]"
-                      : "border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"
-                }`}
-                aria-current={active ? "step" : undefined}
-              >
-                {done ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
-                <span className="hidden sm:inline">{i + 1}. {s.label}</span>
-                <span className="sm:hidden">{i + 1}</span>
-              </button>
-              {i < STEPS.length - 1 && (
-                <span className={`h-px w-4 sm:w-6 ${done ? "bg-[var(--success)]" : "bg-[var(--line)]"}`} aria-hidden="true"></span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <form
           className="shell-card space-y-4 p-4 sm:p-5"
@@ -373,8 +332,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
             submitCheckout();
           }}
         >
-          {step === 0 && (
-            <div className="space-y-4 fade-in">
+          <section className="space-y-4 fade-in">
               <h2 className="text-base font-extrabold flex items-center gap-2"><User className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> Contact</h2>
               <label className="block">
                 <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Customer Name</span>
@@ -409,21 +367,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   {normalizedEmail.ok ? "Receipt will be sent here." : email ? normalizedEmail.reason : "Used for your receipt and payment confirmation."}
                 </span>
               </label>
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  disabled={!contactValid}
-                  className="press tap-44 inline-flex items-center gap-2 rounded-full bg-[var(--brand)] text-white px-5 h-11 text-sm font-bold disabled:opacity-50"
-                >
-                  Continue <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          )}
+            </section>
 
-          {step === 1 && (
-            <div className="space-y-4 fade-in">
+          <section className="space-y-4 fade-in">
               <h2 className="text-base font-extrabold flex items-center gap-2"><Truck className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> Delivery</h2>
               <label className="block">
                 <span className="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Shipping Address</span>
@@ -431,7 +377,8 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               </label>
 
               <fieldset>
-                <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Delivery Zone</legend>
+                <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Estimated Delivery Zone</legend>
+                <p className="mb-2 text-xs font-semibold text-[var(--muted)]">Final delivery charge is confirmed from your address at order time.</p>
                 <div className="grid grid-cols-2 gap-2 rounded-xl bg-[var(--surface-soft)] p-1">
                   {([
                     ["inside_dhaka", "Inside Dhaka"],
@@ -451,15 +398,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   )})}
                 </div>
               </fieldset>
-              <div className="flex justify-between">
-                <button type="button" onClick={() => setStep(0)} className="press tap-44 inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 h-11 text-sm font-semibold">Back</button>
-                <button type="button" onClick={() => setStep(2)} disabled={!deliveryValid} className="press tap-44 inline-flex items-center gap-2 rounded-full bg-[var(--brand)] text-white px-5 h-11 text-sm font-bold disabled:opacity-50">Continue <ArrowRight className="h-4 w-4" /></button>
-              </div>
-            </div>
-          )}
+            </section>
 
-          {step === 2 && (
-            <div className="space-y-4 fade-in">
+          <section className="space-y-4 fade-in">
               <h2 className="text-base font-extrabold flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> Payment</h2>
               <fieldset>
                 <legend className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Payment Method</legend>
@@ -491,17 +432,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   </div>
                 </div>
               ) : null}
+            </section>
 
-              <div className="flex justify-between">
-                <button type="button" onClick={() => setStep(1)} className="press tap-44 inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 h-11 text-sm font-semibold">Back</button>
-                <button type="button" onClick={() => setStep(3)} className="press tap-44 inline-flex items-center gap-2 rounded-full bg-[var(--brand)] text-white px-5 h-11 text-sm font-bold">Review <ArrowRight className="h-4 w-4" /></button>
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-4 fade-in">
-              <h2 className="text-base font-extrabold flex items-center gap-2"><Package className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> Review</h2>
+          <section className="space-y-4 fade-in">
+              <h2 className="text-base font-extrabold flex items-center gap-2"><Package className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> Review &amp; Place Order</h2>
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                 <div className="rounded-xl bg-[var(--surface-soft)] p-3">
@@ -535,8 +469,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                 </div>
               ) : null}
 
-              <div className="flex justify-between gap-2">
-                <button type="button" onClick={() => setStep(2)} className="press tap-44 inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-5 h-11 text-sm font-semibold">Back</button>
+              <div className="flex justify-end gap-2">
                 <button
                   type="submit"
                   disabled={!canSubmit}
@@ -546,9 +479,8 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   {isPending ? "Reserving stock…" : `Place Order · ${formatPaisa(totalPaisa)}`}
                 </button>
               </div>
-            </div>
-          )}
-        </form>
+            </section>
+          </form>
 
         <aside className="shell-card h-fit p-4 sm:p-5 lg:sticky lg:top-32 fade-in">
           <div className="flex items-center justify-between">
@@ -570,7 +502,13 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                     <p className="mt-1 text-sm font-extrabold tabular">{formatPaisa(item.unitPricePaisa * item.quantity)}</p>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <button type="button" className="press tap-44 grid place-items-center h-7 w-7 rounded-md border border-[var(--line)]" onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)} aria-label="Increase quantity">
+                    <button
+                      type="button"
+                      className="press tap-44 grid place-items-center h-7 w-7 rounded-md border border-[var(--line)] disabled:opacity-40 disabled:cursor-not-allowed"
+                      onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
+                      disabled={typeof item.availableQuantity === "number" && item.availableQuantity > 0 && item.quantity >= item.availableQuantity}
+                      aria-label={typeof item.availableQuantity === "number" && item.quantity >= item.availableQuantity ? "Maximum available quantity" : "Increase quantity"}
+                    >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
                     <span className="text-xs font-extrabold tabular">{item.quantity}</span>
@@ -604,6 +542,23 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           </div>
         </aside>
       </div>
+
+      {/* Trust strip — /buy-now-style reassurance band */}
+      <section className="grid gap-2 sm:grid-cols-3 stagger">
+        {[
+          { icon: <ShieldCheck className="h-4 w-4" aria-hidden="true" />, title: "COD by default", sub: "Pay cash when your parcel arrives." },
+          { icon: <Truck className="h-4 w-4" aria-hidden="true" />, title: "Inside Dhaka ৳70 · Outside ৳130", sub: "Confirmed from your address." },
+          { icon: <Package className="h-4 w-4" aria-hidden="true" />, title: "In-store pickup", sub: "Shop 10, A.K Famous Tower, Wari." },
+        ].map(({ icon, title, sub }) => (
+          <div key={title} className="flex items-start gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--brand-light)] text-[var(--brand)]">{icon}</span>
+            <div className="min-w-0">
+              <p className="text-[12px] font-extrabold leading-tight">{title}</p>
+              <p className="text-[11px] text-[var(--muted)] leading-snug">{sub}</p>
+            </div>
+          </div>
+        ))}
+      </section>
     </section>
   );
 }
