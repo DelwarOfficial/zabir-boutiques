@@ -23,7 +23,7 @@ async function moderate(context: APIContext, nextStatus: 'approved' | 'hidden'):
   ).bind(nextStatus, id).run();
   if (!result.success) return Response.json({ ok: false, error: 'Update failed' }, { status: 500 });
 
-  safeLog.info('[reviews] moderated', { reviewId: id, status: nextStatus, staff: user.email ?? user.role });
+  safeLog.info('[reviews] moderated', { reviewId: id, status: nextStatus, staffId: user.id });
   return Response.json({ ok: true, status: nextStatus });
 }
 
