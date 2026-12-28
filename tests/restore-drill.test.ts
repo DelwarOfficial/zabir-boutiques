@@ -1,9 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createCipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
 import { decryptBackup, verifyBackupSignature, restoreAndCount } from '../scripts/restore-drill.mjs';
+import { backupD1ToR2 } from '../src/lib/maintenance/backup';
 
 /**
  * RT-12 phase 8: real restore drill core. The dump format mirrors
@@ -57,6 +59,41 @@ function sampleDump(): string {
 }
 
 describe('RT-12: restore drill core', () => {
+  it('exports inventory rows that SQLite can insert into a table with generated availability', async () => {
+    const source = new DatabaseSync(':memory:');
+    const target = new DatabaseSync(':memory:');
+    const schema = `CREATE TABLE inventory_items (
+      id TEXT, variant_id TEXT, quantity INTEGER, reserved_quantity INTEGER,
+      sold_quantity INTEGER, is_available INTEGER, updated_at TEXT,
+      available INTEGER GENERATED ALWAYS AS (quantity - reserved_quantity - sold_quantity) STORED
+    );`;
+    try {
+      source.exec(schema);
+      target.exec(schema);
+      source.exec("INSERT INTO inventory_items VALUES ('item', 'variant', 8, 2, 1, 1, '2026-12-28');");
+      const db = {
+        prepare(sql: string) {
+          return {
+            all: async () => ({ results: sql.includes('FROM inventory_items') ? source.prepare(sql).all() : [] }),
+            bind: () => ({ run: async () => ({ success: true }) }),
+          };
+        },
+      } as unknown as D1Database;
+      let artifact: Uint8Array | undefined;
+      const bucket = {
+        put: async (_key: string, bytes: Uint8Array) => { artifact = bytes; },
+        list: async () => ({ objects: [] }),
+      } as unknown as R2Bucket;
+      await backupD1ToR2(db, bucket, { BACKUP_ENCRYPTION_KEY: 'test-fixture-key' });
+      const dump = decryptBackup(artifact!, 'test-fixture-key').toString('utf8');
+      target.exec(dump);
+      expect(target.prepare('SELECT available FROM inventory_items').get()).toMatchObject({ available: 5 });
+    } finally {
+      source.close();
+      target.close();
+    }
+  });
+
   it('decrypts an AES-256-GCM [iv|ct|tag] artifact with key = sha256(secret)', () => {
     const enc = encryptForTest('restore me', 'secret-material');
     const pt = Buffer.from(decryptBackup(new Uint8Array(enc), 'secret-material')).toString('utf8');

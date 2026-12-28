@@ -149,7 +149,10 @@ export async function backupD1ToR2(
       const result = rows.results ?? [];
       stmts.push(`-- Table: ${table} (${result.length} rows)`);
       if (result.length === 0) continue;
-      const cols = Object.keys(result[0]);
+      // SQLite computes inventory availability; the restore cannot insert it.
+      const cols = Object.keys(result[0]).filter((column) =>
+        table !== "inventory_items" || column !== "available"
+      );
       stmts.push(`DELETE FROM ${table};`);
       for (const r of result) {
         const vals = cols
