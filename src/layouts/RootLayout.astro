@@ -73,7 +73,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? "https://zabirbou
 
       <!-- PWA install hint (PwaInstallHint): native HTML/JS, in the page flow so it never covers content -->
       <div id="pwa-install-hint" class="hidden" role="region" aria-label="অ্যাপে যোগ করুন">
-        <div lang="bn" class="bg-[var(--surface-soft)]">
+        <div lang="bn" data-reveal class="bg-[var(--surface-soft)]">
           <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-16">
             <div>
               <p class="text-base font-bold text-[var(--ink)]">অ্যাপে যোগ করুন</p>

@@ -9,6 +9,7 @@
 
 import { deliveryNote, whatsappHref, type DeliveryZone } from '../lib/public-settings';
 import { bindRevealMotion } from './reveal';
+import { bindCatalogView } from './catalog-view';
 
 function showPhotoFallback(image: HTMLImageElement): void {
   const fallback = image.closest('[data-product-media]')?.querySelector('[data-media-fallback]');
@@ -85,13 +86,8 @@ function bindShellEvents(): void {
     }
   });
 
-  // Categories sort select (navigates with the chosen sort param).
-  document.getElementById('sort-select')?.addEventListener('change', (event) => {
-    const value = (event.target as HTMLSelectElement).value;
-    const url = new URL(location.href);
-    url.searchParams.set('sort', value);
-    location.href = url.toString();
-  });
+  // Listing pages are prerendered: filter and sort are applied in the browser.
+  bindCatalogView();
 }
 
 if (document.readyState === 'loading') {

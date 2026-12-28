@@ -6,6 +6,7 @@ import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "@/data/catalog";
 import { DEMO_CATALOG_ENABLED, FACEBOOK_DEMO_PRODUCTS } from "@/data/facebook-demo-products";
 import { photosForCollection } from "@/data/storefront-photos";
 import { PUBLIC_SETTINGS_DEFAULTS as store, deliveryNote } from "@/lib/public-settings";
+import PhotoCredit from "@/components/product/PhotoCredit.astro";
 
 const site = Astro.site?.origin ?? 'https://zabirboutiques.com';
 const featured = CATALOG_PRODUCTS.slice(0, 4);
@@ -248,8 +249,6 @@ const websiteSchema = {
         </a>
       </div>
     </div>
-    <p lang="bn" class="mt-10 text-[13px] text-[var(--muted)]">
-      এই পেজের ছবি <a href="https://www.facebook.com/zabirboutiques/photos" class="tap-44 inline-flex items-center underline underline-offset-4">Zabir Boutiques-এর Facebook পেজ</a> থেকে নেওয়া।
-    </p>
+    <PhotoCredit />
   </section>
 </RootLayout>

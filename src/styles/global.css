@@ -351,6 +351,14 @@ img {
   transform: scale(0.97);
 }
 
+/* Category rail: the active link takes the brand colour. The marker is an
+   attribute so prerendered pages and the browser-applied filter share it. */
+.rail-link[aria-current="page"] {
+  color: var(--brand);
+  text-decoration-line: underline;
+  text-underline-offset: 8px;
+}
+
 /* Scroll entrances (src/scripts/reveal.ts). Parts are hidden only once the
    script has marked the page, and only when motion is allowed. */
 .js-reveal [data-reveal] {

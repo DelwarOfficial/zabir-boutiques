@@ -1,13 +1,19 @@
 ---
 import { FLAT_CATEGORY_FILTERS } from "@/data/category-taxonomy";
+import { productsForCatalogCategory } from "@/data/catalog";
 
 const activeSlug: string = Astro.props.activeSlug ?? "";
 // Main collections everywhere. Sub-category filters belong to their own
-// category page (and to products in it) and only appear from md up: on a
-// phone the full list would run to ten lines before any product.
-const links = FLAT_CATEGORY_FILTERS.filter((item) => !item.parent || item.parent === activeSlug);
+// category page (and to products in it), only appear from md up (on a phone
+// the full list would run to ten lines before any product), and are offered
+// only when something is filed under them.
+const filed = new Set(productsForCatalogCategory(activeSlug).map((product) => product.subcategorySlug));
+const links = FLAT_CATEGORY_FILTERS.filter((item) => !item.parent || (item.parent === activeSlug && filed.has(item.slug)));
 ---
 
+<!-- Plain text links that wrap, so no category is cut off at the edge.
+     The active link is styled by .rail-link[aria-current] in global.css so the
+     browser can move the marker when a filter is applied (src/scripts/catalog-view.ts). -->
 <nav class="bg-[var(--bg)]" aria-label="Product categories">
   <div class="mx-auto max-w-7xl px-4 md:px-8 lg:px-16">
     <ul class="flex flex-wrap gap-x-6 py-2 md:py-2.5">
@@ -18,10 +24,12 @@ const links = FLAT_CATEGORY_FILTERS.filter((item) => !item.parent || item.parent
             <a
               href={item.parent ? `/categories/${item.parent}?filter=${item.slug}` : `/categories/${item.slug}`}
               class:list={[
-                "tap-44 items-center text-base font-semibold no-underline",
+                "rail-link tap-44 items-center text-base font-semibold no-underline text-[var(--ink)] hover:text-[var(--brand)]",
                 item.parent ? "hidden md:inline-flex" : "inline-flex",
-                active ? "text-[var(--brand)] underline underline-offset-8" : "text-[var(--ink)] hover:text-[var(--brand)]",
               ]}
+              data-rail-link
+              data-filter-link={item.parent ? item.slug : undefined}
+              data-rail-current={active || undefined}
               aria-current={active ? "page" : undefined}
             >
               {item.name}

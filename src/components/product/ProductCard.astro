@@ -10,6 +10,8 @@ const siteOrigin = Astro.site?.origin;
 interface Props {
   product: any;
   isIsland?: boolean;
+  /** Sub-category slug, so prerendered listing pages can be filtered in the browser. */
+  'data-product-category'?: string;
 }
 
 const { product, isIsland = false } = Astro.props;
@@ -18,7 +20,7 @@ const collectionPhoto = collectionPhotoForSeed(product.imageUrl);
 const soldOut = product.availableQuantity <= 0;
 ---
 
-<article class="group" data-reveal data-featured-price-paisa={product.pricePaisa}>
+<article class="group" data-reveal data-featured-price-paisa={product.pricePaisa} data-product-category={Astro.props['data-product-category']}>
   <a
     href={`/products/${product.slug}`}
     class="block no-underline"

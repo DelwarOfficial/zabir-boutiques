@@ -3,32 +3,39 @@ export const prerender = true;
 import RootLayout from "@/layouts/RootLayout.astro";
 import ProductCard from "@/components/product/ProductCard.astro";
 import CollectionIntro from "@/components/product/CollectionIntro.astro";
+import OtherCollections from "@/components/product/OtherCollections.astro";
+import PhotoCredit from "@/components/product/PhotoCredit.astro";
 import { CATALOG_CATEGORIES, productsForCatalogCategory } from "@/data/catalog";
+import { FLAT_CATEGORY_FILTERS } from "@/data/category-taxonomy";
+import { CATALOG_SORTS } from "@/lib/catalog-sort";
 
 export function getStaticPaths() {
   return CATALOG_CATEGORIES.map((category) => ({ params: { slug: category.slug }, props: { category } }));
 }
 
 const { category } = Astro.props;
-const activeFilter = Astro.url.searchParams.get("filter") || category.slug;
-const rawProducts = productsForCatalogCategory(activeFilter);
 
-// Sort logic
-const sortBy = Astro.url.searchParams.get("sort") || "newest";
-let products = [...rawProducts];
-if (sortBy === "price_asc") {
-  products.sort((a, b) => a.pricePaisa - b.pricePaisa);
-} else if (sortBy === "price_desc") {
-  products.sort((a, b) => b.pricePaisa - a.pricePaisa);
-}
+// The page is prerendered once with the whole collection. `?filter=` and
+// `?sort=` are applied in the browser (src/scripts/catalog-view.ts).
+const MAX_CARDS = 24;
+const products = productsForCatalogCategory(category.slug);
+const hasProducts = products.length > 0;
+const visible = products.slice(0, MAX_CARDS);
+// The names inside this collection, from the same taxonomy the rail uses (the
+// catalog snapshot carries no sub-category rows). They describe the collection;
+// they are offered as filters only when something is filed under them.
+const subcategories = FLAT_CATEGORY_FILTERS.filter((item) => item.parent === category.slug);
+const filterNames = JSON.stringify(Object.fromEntries(subcategories.map((item) => [item.slug, item.name])));
+const countText = products.length > MAX_CARDS ? `প্রথম ${MAX_CARDS}টি পণ্য (মোট ${products.length}টি)` : `${products.length}টি পণ্য`;
+const pageDescription = `${category.name} at Zabir Boutiques, Wari, Dhaka. Order online with cash on delivery across Bangladesh.`;
 
-// JSON-LD ItemList schema
+// JSON-LD ItemList + Breadcrumb schemas
 const site = Astro.site?.origin ?? 'https://zabirboutiques.com';
 const itemListSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
   "name": category.name,
-  "description": `${category.name} collection at Zabir Boutiques`,
+  "description": pageDescription,
   "numberOfItems": products.length,
   "itemListElement": products.slice(0, 24).map((product, index) => ({
     "@type": "ListItem",
@@ -58,42 +65,53 @@ const breadcrumbSchema = {
 };
 ---
 
-<RootLayout title={`${category.name} | Zabir Boutiques`} activeCategory={activeFilter}>
+<RootLayout title={`${category.name} | Zabir Boutiques`} description={pageDescription} activeCategory={category.slug}>
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
   </Fragment>
 
-  <nav class="text-[11px] uppercase tracking-[0.18em] font-bold text-[var(--muted)]" aria-label="Breadcrumb">
-    <a href="/" class="tap-44 inline-flex items-center hover:text-[var(--brand-storefront)]">Home</a> <span class="mx-1">/</span>
-    <span class="text-[var(--ink-storefront)]">{category.name}</span>
-  </nav>
+  <CollectionIntro
+    slug={category.slug}
+    title={category.name}
+    lead={hasProducts
+      ? `Zabir Boutiques-এর ${category.name} কালেকশন। অনলাইনে অর্ডার করুন, ক্যাশ অন ডেলিভারিতে পৌঁছে যাবে।`
+      : 'এই কালেকশনে এখনো পণ্য বসেনি। ততদিন অন্য কালেকশনগুলো দেখুন।'}
+    subline={hasProducts ? subcategories.map((item) => item.name).join(" · ") : undefined}
+    action={hasProducts ? { href: "#catalog-title", label: "পণ্য দেখুন" } : { href: "/#collections", label: "সব কালেকশন দেখুন" }}
+  />
 
-  <CollectionIntro slug={category.slug} title={category.name} description={category.subcategories.map((item) => item.name).join(" · ")} />
+  {hasProducts ? (
+    <section aria-labelledby="catalog-title" class="py-6 md:py-8">
+      <div data-reveal-group class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 id="catalog-title" lang="bn" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)] scroll-mt-8">পণ্য</h2>
+          <p lang="bn" data-reveal class="mt-1 text-base text-[var(--ink)]"><span data-catalog-count>{countText}</span></p>
+          <p lang="bn" data-filter-note hidden class="mt-1 text-base text-[var(--ink)]">
+            ফিল্টার: <span data-filter-name></span> ·
+            <a href={`/categories/${category.slug}`} class="tap-44 underline underline-offset-4">ফিল্টার মুছুন</a>
+          </p>
+        </div>
+        <div data-reveal class="flex items-center gap-3">
+          <label for="sort-select" lang="bn" class="text-base font-semibold text-[var(--ink)]">সাজান</label>
+          <select id="sort-select" class="tap-44 h-12 cursor-pointer rounded-full bg-[var(--surface-soft)] px-4 text-base text-[var(--ink)] outline-none">
+            {CATALOG_SORTS.map((option) => <option value={option.value}>{option.label}</option>)}
+          </select>
+        </div>
+      </div>
 
-  <!-- Filters & Sort header -->
-  <section class="my-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-    <div class="flex items-center gap-2 text-xs font-semibold text-[var(--muted)]">
-      <span>Showing {Math.min(products.length, 24)} of {products.length} products</span>
-    </div>
+      <div data-catalog-grid data-filter-names={filterNames} data-reveal-group class="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+        {visible.map((product) => <ProductCard product={product} data-product-category={product.subcategorySlug} />)}
+      </div>
 
-    <!-- Simple client-side sorting reload -->
-    <div class="flex items-center gap-2">
-      <label for="sort-select" class="text-xs font-bold text-[var(--muted)] uppercase tracking-wider">Sort:</label>
-      <select 
-        id="sort-select" 
-        class="tap-44 h-11 px-3 text-xs font-bold rounded-lg border border-[var(--border-storefront)] bg-[var(--surface-storefront)] text-[var(--ink-storefront-secondary)] outline-none focus:border-[var(--brand-storefront)] cursor-pointer"
-      >
-        <option value="newest" selected={sortBy === "newest"}>Newest</option>
-        <option value="price_asc" selected={sortBy === "price_asc"}>Price: Low to High</option>
-        <option value="price_desc" selected={sortBy === "price_desc"}>Price: High to Low</option>
-      </select>
-    </div>
-  </section>
+      <p lang="bn" data-filter-empty hidden class="mt-6 max-w-md text-xl leading-relaxed text-[var(--ink)]">
+        এই ফিল্টারে এখনো কোনো পণ্য নেই।
+        <a href={`/categories/${category.slug}`} class="tap-44 inline-flex items-center underline underline-offset-4">পুরো কালেকশন দেখুন</a>
+      </p>
+    </section>
+  ) : (
+    <OtherCollections exclude={category.slug} />
+  )}
 
-  <section class="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
-    {(products.length ? products : productsForCatalogCategory(category.slug))
-      .slice(0, 24)
-      .map((product) => <ProductCard product={product} />)}
-  </section>
+  <PhotoCredit />
 </RootLayout>

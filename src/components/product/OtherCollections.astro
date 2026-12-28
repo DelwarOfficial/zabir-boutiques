@@ -1,0 +1,38 @@
+---
+import { CATALOG_CATEGORIES } from "@/data/catalog";
+import { photosForCollection } from "@/data/storefront-photos";
+
+// Shown when a collection has nothing to list yet: the way out is the other
+// collections, each with one of its own photos.
+interface Props {
+  exclude: string;
+}
+
+const { exclude } = Astro.props;
+const others = CATALOG_CATEGORIES
+  .filter((category) => category.slug !== exclude)
+  .map((category) => ({ ...category, photo: photosForCollection(category.slug)[1] ?? photosForCollection(category.slug)[0] }))
+  .filter((category) => category.photo);
+---
+
+<section aria-labelledby="other-collections-title" class="py-6 md:py-8">
+  <h2 id="other-collections-title" lang="bn" class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">অন্য কালেকশন</h2>
+  <div data-reveal-group class="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 md:grid-cols-4">
+    {others.map(({ slug, name, photo }) => (
+      <a data-reveal href={`/categories/${slug}`} class="group block no-underline">
+        <div class="aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">
+          <img
+            src={photo?.src}
+            alt={photo?.alt ?? ''}
+            width="480"
+            height="600"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+          />
+        </div>
+        <h3 lang="en" class="mt-2 text-base font-bold leading-snug text-[var(--ink)]">{name}</h3>
+      </a>
+    ))}
+  </div>
+</section>
