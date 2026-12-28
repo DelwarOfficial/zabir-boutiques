@@ -1,0 +1,441 @@
+# Graphs: /astro, /ECC, UI pro max, and the storefront they act on
+
+Produced with the `graphify` workflow on 2026-12-29. Scope: the three layers named in the
+command (`/astro`, `/ECC`, `UI pro max`) and the Astro storefront they review.
+
+Names in the graphs are taken from the code. Routes, islands, API methods, schema tables,
+bindings and import counts were extracted by script from `src/`, `wrangler.jsonc` and
+`package.json`; the checkout and cart lifecycles were read line by line. Assumptions and
+omissions are listed at the end.
+
+## 1. What the three scopes are
+
+| Scope | Where it lives | What it is |
+| --- | --- | --- |
+| `/astro` | `.opencode/command/astro.md`, `.opencode/skills/astro/SKILL.md`, `opencode.json` (`mcp.Astro docs`) | The project command and skill bound to the Astro 7 app, plus the Astro docs MCP it consults |
+| `/ECC` | `~/.claude/skills` (445 skill folders), routed by `~/.claude/CLAUDE.md` → `skill-router`; in the repo: `skills/` and `skills-lock.json` | The working discipline: test first, verify, patch narrowly, audit |
+| UI pro max | `~/.agents/skills/ui-ux-pro-max` (also `~/.claude/skills/ui-ux-pro-max`) | Design intelligence: `search.py` over `data/*.csv` and `data/stacks/*.csv` |
+
+## 2. Capability map: how work reaches a skill
+
+```mermaid
+flowchart TD
+  U["Prompt or slash command"] --> OC["OpenCode session"]
+
+  OC --> CMD[".opencode/command"]
+  CMD --> C1["astro.md"]
+  CMD --> C2["graphify.md"]
+  CMD --> C3["skills.md"]
+  CMD --> C4["caveman.md"]
+
+  OC --> PS["Project skills · .opencode/skills (14 SKILL.md)"]
+  PS --> PS1["astro"]
+  PS --> PS2["graphify"]
+  PS --> PS3["platform/: cloudflare, durable-objects, workers-best-practices, wrangler"]
+  PS --> PS4["security/: cloudflare-one, cloudflare-one-migrations, turnstile-spin"]
+  PS --> PS5["ai/: agents-sdk, sandbox-sdk"]
+  PS --> PS6["email/cloudflare-email-service"]
+  PS --> PS7["performance/web-perf"]
+  PS --> PS8["caveman"]
+  C1 -.-> PS1
+  C2 -.-> PS2
+
+  OC --> RB["Repo bundle · opencode.json: skills.paths = [skills]"]
+  RB --> RB1["skills/cloudflare-zabir"]
+  RB --> RB2["skills/caveman"]
+  SL["skills-lock.json: 7 skills from JuliusBrussee/caveman"] -.-> RB
+
+  OC --> ECC["/ECC · ~/.claude/skills (445 folders)"]
+  CL["~/.claude/CLAUDE.md: skill routing"] --> SR["skill-router"]
+  SR --> ECC
+  ECC --> E1["test-driven-development · verification-before-completion · surgical-patch"]
+  ECC --> E2["ponytail-audit · production-audit · browser-qa"]
+  ECC --> E3["design-taste-frontend: lint.mjs, inspect.mjs"]
+
+  OC --> UP["UI pro max · ~/.agents/skills/ui-ux-pro-max"]
+  UP --> UPM["scripts/search.py over data/*.csv and data/stacks/*.csv"]
+
+  OC --> MCP["MCP: Astro docs (remote) · opencode.json"]
+  PS1 -. "answers Astro API questions from" .-> MCP
+```
+
+## 3. The review path: where the three scopes meet the storefront
+
+```mermaid
+flowchart LR
+  UPM["UI pro max<br/>search.py: ux-guidelines.csv, stacks/astro.csv"] -->|"High-severity rules"| AUD["Measured audit<br/>contrast, names, labels, focus, targets<br/>light and dark · 390 / 768 / 1440"]
+  DT["design-taste-frontend<br/>inspect.mjs, lint.mjs"] -->|"overflow, type scale, chrome"| AUD
+  ASTRO["/astro<br/>.opencode/skills/astro + Astro docs MCP"] -->|"framework facts"| AUD
+  AUD --> RANK["Ranked gaps"]
+  RANK --> FIX["Fix at the narrowest layer<br/>test first (ECC: tdd, surgical-patch)"]
+  FIX --> GATES["vitest · tsc --noEmit · astro build · inspect 0 FAIL<br/>(ECC: verification-before-completion)"]
+  GATES --> LOOK["Open the screenshots and critique"]
+  LOOK --> FIX
+  GATES --> COMMIT["Local commit"]
+```
+
+## 4. UI pro max: internal dependency map
+
+```mermaid
+graph LR
+  SK["SKILL.md"] --> S["scripts/search.py"]
+  S --> CORE["scripts/core.py"]
+  S --> DS["scripts/design_system.py"]
+  DS --> CORE
+  DS --> RC["scripts/reasoning_contract.py"]
+  DS --> PV["scripts/preview.py"]
+  V["scripts/validate_data.py"] --> CORE
+  V --> RC
+  CORE --> D1["data/ux-guidelines.csv"]
+  CORE --> D2["data/styles.csv, products.csv, colors.csv,<br/>typography.csv, landing.csv, icons.csv,<br/>charts.csv, motion.csv, google-fonts.csv"]
+  CORE --> D3["data/stacks/astro.csv<br/>(22 stack files)"]
+  DS --> D4["data/ui-reasoning.csv"]
+  RC --> D4
+  SK --> REF["references/quick-reference.md<br/>references/pro-rules.md"]
+```
+
+## 5. Storefront routes and where islands hydrate
+
+```mermaid
+flowchart TD
+  subgraph PRE["Prerendered at build time"]
+    HOME["/ · pages/index.astro"]
+    CAT["/categories/[slug]"]
+    COL["/collections/[slug]"]
+    PDP["/products/[slug]"]
+    BLOG["/blog · /blog/[slug]"]
+    SG["/size-guide"]
+    ROB["/robots.txt"]
+  end
+
+  subgraph SSR["Rendered on request (Cloudflare Worker)"]
+    ABOUT["/about"]
+    CARTP["/cart"]
+    CHECKOUT["/checkout"]
+    BUY["/buy-now/[slug]"]
+    TRACK["/orders · /order-track"]
+    LEGAL["/terms · /privacy · /return-policy"]
+    DEMO["/demo · /demo/[slug]"]
+    ERR["/404 · /500"]
+    SM["/sitemap.xml"]
+  end
+
+  RL["layouts/RootLayout.astro"]
+  HOME & CAT & COL & PDP & BLOG & SG & ABOUT & CARTP & CHECKOUT & BUY & TRACK & LEGAL & DEMO & ERR --> RL
+
+  subgraph ISL["React islands, all client:idle"]
+    SE["islands/Search.tsx"]
+    CD["islands/CartDrawer.tsx"]
+    MM["islands/MobileMenu.tsx"]
+    AB["islands/AddToCartButton.tsx"]
+    PG["islands/ProductGallery.tsx"]
+    VS["islands/VariantSelector.tsx"]
+    CC["islands/CartContent.tsx"]
+    GC["islands/GuestCheckout.tsx"]
+    BN["islands/BuyNowLandingForm.tsx"]
+  end
+
+  RL --> HDR["components/shell/Header.astro"]
+  HDR --> SE
+  RL --> CD
+  RL --> MM
+  HOME & CAT & COL --> PC["components/product/ProductCard.astro"]
+  PC --> AB
+  PDP --> PG
+  PDP --> VS
+  CARTP --> CC
+  CHECKOUT --> GC
+  BUY --> BN
+```
+
+## 6. Component hierarchy under `RootLayout.astro`
+
+```mermaid
+flowchart TD
+  RL["src/layouts/RootLayout.astro"]
+  RL --> HD["components/shell/Header.astro"]
+  HD --> BL["components/BrandLogo.astro"]
+  HD --> SE["islands/Search.tsx · client:idle"]
+  RL --> CR["components/shell/CategoryRail.astro"]
+  RL --> SLOT["slot: the page"]
+  RL --> FT["components/shell/Footer.astro"]
+  RL --> BNA["components/shell/BottomNav.astro"]
+  RL --> CD["islands/CartDrawer.tsx · client:idle"]
+  CD --> CI["islands/CartImage.tsx"]
+  RL --> MM["islands/MobileMenu.tsx · client:idle"]
+  RL --> TO["components/primitives/Toast.astro"]
+
+  SLOT --> PC["components/product/ProductCard.astro"]
+  PC --> PI["components/product/ProductImage.astro"]
+  PC --> PR["components/product/PriceDisplay.astro"]
+  PC --> SB["components/product/StockBadge.astro"]
+  PC --> AB["islands/AddToCartButton.tsx · client:idle"]
+  SLOT --> PU["components/product/PurchaseInfo.astro"]
+  PU --> DN["components/primitives/DeliveryNotes.astro"]
+  SLOT --> OC["components/product/OtherCollections.astro · 9 pages"]
+  SLOT --> PHT["components/product/PhotoCredit.astro · 6 pages"]
+  SLOT --> CI2["components/product/CollectionIntro.astro"]
+  SLOT --> SZG["components/product/SizeGuide.astro"]
+  SLOT --> PE["components/blog/PostEntry.astro"]
+
+  UNUSED["In src/islands but hydrated by no file:<br/>BottomNav.tsx, ThemeToggle.tsx,<br/>PwaInstallHint.tsx, BuyNowButton.tsx"]
+```
+
+## 7. Request lifecycle: placing an order (`src/pages/api/checkout.ts`)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor C as Shopper
+  participant GC as islands/GuestCheckout.tsx
+  participant API as POST /api/checkout
+  participant T as lib/turnstile
+  participant ID as IDEMPOTENCY_DO (lib/do-client)
+  participant D1 as D1 (env.DB)
+  participant CD as CART_DO
+  participant FR as lib/fraud
+  participant IV as VARIANT_INVENTORY_DO (lib/inventory)
+  participant PAY as lib/integrations/payments
+  participant Q as src/queues/consumers
+
+  C->>GC: fill the form, Place order
+  GC->>API: Idempotency-Key + cookie zb_cart_sid
+  API->>API: assertNoClientMoneyTrust
+  API->>CD: fetch https://do/get
+  CD-->>API: cart items (source of truth)
+  API->>T: verifyTurnstile
+  API->>ID: doPeek(key, payloadHash)
+  ID-->>API: new, replay or processing
+  API->>D1: checkIdempotency, read prices from D1
+  API->>ID: doClaim
+  API->>D1: claimIdempotency
+  API->>D1: applyCouponAtomic (if a coupon)
+  API->>D1: getVatRatePercent, calculateVatPaisa
+  API->>API: calculatePrepayment, checkCodLimits
+  API->>FR: checkFraudBD, decideFraudRisk
+  API->>IV: reserveVariants
+  IV-->>API: a reservationId per line
+  API->>D1: insertReservedOrderWithRetry (orders, order_items)
+  API->>D1: upsertCustomerFromOrder
+  opt an advance payment is due
+    API->>D1: INSERT payments (created)
+    API->>PAY: createPaymentCheckout
+    API->>D1: UPDATE payments (pending or failed)
+  end
+  API->>D1: completeIdempotency
+  API->>ID: doComplete
+  API->>Q: enqueueOrderEmail, enqueueFraudAudit
+  API-->>GC: 201 order_number, checkout_url
+  GC-->>C: Order placed
+```
+
+## 8. Request lifecycle: the cart stays in step
+
+```mermaid
+sequenceDiagram
+  actor C as Shopper
+  participant I as islands: CartDrawer, CartContent, AddToCartButton
+  participant H as hooks/useLocalCart.ts
+  participant LS as localStorage zb_cart_v68a
+  participant CS as lib/cart-store.ts
+  participant API as /api/cart
+  participant DC as lib/do-client.ts
+  participant DO as CART_DO
+
+  C->>I: Add to cart
+  I->>H: useLocalCart
+  H->>LS: writeCart
+  H--)I: event zb-cart-updated
+  H->>CS: syncCartToServer
+  CS->>API: POST /api/cart
+  API->>DC: doAddToCart, doChangeCartQuantity, doRemoveFromCart
+  DC->>DO: stub.fetch
+  DO-->>DC: cart state
+  DC-->>API: ok
+  API-->>CS: the cart
+  CS->>API: GET /api/cart (fetchCartFromServer)
+  API->>DC: doGetCart
+  DC->>DO: resolveCartStub, fetch
+  DO-->>CS: cart
+```
+
+## 9. Commerce domain model (`src/db/schema`)
+
+Six references are declared with `.references()` in `catalog.ts` and five in `staff.ts`.
+The order, payment, checkout, cart and POS tables carry no declared foreign keys; they
+link by `*_id` columns. Both kinds are drawn and labelled.
+
+```mermaid
+erDiagram
+  categories ||--o{ products : "category_id, logical"
+  products ||--|{ product_variants : "product_id, declared"
+  products ||--o{ product_images : "product_id, declared"
+  product_variants ||--o| inventory_items : "variant_id, declared"
+  product_variants ||--o{ inventory_baseline : "variant_id, declared"
+  product_variants ||--o{ stock_adjustments : "variant_id, declared"
+  product_variants ||--o{ low_stock_alerts : "variant_id, declared"
+  product_variants ||--o{ stock_reservations : "variant_id, logical"
+  product_variants ||--o{ order_items : "variant_id, logical"
+  product_variants ||--o{ invoice_items : "variant_id, logical"
+  orders ||--|{ order_items : "order_id, logical"
+  orders ||--o{ order_status_history : "order_id, logical"
+  orders ||--o{ payments : "order_id, logical"
+  orders ||--o{ stock_reservations : "order_id, logical"
+  orders ||--o{ return_requests : "order_id, logical"
+  orders ||--o{ fraud_checks : "order_id, logical"
+  orders ||--o| checkout_idempotency : "order_id, logical"
+  payments ||--o{ payment_events : "payment_id, logical"
+  invoices ||--|{ invoice_items : "invoice_id, logical"
+  invoices ||--o{ invoice_payments : "invoice_id, logical"
+  payments }o--o| invoices : "payments.invoice_id, logical"
+```
+
+## 10. Service boundaries: one Worker, four ways in
+
+```mermaid
+flowchart LR
+  REQ["HTTP request"] --> W["src/entry-cloudflare.ts: fetch"]
+  W --> AH["@astrojs/cloudflare entrypoints/server"]
+  AH --> MW["src/middleware.ts"]
+  MW --> PG["src/pages: prerendered and on-demand"]
+  W --> CSP["lib/security/csp: generateStaticPageCSP, generateStaffCSP"]
+
+  CRON["crons: */5, */15, hourly"] --> S["entry-cloudflare.ts: scheduled"]
+  S --> CD["lib/cron-dispatch.ts: dispatchCron"]
+  QS["queues: payment-webhooks, order-emails,<br/>image-processing, fraud-audit, d1-backup, cart-activity"] --> Q["entry-cloudflare.ts: queue"]
+  Q --> QC["src/queues/consumers.ts"]
+
+  PG --> D1[("D1: DB")]
+  PG --> R2[("R2: MEDIA, BACKUPS, LOGS,<br/>EMAIL_TEMPLATES, REPORTS")]
+  PG --> KV[("KV: CACHE, SESSION")]
+  PG --> DO["Durable Objects:<br/>VARIANT_INVENTORY_DO, CART_DO, IDEMPOTENCY_DO,<br/>DIRECT_CHECKOUT_DO, PROVIDER_HEALTH_DO,<br/>AI_BUDGET, INVOICE_COUNTER_DO"]
+  DO --> D1
+  QC --> D1
+  QC --> R2
+  CD --> D1
+```
+
+The public API is 25 routes under `src/pages/api` (checkout, cart, buy-now, payments, orders,
+me, public, search, stock, fraud, analytics); the staff API is 58 more under `src/pages/api/staff`.
+
+## 11. Dependency map: shopper-facing code and `src/lib`
+
+Numbers after a module are how many files import it.
+
+```mermaid
+graph LR
+  subgraph CLIENT["Shopper-facing code"]
+    GC["islands/GuestCheckout.tsx"]
+    CC["islands/CartContent.tsx"]
+    CD["islands/CartDrawer.tsx"]
+    BN["islands/BuyNowLandingForm.tsx"]
+    H["hooks/useLocalCart.ts"]
+    PG["pages: about, buy-now, footer script"]
+  end
+
+  subgraph PURE["Pure libs, used on client and server"]
+    MONEY["lib/money.ts · 25"]
+    PUB["lib/public-settings.ts · 12"]
+    DEL["lib/delivery-charges.ts · 4"]
+    VAT["lib/vat.ts · 6"]
+    PHONE["lib/phone.ts · 17"]
+    MAIL["lib/email-address.ts · 5"]
+    WA["lib/whatsapp-order.ts"]
+  end
+
+  subgraph CDL["Client data layer"]
+    STORE["lib/cart-store.ts"]
+    FUN["lib/funnel-client.ts"]
+  end
+
+  subgraph SERV["Server-only"]
+    PSDB["lib/server/public-settings-db.ts"]
+    CP["lib/checkout-pricing.ts"]
+    DOC["lib/do-client.ts · 24"]
+    INV["lib/inventory.ts · 10"]
+  end
+
+  subgraph HUBS["Imported everywhere, mostly staff and API"]
+    ENV["lib/env.ts · 116"]
+    RBAC["lib/rbac.ts · 103"]
+    DATES["lib/dates.ts · 71"]
+    AUD["lib/audit.ts · 55"]
+    PII["lib/pii-scrubber.ts · 35"]
+  end
+
+  GC --> STORE & MONEY & DEL & VAT & PHONE & MAIL & FUN
+  CC --> MONEY & WA & PUB
+  CD --> MONEY & PUB
+  BN --> MONEY & PHONE & MAIL & FUN
+  H --> STORE
+  STORE --> MONEY
+  PUB --> MONEY & DEL
+  PSDB --> PUB
+  CP --> MONEY & DEL
+  PG --> PSDB & PUB
+  APIR["src/pages/api: 83 routes"] --> ENV & RBAC & DATES & AUD & PII
+  APIR --> CP & DOC
+  INV --> DOC
+  INV --> DATES
+```
+
+`lib/checkout-pricing.ts` is imported by `api/checkout.ts`, `api/buy-now/submit.ts` and
+`api/staff/orders/create.ts`: one pricing rule for all three ways an order is created.
+
+## 12. The review the three scopes ran
+
+Every storefront page (17 routes, the cart and checkout with a real item) was measured in a real
+browser at 1440, 768 and 390, in the light and the dark theme, against WCAG 2.2 AA and the
+"High" rules UI pro max returns for a storefront. Numbers are from computed styles at rest,
+after every reveal animation had finished.
+
+Clean before any change, on every page and width: no control without an accessible name, no
+field without a label, no image without `alt`, no skipped heading level, exactly one `h1`, no
+horizontal overflow down to 320px, a visible focus ring on about a thousand real Tab stops,
+focus moving into the menu and the drawer and returning on Escape, and nothing left hidden
+under reduced motion.
+
+What was wrong, and what the fix changed:
+
+| Pair | Light before | Dark before | After |
+| --- | --- | --- | --- |
+| Cart count: white text on `--brand` | 5.9:1 | 1.99:1, 66 occurrences over 51 page loads | text takes `--bg`: 5.9:1 / 9.0:1 |
+| Search placeholder (browser default) | 3.9:1 | 1.32:1 | `--muted`: 4.6:1 / 5.4:1 |
+| Field and unpicked-choice border `--line` | 1.26:1 | 1.58:1 | new `--line-strong`: 3.1 to 4.2:1 |
+| "Clear cart", `--danger` on a soft surface | 4.39:1 | 3.61:1 | 5.9:1 / 4.9:1 |
+| Status text, `--success` ("Valid number") | 3.3:1 | 7.9:1 | 7.1:1 / 7.9:1 |
+| Focus scrolled under the phone's bottom bar (390px) | 18 of 684 stops fully hidden, 42 partly | same | 0 of 684 at 390, 0 of 614 at 768 |
+
+Text contrast failures at rest went from 3 (light) and 69 (dark) to 0 and 0.
+
+The changes live in `src/styles/global.css` (three status and neutral tokens moved one step; a
+new `--line-strong`; the brand tokens are untouched), in the two badges, the search field, the
+field and choice classes, `RootLayout.astro` (a `scroll-padding-bottom` equal to the bar) and
+`PurchaseInfo.astro`. Two tests hold the line: `tests/ui-colour-contrast.test.ts` computes every
+text and border pair from the real tokens in both themes, and
+`tests/storefront-accessibility.test.ts` holds the component rules.
+
+Found and not changed, in order of weight:
+
+- Four islands are hydrated by no page: `islands/BottomNav.tsx`, `ThemeToggle.tsx`,
+  `PwaInstallHint.tsx`, `BuyNowButton.tsx`, and the `variant="sticky"` branch of
+  `AddToCartButton.tsx`. They were brought under the same colour rules but could be deleted.
+- Prerendered pages carry a canonical that ends in a slash, while the sitemap lists the same
+  URLs without one. True of every prerendered route, and older than this work.
+- At 768px the header's search placeholder is clipped ("Search collect").
+- The checkout's Place order button is disabled until the form is valid, so there is no error
+  state to announce. A reasonable choice, but a shopper is not told what is missing.
+- Toast colours were not measured.
+
+One lesson for whoever measures next: the site scrolls smoothly, so a focus reading taken right
+after a Tab press shows the element mid-flight. The first pass reported focus hidden on the new
+build too; waiting for the scroll to settle was what made the number true.
+
+## Assumptions and omissions
+
+- Import counts come from static `import` and dynamic `import()` statements in `src/`; re-exports through `src/db/schema/index.ts` are not followed.
+- Graph 7 shows the main path of `POST /api/checkout`. Rollback branches (`releaseClaim`, `releaseCouponUsageAtomic`, `releaseReservedVariants`) and lines 168 to 275 (price snapshots, delivery, address parsing) are summarised as "read prices from D1".
+- The staff panel (26 page groups, 58 API routes, `StaffLayout.astro`, 22 components, 7 islands) is drawn as one cluster; its internals are not graphed.
+- `src/lib/integrations/` (80 files), `src/lib/contracts/` (11) and `src/lib/maintenance/` (10) are named but not expanded.
+- Islands with no hydration site (`BottomNav.tsx`, `ThemeToggle.tsx`, `PwaInstallHint.tsx`, `BuyNowButton.tsx`) may be unused; this was not confirmed.
+- `~/.claude/skills` holds 445 folders; the ECC skills drawn are the ones this project used. The rest are not enumerated.
