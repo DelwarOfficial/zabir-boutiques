@@ -55,7 +55,7 @@ describe('review moderation + homepage proof (C2, Task 6)', () => {
     const home = readFileSync('src/pages/index.astro', 'utf8');
     // Reviews need a delivered order, so this statement is true by construction.
     expect(home).toContain('Only customers whose orders have been delivered can write a review');
-    // A follower count nobody has verified is not shown.
-    expect(home).not.toContain('695K');
+    // The owner confirmed the follower count on 2026-12-28, so it is shown again.
+    expect(home).toContain('695K+');
   });
 });

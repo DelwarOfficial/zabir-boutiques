@@ -191,7 +191,9 @@ export function BuyNowLandingForm({
   }
 
   // ── SUCCESS STATE ──
-  // The server has created the order and queued its confirmation email; nothing else is promised.
+  // The server has created the order and queued its confirmation email. The
+  // shop's own practice, confirmed by the owner, is to confirm each order by
+  // phone or WhatsApp; nothing else is promised.
   if (status.type === "success") {
     return (
       <div role="status" lang="en" className="bg-[var(--surface-soft)] px-6 py-8 text-center">
@@ -199,7 +201,7 @@ export function BuyNowLandingForm({
         <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Order received</h2>
         <p className="mt-4 text-[13px] font-semibold text-[var(--ink-secondary)]">Order number</p>
         <p className="mt-1 font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{status.orderNumber}</p>
-        <p className="mt-4 text-base leading-relaxed text-[var(--ink)]">Your receipt is on its way to your email. Order updates will go to the same address.</p>
+        <p className="mt-4 text-base leading-relaxed text-[var(--ink)]">Your receipt is on its way to your email. We'll call or message you on WhatsApp to confirm your order.</p>
         {status.redirectUrl && (
           <p className="mt-2 text-base text-[var(--ink-secondary)]">Taking you to the payment page…</p>
         )}

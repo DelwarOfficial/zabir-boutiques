@@ -84,6 +84,11 @@ describe('product page: layout and scale', () => {
     expect(pdp).not.toContain('aria-label="Breadcrumb"');
   });
 
+  it('links the size guide, which the owner confirmed holds the shop\'s own measurements', () => {
+    expect(pdp).toContain('href="/size-guide"');
+    expect(read('src/components/shell/Footer.astro')).toContain('href: "/size-guide"');
+  });
+
   it('puts the name and the price before the photo in reading order, so a phone shows them above its purchase bar', () => {
     const head = pdp.indexOf('<h1');
     const price = pdp.indexOf('data-pdp-price');

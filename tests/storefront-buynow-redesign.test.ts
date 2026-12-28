@@ -29,9 +29,14 @@ describe('buy-now page: it sells one product and invents nothing', () => {
     expect(form).not.toContain('animate-pulse');
   });
 
-  it('does not promise a policy nobody has confirmed (size exchange, delivery days, a confirmation call)', () => {
-    expect(page).not.toMatch(/exchange|working days|confirmation call|FAQPage/);
-    expect(form).not.toMatch(/exchange|confirmation call|SMS/);
+  it('promises only what the owner confirmed: a size exchange and a confirmation by call or WhatsApp, and no delivery times', () => {
+    // Owner, 2026-12-28: a wrong size is exchanged, and the shop confirms each order by phone or WhatsApp.
+    expect(page).toContain('We exchange it');
+    expect(page).toContain('call or message you on WhatsApp');
+    // How many days delivery takes was never confirmed; the page is noindex, so it carries no FAQ schema.
+    expect(page).not.toMatch(/working days|FAQPage|In-store pickup/);
+    expect(form).not.toMatch(/SMS/);
+    expect(form).toContain('confirm your order');
   });
 
   it('does not invent product claims', () => {

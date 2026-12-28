@@ -6,6 +6,7 @@ import { applyOutOfStockUpdate, fetchCartFromServer, readCart, readCartSessionId
 import { captureCartVersion, reconcileCartState } from "../lib/cart-reconcile";
 import { buildWhatsAppOrderUrl } from "../lib/whatsapp-order";
 import { addPaisa, formatPaisa, type Paisa } from "../lib/money";
+import { DELIVERY_CHARGE_PAISA } from "../lib/delivery-charges";
 import { calculateVatPaisa } from "../lib/vat";
 import { trackFunnel } from "../lib/funnel-client";
 import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
@@ -172,7 +173,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   }, []);
   const shippingCosts = useMemo<Record<DeliveryZone, Paisa>>(() => ({
     inside_dhaka: (Number.isSafeInteger(insideDhakaPaisa) && insideDhakaPaisa! >= 0 ? insideDhakaPaisa! : 7000) as Paisa,
-    outside_dhaka: (Number.isSafeInteger(outsideDhakaPaisa) && outsideDhakaPaisa! >= 0 ? outsideDhakaPaisa! : 13000) as Paisa,
+    outside_dhaka: (Number.isSafeInteger(outsideDhakaPaisa) && outsideDhakaPaisa! >= 0 ? outsideDhakaPaisa! : DELIVERY_CHARGE_PAISA.outside) as Paisa,
   }), [insideDhakaPaisa, outsideDhakaPaisa]);
   const freeDeliveryThreshold = (Number.isSafeInteger(freeDeliveryThresholdPaisa) && freeDeliveryThresholdPaisa! > 0 ? freeDeliveryThresholdPaisa! : 0);
   const idempotencyKeyRef = useRef<string | null>(null);
@@ -386,6 +387,8 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         <p className="mt-4 text-base font-semibold text-[var(--ink-secondary)]">Your order number</p>
         <p className="mt-1 font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{status.orderNumber}</p>
         <p className="mt-4 max-w-md text-xl leading-relaxed text-[var(--ink)]">Your cart has been cleared. Your receipt is on its way to your email.</p>
+    {/* The shop's own practice, confirmed by the owner: each order is confirmed by phone or WhatsApp. */}
+    <p className="mt-2 max-w-md text-base leading-relaxed text-[var(--ink-secondary)]">We may call or message you on WhatsApp to confirm your order.</p>
 
         {consentState.type === "idle" ? (
           <div className="mt-6 max-w-md bg-[var(--surface-soft)] p-5 sm:p-6">
@@ -649,6 +652,8 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                 </div>
               ) : null}
             </section>
+
+              <p className="text-[13px] text-[var(--ink-secondary)]">After you order, we may call or message you on WhatsApp to confirm it.</p>
 
               {/* On a phone the order button stays in reach from the top of the form: it is a child of the
                   form itself, so it can stick to the bottom of the screen while the form is in view. It takes

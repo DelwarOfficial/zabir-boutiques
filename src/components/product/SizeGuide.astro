@@ -3,34 +3,30 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
 ---
 
 <section
-  class="relative isolate overflow-hidden rounded-[1.5rem] border border-[var(--line)] bg-[var(--surface)] shadow-[var(--shadow-md)]"
+  class="mx-auto max-w-5xl"
   aria-labelledby="size-guide-heading"
   data-size-guide
 >
-  <div class="pointer-events-none absolute -right-24 -top-28 -z-10 size-64 rounded-full bg-[var(--brand-light)] opacity-70 blur-3xl" aria-hidden="true"></div>
-
-  <header class="border-b border-[var(--line-soft)] px-5 py-8 sm:px-8 sm:py-10 lg:px-12">
-    <div class="max-w-3xl">
-      <p class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">The fitting room</p>
-      <h1 id="size-guide-heading" class="font-heading text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
-        Find your considered fit
-      </h1>
-      <p class="mt-4 max-w-2xl text-sm leading-6 text-[var(--ink-secondary)] sm:text-base sm:leading-7">
-        Compare a garment you already love with our finished product measurements. Every value in the charts is shown in inches.
-      </p>
-    </div>
+  <header data-reveal-group>
+    <h1 id="size-guide-heading" lang="en" data-reveal class="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">
+      Size guide
+    </h1>
+    <p lang="en" data-reveal class="mt-4 max-w-2xl text-xl leading-relaxed text-[var(--ink)]">
+      Compare a piece you already own with these finished measurements of our products.
+    </p>
   </header>
 
-  <div class="px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
+  <div class="mt-8">
+    <!-- The same picked / open button language as the size and colour choices on a product page. -->
     <div
-      class="grid grid-cols-2 gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-1"
+      class="flex flex-wrap gap-2"
       role="tablist"
       aria-label="Choose a size chart"
     >
       {SIZE_GUIDE_CHARTS.map((chart, index) => (
         <button
           id={`size-guide-tab-${chart.id}`}
-          class="min-h-11 rounded-lg px-3 py-2.5 text-sm font-semibold text-[var(--ink-secondary)] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] sm:text-base"
+          class="tap-44 flex h-11 cursor-pointer items-center rounded-full border px-5 text-base font-semibold transition outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
           type="button"
           role="tab"
           aria-selected={index === 0 ? "true" : "false"}
@@ -43,10 +39,9 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
       ))}
     </div>
 
-    <p class="mt-4 flex items-center justify-between gap-4 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-      <span>All measurements in inches</span>
-      <span class="sm:hidden" aria-hidden="true">Swipe to compare &gt;</span>
-    </p>
+    <p lang="en" class="mt-5 text-[13px] font-semibold text-[var(--ink-secondary)]">All measurements in inches</p>
+    {/* Under 768px the six columns are wider than the screen; from 768px the table fits exactly. */}
+    <p lang="en" class="mt-1 text-[13px] text-[var(--ink-secondary)] md:hidden">Swipe the table sideways to see every column.</p>
 
     <div class="mt-3 space-y-8">
       {SIZE_GUIDE_CHARTS.map((chart) => (
@@ -57,12 +52,12 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
           data-size-guide-panel
         >
           <div
-            class="size-table-scroll max-w-full overflow-auto rounded-xl border border-[var(--line)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] focus-visible:ring-offset-2"
+            class="size-table-scroll max-w-full overflow-auto rounded-[1.5rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
             role="region"
             aria-label={`${chart.label}, horizontally scrollable on small screens`}
             tabindex="0"
           >
-            <table class="w-full min-w-[44rem] border-separate border-spacing-0 text-left text-sm sm:text-base">
+            <table class="w-full min-w-[44rem] border-separate border-spacing-0 text-left text-base">
               <caption class="sr-only">{chart.caption}</caption>
               <thead>
                 <tr>
@@ -70,7 +65,7 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
                     <th
                       scope="col"
                       class:list={[
-                        "sticky top-0 z-10 border-b border-[var(--line)] bg-[var(--surface-soft)] px-5 py-4 text-xs font-bold uppercase tracking-[0.1em] text-[var(--ink-secondary)]",
+                        "sticky top-0 z-10 bg-[var(--surface-soft)] px-5 py-4 text-[13px] font-semibold text-[var(--ink)]",
                         index === 0 && "left-0 z-20 min-w-28",
                       ]}
                     >
@@ -82,11 +77,11 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
               <tbody>
                 {chart.rows.map((row) => (
                   <tr class="transition-colors">
-                    <th scope="row" class="sticky left-0 z-10 border-b border-[var(--line-soft)] px-5 py-4 font-bold text-[var(--ink)]">
+                    <th scope="row" class="sticky left-0 z-10 bg-[var(--surface)] px-5 py-4 text-base font-bold text-[var(--ink)]">
                       {row[0]}
                     </th>
                     {row.slice(1).map((measurement) => (
-                      <td class="border-b border-[var(--line-soft)] px-5 py-4 tabular-nums text-[var(--ink-secondary)]">
+                      <td class="px-5 py-4 tabular-nums text-[var(--ink)]">
                         {measurement}
                       </td>
                     ))}
@@ -99,29 +94,25 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
       ))}
     </div>
 
-    <aside class="mt-6 rounded-xl border border-[var(--line)] bg-[var(--brand-light)] px-5 py-4" aria-label="Important sizing note">
-      <p class="text-sm leading-6 text-[var(--ink-secondary)]">
-        <strong class="font-bold text-[var(--ink)]">Before choosing:</strong> {SIZE_GUIDE_CUSTOMER_NOTE}
-      </p>
-    </aside>
+    <p lang="en" class="mt-6 max-w-2xl text-base leading-relaxed text-[var(--ink)]">
+      <strong class="font-bold">Before choosing:</strong> {SIZE_GUIDE_CUSTOMER_NOTE}
+    </p>
 
-    <details class="group mt-6 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)]">
-      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3.5 font-semibold text-[var(--ink)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand)] [&::-webkit-details-marker]:hidden">
+    <details class="group mt-6">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-full bg-[var(--surface-soft)] px-5 py-2.5 text-base font-semibold text-[var(--ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] [&::-webkit-details-marker]:hidden">
         <span>How to measure</span>
         <span class="text-xl font-normal text-[var(--brand)] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
       </summary>
-      <div class="border-t border-[var(--line)] px-5 py-5 text-sm leading-6 text-[var(--ink-secondary)]">
-        <p>Lay a similar well-fitting garment flat. Use a flexible tape, keep it level, and do not pull it tight.</p>
-        <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-          <div><dt class="font-bold text-[var(--ink)]">Waist</dt><dd>Measure straight across the waistband from edge to edge.</dd></div>
-          <div><dt class="font-bold text-[var(--ink)]">Bust</dt><dd>Measure across the fullest part from underarm to underarm.</dd></div>
-          <div><dt class="font-bold text-[var(--ink)]">Hip</dt><dd>Measure straight across the widest part of the garment.</dd></div>
-          <div><dt class="font-bold text-[var(--ink)]">Thigh</dt><dd>Measure across one leg just below the crotch seam.</dd></div>
-          <div><dt class="font-bold text-[var(--ink)]">Sleeve length</dt><dd>Measure from the shoulder seam to the end of the cuff.</dd></div>
-          <div><dt class="font-bold text-[var(--ink)]">Full length</dt><dd>Measure from the highest shoulder point to the bottom hem.</dd></div>
-          <div><dt class="font-bold text-[var(--ink)]">Leg opening</dt><dd>Measure straight across the opening at the bottom hem.</dd></div>
-        </dl>
-      </div>
+      <p class="mt-4 text-base leading-relaxed text-[var(--ink)]">Lay a similar, well-fitting piece flat. Use a flexible tape, keep it level, and do not pull it tight.</p>
+      <dl lang="en" class="mt-4 grid gap-x-8 gap-y-4 text-base leading-relaxed text-[var(--ink)] sm:grid-cols-2">
+        <div><dt class="font-bold">Waist</dt><dd>Measure straight across the waistband from edge to edge.</dd></div>
+        <div><dt class="font-bold">Bust</dt><dd>Measure across the fullest part from underarm to underarm.</dd></div>
+        <div><dt class="font-bold">Hip</dt><dd>Measure straight across the widest part of the piece.</dd></div>
+        <div><dt class="font-bold">Thigh</dt><dd>Measure across one leg just below the crotch seam.</dd></div>
+        <div><dt class="font-bold">Sleeve length</dt><dd>Measure from the shoulder seam to the end of the cuff.</dd></div>
+        <div><dt class="font-bold">Full length</dt><dd>Measure from the highest shoulder point to the bottom hem.</dd></div>
+        <div><dt class="font-bold">Leg opening</dt><dd>Measure straight across the opening at the bottom hem.</dd></div>
+      </dl>
     </details>
   </div>
 </section>
@@ -131,10 +122,21 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
 </script>
 
 <style>
+  /* The filled state follows aria-selected, which the tab script moves between the buttons. */
+  [data-size-guide-tab] {
+    border-color: var(--line);
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  [data-size-guide-tab]:hover {
+    border-color: var(--ink);
+  }
+
   [data-size-guide-tab][aria-selected="true"] {
-    background: var(--surface);
-    color: var(--brand);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
   }
 
   tbody tr:nth-child(odd) > * {
@@ -149,18 +151,8 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
     background: var(--brand-light);
   }
 
-  tbody tr:last-child > * {
-    border-bottom: 0;
-  }
-
   .size-table-scroll {
     scrollbar-color: var(--muted-soft) var(--surface-soft);
     scrollbar-width: thin;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-size-guide] * {
-      transition-duration: 0.01ms;
-    }
   }
 </style>

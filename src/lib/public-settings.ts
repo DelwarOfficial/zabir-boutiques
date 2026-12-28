@@ -9,6 +9,7 @@
  * it when a row is missing, and the pages render it until hydration runs.
  */
 import { formatPaisa, type Paisa } from "./money";
+import { DELIVERY_CHARGE_PAISA } from "./delivery-charges";
 
 export const PUBLIC_SETTINGS_DEFAULTS: Record<string, string> = {
   "store.name": "Zabir Boutiques",
@@ -22,10 +23,10 @@ export const PUBLIC_SETTINGS_DEFAULTS: Record<string, string> = {
   "store.social_whatsapp": "https://wa.me/8801985516000",
   announcement_message: "",
   announcement_url: "",
-  // In paisa — the unit checkout charges in (see DELIVERY_DEFAULTS in
-  // lib/checkout-pricing). The old defaults here read "70"/"150".
-  delivery_inside_dhaka_paisa: "7000",
-  delivery_outside_dhaka_paisa: "13000",
+  // In paisa, the unit checkout charges in (see DELIVERY_DEFAULTS in
+  // lib/checkout-pricing and lib/delivery-charges.ts).
+  delivery_inside_dhaka_paisa: String(DELIVERY_CHARGE_PAISA.inside),
+  delivery_outside_dhaka_paisa: String(DELIVERY_CHARGE_PAISA.outside),
 };
 
 export type PublicSettings = Record<string, string | undefined>;

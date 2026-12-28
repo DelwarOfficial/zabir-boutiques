@@ -13,6 +13,7 @@ import { collectionPhotoForSeed, photosForCollection } from "@/data/storefront-p
 import PhotoCredit from "@/components/product/PhotoCredit.astro";
 import PurchaseInfo from "@/components/product/PurchaseInfo.astro";
 import { loadPublicSettings, deliveryPaisa, type PublicSettings } from "@/lib/server/public-settings-db";
+import { DELIVERY_CHARGE_PAISA } from "@/lib/delivery-charges";
 import type { DirectCheckoutState } from "@/lib/do-client";
 import { buyObjectKey, resolveDirectCheckoutStub } from "@/lib/do-client";
 import { env } from "cloudflare:workers";
@@ -210,8 +211,8 @@ const selectedVariant = variantList.find(v => v.id === session.variantId) ?? var
 // the same loader the public settings API uses. The form shows what checkout will
 // charge; a value that looks like a units mistake is not corrected on this page.
 const settings: PublicSettings = await loadPublicSettings(env.DB);
-const INSIDE_DHAKA = deliveryPaisa(settings, 'inside', 7000);
-const OUTSIDE_DHAKA = deliveryPaisa(settings, 'outside', 13000);
+const INSIDE_DHAKA = deliveryPaisa(settings, 'inside', DELIVERY_CHARGE_PAISA.inside);
+const OUTSIDE_DHAKA = deliveryPaisa(settings, 'outside', DELIVERY_CHARGE_PAISA.outside);
 // When a collection photo stands in for the product, the rest of that collection is
 // shown further down, starting after it, so no photo repeats on the page.
 const morePhotos = collectionPhoto ? photosForCollection(collectionPhoto.category).slice(1) : [];
@@ -317,6 +318,29 @@ const pageDescription = `${product.name} at Zabir Boutiques, Wari, Dhaka. Order 
       )}
     </div>
   </article>
+
+  <!-- What the owner confirmed about ordering here: cash on delivery, a size
+       exchange, and a confirmation by phone or WhatsApp. Delivery times were
+       never confirmed, so they are not named. -->
+  <section aria-labelledby="order-questions-title" class="mt-12 md:mt-16">
+    <div data-reveal-group>
+      <h2 id="order-questions-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Good to know</h2>
+    </div>
+    <dl lang="en" data-reveal-group class="mt-6 grid gap-6 md:grid-cols-3">
+      <div data-reveal>
+        <dt class="text-base font-bold text-[var(--ink)]">How do I pay?</dt>
+        <dd class="mt-1 text-base leading-relaxed text-[var(--ink)]">Cash on delivery. You pay when the parcel reaches you.</dd>
+      </div>
+      <div data-reveal>
+        <dt class="text-base font-bold text-[var(--ink)]">What if the size is not right?</dt>
+        <dd class="mt-1 text-base leading-relaxed text-[var(--ink)]">We exchange it. Please keep the piece undamaged.</dd>
+      </div>
+      <div data-reveal>
+        <dt class="text-base font-bold text-[var(--ink)]">How is the order confirmed?</dt>
+        <dd class="mt-1 text-base leading-relaxed text-[var(--ink)]">After you order, we call or message you on WhatsApp to confirm it.</dd>
+      </div>
+    </dl>
+  </section>
 
   <PhotoCredit />
 </RootLayout>

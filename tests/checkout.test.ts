@@ -199,7 +199,7 @@ describe('calculateDeliveryPaisa — server-side', () => {
   it('uses the outside-Dhaka default when settings absent', async () => {
     const db = makeDb(() => []);
     const delivery = await calculateDeliveryPaisa(db, 'Chittagong', 10000);
-    expect(delivery).toBe(13000);
+    expect(delivery).toBe(12000);
   });
 
   it('reads an integer-paisa rate from site_settings when present', async () => {
@@ -213,7 +213,7 @@ describe('calculateDeliveryPaisa — server-side', () => {
   it('ignores invalid site_settings values and falls back to default', async () => {
     const db = makeDb(() => [{ value: 'not-a-number' }]);
     const delivery = await calculateDeliveryPaisa(db, 'Chittagong', 10000);
-    expect(delivery).toBe(13000);
+    expect(delivery).toBe(12000);
   });
 });
 

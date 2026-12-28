@@ -31,9 +31,11 @@ describe('checkout speaks plain English and keeps what the tests already hold', 
 
   it('never prints a delivery charge or a delivery promise of its own', () => {
     expect(island).not.toMatch(/৳\s?\d|In-store pickup|Inside Dhaka ৳|A\.K Famous/);
-    // The success screen says what the system does: the receipt email.
+    // The success screen says what happens: the receipt email, and the shop's
+    // confirmed practice of confirming an order by phone or WhatsApp. Never an SMS promise.
     expect(island).toContain('on its way to your email');
-    expect(island).not.toMatch(/confirmation by (SMS|WhatsApp)/);
+    expect(island).toContain('call or message you on WhatsApp to confirm');
+    expect(island).not.toMatch(/by SMS|SMS confirmation/);
   });
 
   it('keeps every string and expression the checkout tests are written against', () => {

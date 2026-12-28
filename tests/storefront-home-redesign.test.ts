@@ -14,7 +14,7 @@ const shell = (file: string) => read(`src/components/shell/${file}`);
 describe('store settings have one source', () => {
   it('exposes delivery defaults in paisa, the unit checkout charges in', () => {
     expect(Number(PUBLIC_SETTINGS_DEFAULTS['delivery_inside_dhaka_paisa'])).toBe(7000);
-    expect(Number(PUBLIC_SETTINGS_DEFAULTS['delivery_outside_dhaka_paisa'])).toBe(13000);
+    expect(Number(PUBLIC_SETTINGS_DEFAULTS['delivery_outside_dhaka_paisa'])).toBe(12000);
     expect(read('src/lib/server/public-settings-db.ts')).toContain('PUBLIC_SETTINGS_DEFAULTS');
   });
 
@@ -39,11 +39,11 @@ describe('delivery note', () => {
     expect(whatsappHref('hello')).toBeNull();
   });
 
-  const settings = { delivery_inside_dhaka_paisa: '7000', delivery_outside_dhaka_paisa: '13000' };
+  const settings = { delivery_inside_dhaka_paisa: '7000', delivery_outside_dhaka_paisa: '12000' };
 
   it('states the real charge for each zone from settings', () => {
     expect(deliveryNote(settings, 'inside')).toBe('Delivery within Dhaka ৳70');
-    expect(deliveryNote(settings, 'outside')).toBe('Delivery outside Dhaka ৳130');
+    expect(deliveryNote(settings, 'outside')).toBe('Delivery outside Dhaka ৳120');
   });
 
   it('reads free delivery as free', () => {
@@ -88,9 +88,11 @@ describe('delivery note', () => {
 });
 
 describe('home makes no claim it cannot verify', () => {
-  it('drops the follower count and icon trust cards', () => {
+  it('shows the follower count the owner confirmed, and no icon trust cards', () => {
     const home = read('src/pages/index.astro');
-    expect(home).not.toMatch(/695K|followers|Facebook followers/i);
+    // Owner, 2026-12-28: the 695K+ follower count is real.
+    expect(home).toContain('695K+ followers');
+    expect(home).not.toMatch(/Daily arrivals/i);
     expect(home).not.toMatch(/shine-card/);
   });
 });

@@ -55,7 +55,7 @@ describe('cart: the delivery charge comes from the store settings', () => {
     expect(deliveryPaisa({ delivery_inside_dhaka_paisa: '7000' }, 'inside', 1)).toBe(7000);
     expect(deliveryPaisa({ delivery_outside_dhaka_paisa: '150' }, 'outside', 1)).toBe(150);
     expect(deliveryPaisa({ delivery_inside_dhaka_paisa: '' }, 'inside', 7000)).toBe(7000);
-    expect(deliveryPaisa({}, 'outside', 13000)).toBe(13000);
+    expect(deliveryPaisa({}, 'outside', 12000)).toBe(12000);
     // One function serves the server pages and the browser.
     expect(fromServerModule).toBe(deliveryPaisa);
   });

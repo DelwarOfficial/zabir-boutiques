@@ -7,6 +7,7 @@
  * Money is always INTEGER paisa. No floating point.
  */
 import { assertPaisa, multiplyPaisa, addPaisa, type Paisa } from './money';
+import { DELIVERY_CHARGE_PAISA } from './delivery-charges';
 
 export type CheckoutCartItem = {
   variantId: string;
@@ -308,9 +309,10 @@ export function assertNoClientMoneyTrust(
   })();
 }
 
+// The owner's charges (lib/delivery-charges.ts): ৳70 inside Dhaka, ৳120 outside.
 const DELIVERY_DEFAULTS = {
-  insideDhakaPaisa: 7000,
-  outsideDhakaPaisa: 13000
+  insideDhakaPaisa: DELIVERY_CHARGE_PAISA.inside,
+  outsideDhakaPaisa: DELIVERY_CHARGE_PAISA.outside
 } as const;
 
 const DHAKA_CITY_HINTS = [

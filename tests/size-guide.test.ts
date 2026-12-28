@@ -82,6 +82,24 @@ describe("size guide Astro contract", () => {
     expect(component).not.toMatch(/\son[a-z]+=/i);
     expect(component).not.toMatch(/\sstyle=/i);
   });
+
+  it("fills whichever tab aria-selected names, so the filled state follows the chart the shopper chose", () => {
+    const component = read("src/components/product/SizeGuide.astro");
+    expect(component).toMatch(/\[data-size-guide-tab\]\[aria-selected="true"\]/);
+    // A filled state written on the button itself would stay on the first chart after a switch.
+    expect(component).not.toMatch(/<button[^>]*bg-\[var\(--ink\)\]/);
+  });
+
+  it("is written like the rest of the storefront: no eyebrow, no outlined note box, no hairline rules", () => {
+    // The owner confirmed on 2026-12-28 that these are the shop's own measurements, and the
+    // product page and the footer now link here, so the page is held to the same standard.
+    const component = read("src/components/product/SizeGuide.astro");
+    expect(component).not.toMatch(/eyebrow|<aside|border-b|uppercase|backdrop-blur|shadow/);
+    expect(component).toContain("How to measure");
+    // Six columns cannot fit a phone screen at the smallest allowed type size, so the table
+    // scrolls inside its own region and the page says so, only where the table actually scrolls.
+    expect(component).toMatch(/class="[^"]*md:hidden">Swipe the table sideways to see every column\.<\/p>/);
+  });
 });
 
 describe("size guide tab enhancement", () => {

@@ -99,6 +99,9 @@ const breadcrumbJsonLd = JSON.stringify({
         {showVariant && <span data-pdp-variant lang="en" class="text-base font-semibold text-[var(--ink-secondary)]">{product.variantLabel}</span>}
       </div>
       <p data-pdp-stock lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink)]">{stockText}</p>
+      <p class="mt-2 text-[13px]">
+        <a href="/size-guide" class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">Size guide</a>
+      </p>
 
       {isDemo && (
         <p lang="en" class="mt-5 text-xl leading-relaxed text-[var(--ink)]">This is a demo product, for viewing only. It cannot be ordered.</p>

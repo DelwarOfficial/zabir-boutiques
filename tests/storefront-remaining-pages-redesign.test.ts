@@ -48,6 +48,12 @@ describe('about the shop', () => {
     expect(about).toContain('<PurchaseInfo settings={settings} />');
   });
 
+  it('offers the size exchange the owner confirmed, without inventing terms', () => {
+    // Owner, 2026-12-28: a wrong size is exchanged if the piece comes back undamaged.
+    expect(returns).toContain('We exchange');
+    expect(returns).not.toMatch(/days|refund|percentage/);
+  });
+
   it('shows real photographs of the shop', () => {
     expect(about).toContain('photosForCollection(');
     expect(about).not.toMatch(/stock|placeholder|unsplash/i);
