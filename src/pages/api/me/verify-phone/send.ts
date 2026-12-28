@@ -6,6 +6,7 @@
 import type { APIContext } from 'astro';
 import { getEnv } from '../../../../lib/env';
 import { sendPhoneOtp } from '../../../../lib/phone-verification';
+import { deliverPhoneOtpSms, getSmsProviderConfig, type SmsProviderConfig } from '../../../../lib/sms-provider';
 
 export async function POST(context: APIContext): Promise<Response> {
   const env = getEnv(context);
@@ -28,7 +29,13 @@ export async function POST(context: APIContext): Promise<Response> {
   const host = new URL(context.request.url).hostname;
   const isLocalHost = host === 'localhost' || host === '127.0.0.1' || host === '::1';
   const allowDevCode = isLocalHost && (env as unknown as { ALLOW_DEV_PHONE_OTP?: string }).ALLOW_DEV_PHONE_OTP === '1';
-  const result = await sendPhoneOtp(env.DB, body.phone, { allowDevCode });
+  // RT-09 phase 9: when SMS_API_URL + SMS_API_KEY are configured, real SMS
+  // delivery is used. Unconfigured keeps the 503 fail-closed behavior; a
+  // configured-but-failing gateway surfaces as INTERNAL_ERROR (the OTP row
+  // is invalidated by sendPhoneOtp so the undelivered code cannot be guessed).
+  const smsConfig: SmsProviderConfig | null = getSmsProviderConfig(env as unknown as Record<string, string>);
+  const deliver = smsConfig ? (phone: string, code: string) => deliverPhoneOtpSms(smsConfig, phone, code) : undefined;
+  const result = await sendPhoneOtp(env.DB, body.phone, { allowDevCode, deliver });
   if (!result.ok) {
     const status = result.code === 'INVALID_PHONE' ? 400 : result.code === 'RATE_LIMITED' ? 429 : result.code === 'PROVIDER_NOT_CONFIGURED' ? 503 : 500;
     return Response.json({ ok: false, code: result.code }, { status });

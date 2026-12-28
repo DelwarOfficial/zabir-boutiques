@@ -493,6 +493,15 @@ export default defineConfig((ctx) => {
 						TURNSTILE_SITE_KEY: bindings.text("0x4AAAAAADoo-u5k0v_ErzCi"),
 						TURNSTILE_HOSTNAMES: bindings.text("zabirboutiques.com,www.zabirboutiques.com"),
 						EMAIL_PROVIDER: bindings.text("resend"),
+						// RT-09: SMS OTP delivery. The gateway stays INACTIVE until the
+						// owner sets a real URL; verify-phone/send then keeps failing
+						// closed with 503 PROVIDER_NOT_CONFIGURED. To activate: set
+						// SMS_API_URL to a gateway endpoint containing {phone}/{code}
+						// placeholders and run `npx wrangler secret put SMS_API_KEY`.
+						// Optional: SMS_API_AUTH_HEADER (default Authorization),
+						// SMS_API_AUTH_SCHEME (default Bearer, "" = raw key),
+						// SMS_API_MESSAGE_TEMPLATE ({code}).
+						SMS_API_URL: bindings.text(""),
 						UDDOKTAPAY_BASE_URL: bindings.text("https://zabir.paymently.io"),
 						SSLCOMMERZ_ENABLED: bindings.text("false"),
 						ANALYTICS: bindings.analyticsEngineDataset({
