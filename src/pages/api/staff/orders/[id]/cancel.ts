@@ -66,10 +66,13 @@ export async function POST(context: APIContext): Promise<Response> {
     .first<{ id: string; status: string; payment_status: string; advance_paisa: number }>();
   if (!order) return Response.json({ ok: false, code: 'ORDER_NOT_FOUND' }, { status: 404 });
 
-  if (order.status === 'cancelled') {
+  // RT-05: a sweeper/fraud-cancelled partially_paid order still holds a
+  // captured advance — fall through so the refund path below can run.
+  const stillOwed = order.status === 'cancelled' && order.payment_status === 'partially_paid' && order.advance_paisa > 0;
+  if (order.status === 'cancelled' && !stillOwed) {
     return Response.json({ ok: true, status: 'cancelled', alreadyCancelled: true });
   }
-  if (!canTransition(order.status as OrderStatus, 'cancelled')) {
+  if (!stillOwed && !canTransition(order.status as OrderStatus, 'cancelled')) {
     return Response.json({ ok: false, code: 'INVALID_TRANSITION', error: `Cannot cancel from ${order.status}.`, status: order.status }, { status: 409 });
   }
 

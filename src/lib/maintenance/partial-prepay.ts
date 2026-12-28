@@ -89,9 +89,12 @@ export async function sweepStalePartialPrepayOrders(db: D1Database): Promise<{ c
     if (firstVariant) {
       await db.prepare(
         `INSERT INTO low_stock_alerts (id, variant_id, message, created_at)
-         VALUES (?1, ?2, 'partial_prepay order auto-cancelled after 24h. Customer follow-up required.', ?3)`
+         VALUES (?1, ?2, 'partial_prepay order auto-cancelled after 24h. Advance refund required via staff cancel.', ?3)`
       ).bind(crypto.randomUUID(), firstVariant, now).run();
     }
+    // Note: the captured advance is NOT refunded here (no provider call in
+    // cron context); staff refund it via POST /api/staff/orders/[id]/cancel,
+    // which now accepts already-cancelled partially_paid orders.
 
     cancelledOrders += 1;
   }

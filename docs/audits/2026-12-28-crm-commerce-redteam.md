@@ -609,3 +609,25 @@ Performed only unauthenticated GET/header checks; no orders, payments, messages,
 3. Confirm `ALLOW_DEV_PHONE_OTP` is unset everywhere, then either integrate real OTP delivery or disable OTP-dependent features (RT-09).
 
 **Approval/access needed before fixes:** approval to modify payment/inventory state machines and run Miniflare integration tests; production config confirmation for Turnstile/OTP flags (no secrets in the report); provider sandbox or fake-provider fixtures for UddoktaPay/FraudBD/SMS; a safe staff test account for runtime RBAC checks; and explicit approval before any production data repair/backfill.
+
+## 13. Remediation status (phasewise fixes, branch `fix/redteam-phasewise`)
+
+| Phase | Commits | RT items addressed | State |
+|---|---|---|---|
+| 0 Containment | `6105c5a` | RT-06 (public `in_store` rejected), RT-04 window bind order, RT-09 fail-closed OTP (503 in prod; dev code localhost-only) | Fixed + tests |
+| 1 Money/stock | `4d69a06` | RT-01 claim-first verified payment, RT-02 deduct-failure exception, RT-03 verified staff confirm, RT-05 partial-prepay refund selection (cancel + returns) | Fixed + tests |
+| 2 Catalog | `ac666c8` | RT-07 real variants API (mock generator deleted), RT-08 snapshot fail-closed + sold-inclusive availability + prod-no-fallback | Fixed + tests |
+| 3 CRM/security | `d1b2bb6` | RT-13 all-channel CRM upsert, RT-14 consent projection (+migration 0075), RT-16 notes URL, RT-17 deletion coverage, RT-10 reviews textContent, RT-29 email escape/order number, RT-31 tracking form + callback banner, RT-33 analytics env, RT-12 backup manifest/fail-on-skip/honest verify, RT-11 static CSP `_headers`, RT-27 rate-limit coverage, RT-28 Turnstile fail-closed, RT-34/35 tap targets + strokeWidth | Fixed + tests |
+| 4 Platform | `e7ae4d5` | RT-18 payload-bound idempotency + TTL alignment (+migration 0076), RT-19 staff-create idempotency, RT-20 payments/create persist-first + metadata binding, RT-21 buy-now resolved method, RT-22 DO sync swallow, RT-23 coupon release compensation, RT-24 coupon IP key, RT-25 cart contact wiring, RT-26 fraud consumer verified helper, RT-30 POS aggregate precheck, RT-32 ledger-aware migration runner | Fixed + tests |
+| 5 Close-out | this commit | RT-05 already-cancelled partially_paid refund path via staff cancel | Fixed + test |
+
+**Deferred / residual (explicit):**
+
+- **RT-15 dependencies:** attempted Astro 7.5.3 + adapter 15.0.0 pair — adapter 15 requires migrating `wrangler.jsonc` to `cloudflare.config.ts` (platform config migration), and Astro 7.4.7 breaks adapter 14.2.0 exports. Changes were reverted; build restored on Astro 7.2.0/adapter 14.2.0. Critical advisories remain until the adapter/config migration is done as its own project.
+- **RT-09 provider:** OTP now fails closed (503) in production instead of pretending delivery. Real SMS integration still needs a provider + credentials.
+- **RT-12 restore execution:** backup now fails on skipped tables and verification honestly reports failure, but the weekly drill still counts dump comments rather than executing a restore into scratch D1.
+- **RT-30 no-DO fallback:** POS duplicate-line aggregate precheck fixed; the no-DO deduct path still does not verify per-line changes (production binds the DO).
+- **RT-27 atomicity:** rate-limit coverage added; KV counters remain read-modify-write (concurrent bursts can exceed nominal limits).
+- **RT-08 operations:** production deploys must set `CF_ACCOUNT_ID`/`CF_D1_DATABASE_ID`/`CF_D1_READ_TOKEN` (or the build now fails by design) and apply migrations 0075/0076 before deploying this branch.
+
+**Final verification (this branch):** full Vitest suite, `tsc --noEmit`, `build:skip-snapshots`, fresh SQLite migration replay including 0075/0076, and a local browser smoke (PDP has no fabricated Emerald variant; tracking callback banner + order prefill work). Authenticated staff runtime, live providers, production D1/DO/Queue state, and Lighthouse remain unverified. No push/deploy was performed.

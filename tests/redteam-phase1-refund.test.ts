@@ -51,7 +51,7 @@ class SqlD1 {
   }
 }
 
-function fixture(paymentStatus: string, orderPaymentStatus: string) {
+function fixture(paymentStatus: string, orderPaymentStatus: string, orderStatus = 'pending_review') {
   const db = new SqlD1();
   db.sqlite.exec(`
     CREATE TABLE orders (id TEXT PRIMARY KEY, status TEXT, payment_status TEXT, advance_paisa INTEGER, updated_at TEXT);
@@ -60,7 +60,7 @@ function fixture(paymentStatus: string, orderPaymentStatus: string) {
     CREATE TABLE order_status_history (id TEXT PRIMARY KEY, order_id TEXT, from_status TEXT, to_status TEXT, changed_by TEXT, note TEXT, created_at TEXT);
     CREATE TABLE audit_log (id TEXT PRIMARY KEY, actor_staff_id TEXT, actor_role TEXT, action TEXT, entity_type TEXT, entity_id TEXT, metadata_json TEXT, ip_address TEXT, user_agent TEXT, created_at TEXT, previous_hash TEXT, chain_hash TEXT);
     CREATE TABLE stock_reservations (id TEXT PRIMARY KEY, order_id TEXT, variant_id TEXT, quantity INTEGER, status TEXT);
-    INSERT INTO orders VALUES ('o1','pending_review','${orderPaymentStatus}',5000,NULL);
+    INSERT INTO orders VALUES ('o1','${orderStatus}','${orderPaymentStatus}',5000,NULL);
     INSERT INTO payments VALUES ('p1','o1','inv1','${paymentStatus}','tx-1','bkash',5000,0,NULL,'2026-01-01');
   `);
   return db;
@@ -80,6 +80,14 @@ async function callCancel(db: SqlD1) {
 }
 
 describe('Phase 1 partial-prepay refund selection', () => {
+  it('staff cancel refunds the advance of an already-cancelled (sweeper) partially_paid order', async () => {
+    const db = fixture('partially_paid', 'partially_paid', 'cancelled');
+    const res = await callCancel(db);
+    const body = await res.json();
+    expect(body).toMatchObject({ ok: true, refund_paisa: 5000 });
+    const order = db.sqlite.prepare('SELECT status,payment_status FROM orders').get() as any;
+    expect(order).toMatchObject({ status: 'cancelled', payment_status: 'refunded' });
+  });
   it('staff cancel refunds a partially_paid advance', async () => {
     const db = fixture('partially_paid', 'partially_paid');
     const res = await callCancel(db);
