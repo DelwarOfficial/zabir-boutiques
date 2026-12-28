@@ -10,6 +10,10 @@ import { calculateDeliveryPaisa } from '../src/lib/checkout-pricing';
  * and ৳120 outside. Money is counted in integer paisa, so they are 7000 and
  * 12000 in the database and the code. Migration 0037 once seeded 70 and 150
  * under the keys named "_paisa", which the server read as under one taka.
+ *
+ * The runner does not record V8 migrations in schema_migrations, so it applies
+ * migration 0079 on every run. The migration is therefore written to be safe
+ * to repeat: it corrects the two seeded mistakes and nothing else.
  */
 const read = (path: string) => readFileSync(path, 'utf8');
 const MIGRATION = read('db/migrations/0079_delivery_charges.sql');
@@ -86,14 +90,25 @@ describe('migration 0079', () => {
     expect(values(db)).toEqual({ inside: '7000', outside: '12000' });
   });
 
-  it('sets both keys even where a staff member had typed another number', () => {
-    // The owner confirmed both charges, so both are set to those numbers.
+  it('leaves a charge that is not the old seed, so a change made later in the settings panel survives', () => {
+    // V8 migrations are not written to schema_migrations, so the runner applies this file on
+    // every run. A value that is not one of the two seeded mistakes is a decision somebody
+    // made, and it is kept.
     const db = new DatabaseSync(':memory:');
     db.exec(SCHEMA);
     db.exec(SEED_0037);
     db.exec(`UPDATE site_settings SET value = '9000' WHERE key = '${OUTSIDE}'`);
     db.exec(MIGRATION);
-    expect(values(db)).toEqual({ inside: '7000', outside: '12000' });
+    expect(values(db)).toEqual({ inside: '7000', outside: '9000' });
+  });
+
+  it('changes a value only once: after a later edit, running it again keeps the edit', () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(SCHEMA);
+    db.exec(MIGRATION);
+    db.exec(`UPDATE site_settings SET value = '8000' WHERE key = '${INSIDE}'`);
+    db.exec(MIGRATION);
+    expect(values(db)).toEqual({ inside: '8000', outside: '12000' });
   });
 
   it('only touches the two delivery keys', () => {
