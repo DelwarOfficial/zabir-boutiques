@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
 import { applyOutOfStockUpdate, readCartSessionId } from "../lib/cart-store";
 import { addPaisa, formatPaisa, type Paisa } from "../lib/money";
+import { calculateVatPaisa } from "../lib/vat";
 import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
 import { normalizeEmail } from "../lib/email-address";
 
@@ -32,7 +33,7 @@ const STEPS: Array<{ id: Step; label: string; icon: typeof User }> = [
   { id: 3, label: "Review", icon: Package },
 ];
 
-export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhakaPaisa }: { turnstileSiteKey?: string; insideDhakaPaisa?: number; outsideDhakaPaisa?: number }) {
+export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhakaPaisa, vatRatePercent }: { turnstileSiteKey?: string; insideDhakaPaisa?: number; outsideDhakaPaisa?: number; vatRatePercent?: number }) {
   const cart = useLocalCart();
   const [isPending, startTransition] = useTransition();
   const [name, setName] = useState("");
@@ -122,7 +123,11 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   // not accept a charge without a real email.
   const normalizedEmail = useMemo(() => normalizeEmail(email), [email]);
   const shippingPaisa = shippingCosts[zone];
-  const totalPaisa = Math.max(0, addPaisa([cart.subtotalPaisa, shippingPaisa]) - couponDiscount);
+  // Server parity: /api/checkout computes VAT from the same canonical function
+  // over the same taxable base (subtotal), so the displayed total matches the
+  // authoritative charge.
+  const vatPaisa = calculateVatPaisa(cart.subtotalPaisa, vatRatePercent ?? 0);
+  const totalPaisa = Math.max(0, addPaisa([cart.subtotalPaisa, shippingPaisa, vatPaisa]) - couponDiscount);
   const totalQuantity = cart.items.reduce((sum, i) => sum + i.quantity, 0);
   const prepaymentRequired = totalQuantity > 2 && paymentMethod === "cod";
   const advancePaisa = prepaymentRequired ? ((totalPaisa + 1) >> 1) : 0;
@@ -523,6 +528,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           <div className="mt-4 space-y-1.5 border-t border-[var(--line)] pt-3 text-sm tabular">
             <div className="flex justify-between gap-3"><span className="text-[var(--muted)]">Subtotal</span><strong>{formatPaisa(cart.subtotalPaisa)}</strong></div>
             <div className="flex justify-between gap-3"><span className="text-[var(--muted)]">Shipping</span><strong>{formatPaisa(shippingPaisa)}</strong></div>
+            {vatPaisa > 0 && (
+              <div className="flex justify-between gap-3"><span className="text-[var(--muted)]">VAT ({vatRatePercent}%)</span><strong>{formatPaisa(vatPaisa)}</strong></div>
+            )}
             {couponDiscount > 0 && (
               <div className="flex justify-between gap-3 text-[var(--success)] font-semibold">
                 <span>Discount ({couponCode})</span>
