@@ -92,6 +92,32 @@ function collectInlineScriptHashes(root) {
 // character right after `=`.
 const STYLE_ATTR_RE = /\sstyle=(?:"([^"]*)"|'([^']*)')/g;
 
+// Matches an inline <style is:inline> block (review finding 11): Astro serves
+// these bytes verbatim, so the browser can hash the inner content — without
+// this, pages like /buy-now lose their entire stylesheet in production.
+const STYLE_BLOCK_RE = /<style\b[^>]*\bis:inline\b[^>]*>([\s\S]*?)<\/style>/gi;
+
+export function collectInlineStyleBlockHashes(root) {
+  if (!existsSync(root)) return [];
+  const hashes = [];
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    const p = join(root, entry.name);
+    if (entry.isDirectory()) {
+      hashes.push(...collectInlineStyleBlockHashes(p));
+    } else if (extname(entry.name) === ".astro") {
+      const source = readFileSync(p, "utf8");
+      STYLE_BLOCK_RE.lastIndex = 0;
+      let match;
+      while ((match = STYLE_BLOCK_RE.exec(source)) !== null) {
+        const body = match[1].trim();
+        if (!body) continue;
+        hashes.push(sha256Base64(Buffer.from(body, "utf8")));
+      }
+    }
+  }
+  return hashes;
+}
+
 export function collectStyleAttrHashes(root) {
   if (!existsSync(root)) return [];
   const hashes = [];
@@ -134,6 +160,9 @@ function buildStyleHashes() {
   const hashes = new Set();
   for (const dir of SOURCE_DIRS) {
     for (const h of collectStyleAttrHashes(dir)) {
+      hashes.add(h);
+    }
+    for (const h of collectInlineStyleBlockHashes(dir)) {
       hashes.add(h);
     }
   }

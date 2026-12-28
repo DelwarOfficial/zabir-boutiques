@@ -619,7 +619,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                 </div>
               ) : null}
 
-              <div className="flex justify-end gap-2">
+              <div className="sticky bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex justify-end gap-2 border-t border-[var(--border-storefront)] bg-[var(--bg-storefront)]/95 px-4 py-3 backdrop-blur-sm sm:mx-0 sm:rounded-xl sm:border sm:px-4 md:static md:border-0 md:bg-transparent md:backdrop-blur-none">
                 <button
                   type="submit"
                   disabled={!canSubmit}

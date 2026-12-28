@@ -18,6 +18,13 @@ describe('mobile sheets + sticky CTAs (Phase 2)', () => {
     expect(pdp).toContain('sticky-cta');
   });
 
+  it('CSP plugin hashes inline <style is:inline> blocks (review finding 11)', () => {
+    const plugin = readFileSync('scripts/csp-hashes-plugin.mjs', 'utf8');
+    expect(plugin).toContain('STYLE_BLOCK_RE');
+    expect(plugin).toContain('collectInlineStyleBlockHashes');
+    expect(plugin).toMatch(/buildStyleHashes[\s\S]*collectInlineStyleBlockHashes/);
+  });
+
   it('cart drawer keeps a11y: dialog role, focus trap, Esc close', () => {
     expect(drawer).toContain('role="dialog"');
     expect(drawer).toMatch(/Escape/);
