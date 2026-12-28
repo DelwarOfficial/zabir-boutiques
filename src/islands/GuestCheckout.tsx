@@ -9,7 +9,6 @@ import { calculateVatPaisa } from "../lib/vat";
 import { trackFunnel } from "../lib/funnel-client";
 import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
 import { normalizeEmail } from "../lib/email-address";
-import { trackFunnel } from "../lib/funnel-client";
 
 type DeliveryZone = "inside_dhaka" | "outside_dhaka";
 type PaymentMethod = "cod" | "uddoktapay";
@@ -62,12 +61,12 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ phone: expressPhone }),
       });
-      const data = await res.json().catch(() => ({} as any));
-      if (data.ok) {
+      const data = (await res.json().catch(() => null)) as null | { ok?: boolean; dev_code?: string; code?: string };
+      if (data?.ok) {
         setExpressState({ type: "code" });
         if (data.dev_code) setExpressCode(String(data.dev_code));
       } else {
-        setExpressState({ type: "error", message: data.code === 'RATE_LIMITED' ? 'Too many attempts — try in a few minutes.' : 'Could not send the code.' });
+        setExpressState({ type: "error", message: data?.code === 'RATE_LIMITED' ? 'Too many attempts — try in a few minutes.' : 'Could not send the code.' });
       }
     } catch {
       setExpressState({ type: "error", message: 'Network problem — try again.' });
