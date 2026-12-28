@@ -42,6 +42,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [removedNotice, setRemovedNotice] = useState<string | null>(null);
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [consentSaving, setConsentSaving] = useState(false);
+  const [consentState, setConsentState] = useState<{ type: "idle" | "saved" }>({ type: "idle" });
 
   // Server-cart reconciliation on mount [design F2/F3/F7]: the CartDO is the
   // order-ready source; remove unorderable rows (enrichItems 'Unknown'),
@@ -297,6 +300,39 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         <p className="mt-2 text-sm text-[var(--muted)]">Your order number is</p>
         <p className="mt-1 font-mono text-xl font-bold text-[var(--brand)] tracking-wider">{status.orderNumber}</p>
         <p className="mt-4 text-sm text-[var(--muted)]">We've kept your cart empty. A confirmation will reach you via SMS/WhatsApp shortly.</p>
+
+        {consentState.type === "idle" ? (
+          <div className="mt-6 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left">
+            <label className="flex items-start gap-2 text-sm font-semibold">
+              <input type="checkbox" checked={consentChecked} onChange={(e) => setConsentChecked(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--brand)]" />
+              <span>Save my number for new arrivals &amp; offers (WhatsApp/SMS). You can ask us to remove it anytime.</span>
+            </label>
+            <button
+              type="button"
+              disabled={!consentChecked || consentSaving}
+              onClick={async () => {
+                setConsentSaving(true);
+                try {
+                  const res = await fetch("/api/me/consent", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ phone, order_number: status.orderNumber, granted: true }),
+                  });
+                  setConsentState(res.ok ? { type: "saved" } : { type: "idle" });
+                } catch {
+                  setConsentState({ type: "idle" });
+                } finally {
+                  setConsentSaving(false);
+                }
+              }}
+              className="press mt-3 inline-flex h-10 items-center rounded-full bg-[var(--brand)] px-5 text-xs font-bold text-white disabled:opacity-40"
+            >
+              {consentSaving ? "Saving…" : "Yes, save my number"}
+            </button>
+          </div>
+        ) : (
+          <p className="mt-4 text-xs font-bold text-[var(--success)]">✓ Saved — you'll hear about new arrivals first.</p>
+        )}
         <div className="mt-8 flex flex-col sm:flex-row gap-2 justify-center">
           <a href={`/order-track?number=${status.orderNumber}`} className="press inline-flex items-center justify-center gap-2 rounded-full bg-[var(--brand)] text-white px-6 h-12 text-sm font-bold">
             Track this order <ArrowRight className="h-4 w-4" />

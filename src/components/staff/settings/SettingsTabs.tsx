@@ -165,6 +165,30 @@ export const SettingsTabs: React.FC<SettingsTabsProps> = ({ role }) => {
               </div>
 
               <div className="space-y-1">
+                <label className="text-sm font-medium">Announcement Message (top bar; empty = hidden)</label>
+                <input
+                  type="text"
+                  value={settings['announcement_message'] || ''}
+                  onChange={(e) => setSettings({ ...settings, 'announcement_message': e.target.value })}
+                  onBlur={(e) => handleUpdate('announcement_message', e.target.value)}
+                  className={inputWideClass}
+                />
+                {saving === 'announcement_message' && <span className={savingClass}>Saving...</span>}
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-sm font-medium">Announcement Link (optional)</label>
+                <input
+                  type="url"
+                  value={settings['announcement_url'] || ''}
+                  onChange={(e) => setSettings({ ...settings, 'announcement_url': e.target.value })}
+                  onBlur={(e) => handleUpdate('announcement_url', e.target.value)}
+                  className={inputWideClass}
+                />
+                {saving === 'announcement_url' && <span className={savingClass}>Saving...</span>}
+              </div>
+
+              <div className="space-y-1">
                 <label className="text-sm font-medium">Store Phone</label>
                 <input
                   type="text"

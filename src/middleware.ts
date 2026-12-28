@@ -39,6 +39,7 @@ const RATE_LIMITS: Array<{ pattern: RegExp; limit: number; windowSeconds: number
   // limit — a real page fires this a handful of times per load (one per
   // Core Web Vitals metric), not dozens.
   { pattern: /^\/api\/analytics\/vitals$/, limit: 60, windowSeconds: 60 },
+  { pattern: /^\/api\/me\/consent$/, limit: 10, windowSeconds: 60 },
 ];
 
 export const onRequest: MiddlewareHandler = async (context, next) => {

@@ -10,6 +10,8 @@ const PUBLIC_KEYS = [
   'store.social_facebook',
   'store.social_instagram',
   'store.social_whatsapp',
+  'announcement_message',
+  'announcement_url',
   'delivery_inside_dhaka_paisa',
   'delivery_outside_dhaka_paisa',
 ] as const;
@@ -23,6 +25,8 @@ const DEFAULTS: Record<string, string> = {
   'store.social_facebook': 'https://facebook.com/zabirboutiques',
   'store.social_instagram': 'https://instagram.com/zabirboutiques',
   'store.social_whatsapp': 'https://wa.me/8801985516000',
+  'announcement_message': '',
+  'announcement_url': '',
   'delivery_inside_dhaka_paisa': '70',
   'delivery_outside_dhaka_paisa': '150',
 };
