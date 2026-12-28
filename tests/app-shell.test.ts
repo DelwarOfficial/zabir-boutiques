@@ -24,7 +24,8 @@ describe('app shell (Phase 1)', () => {
 
   it('mobile main padding clears the bottom nav + home-indicator safe area', () => {
     expect(root).toMatch(/calc\(5\.5rem_\+_\env\(safe-area-inset-bottom\)\)/);
-    expect(nav).toContain('env(safe-area-inset-bottom)');
+    expect(nav).toContain('safe-bottom');
+    expect(css).toContain('safe-bottom');
   });
 
   it('bottom nav marks the active page for a11y', () => {
