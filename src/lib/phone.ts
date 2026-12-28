@@ -46,7 +46,7 @@ export function normalizeBangladeshPhone(input: string): PhoneNormalizeResult {
 
 export function phoneHelperText(input: string) {
   const result = normalizeBangladeshPhone(input);
-  if (!input.trim()) return 'Example: 017XXXXXXXX';
-  if (result.ok) return `Valid number: ${result.phone}`;
-  return 'Use 013-019 Bangladeshi mobile numbers only.';
+  if (!input.trim()) return 'উদাহরণ: 017XXXXXXXX';
+  if (result.ok) return `সঠিক নম্বর: ${result.phone}`;
+  return 'শুধু 013 থেকে 019 দিয়ে শুরু হওয়া বাংলাদেশি মোবাইল নম্বর চলবে।';
 }

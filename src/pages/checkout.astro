@@ -1,33 +1,41 @@
 ---
 import RootLayout from "@/layouts/RootLayout.astro";
 import CheckoutSkeleton from "@/components/checkout/CheckoutSkeleton.astro";
+import PurchaseInfo from "@/components/product/PurchaseInfo.astro";
+import OtherCollections from "@/components/product/OtherCollections.astro";
 import { GuestCheckout } from "@/islands/GuestCheckout";
+import { PUBLIC_SETTINGS_DEFAULTS } from "@/lib/public-settings";
+import { loadPublicSettings, deliveryPaisa, type PublicSettings } from "@/lib/server/public-settings-db";
 import { env } from "cloudflare:workers";
 import { getVatRatePercent } from "@/lib/vat";
 import { nowSql } from "@/lib/dates";
 
 const turnstileSiteKey: string | undefined = env.TURNSTILE_SITE_KEY;
 
-let insideDhakaPaisa: number | undefined;
-let outsideDhakaPaisa: number | undefined;
+// The delivery charges and the WhatsApp number come from the store settings
+// through the shared loader; the page prints no charge of its own.
+const settings: PublicSettings = await loadPublicSettings(env.DB);
+
 let vatRatePercent: number | undefined;
 let freeDeliveryThresholdPaisa: number | undefined;
-let waNumber: string | undefined;
 try {
-  const inside = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'delivery_inside_dhaka_paisa'`).first<{ value: string }>();
-  const outside = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'delivery_outside_dhaka_paisa'`).first<{ value: string }>();
-  if (inside) { const v = Number(inside.value); if (Number.isSafeInteger(v) && v >= 0) insideDhakaPaisa = v; }
-  if (outside) { const v = Number(outside.value); if (Number.isSafeInteger(v) && v >= 0) outsideDhakaPaisa = v; }
   vatRatePercent = await getVatRatePercent(env.DB, 'goods', nowSql());
   const threshold = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'commerce.free_delivery_threshold_paisa'`).first<{ value: string }>();
   if (threshold) { const v = Number(threshold.value); if (Number.isSafeInteger(v) && v >= 0) freeDeliveryThresholdPaisa = v; }
-  const wa = await env.DB.prepare(`SELECT value FROM site_settings WHERE key = 'store.social_whatsapp'`).first<{ value: string }>();
-  if (wa?.value) waNumber = wa.value;
 } catch {}
+const insideDhakaPaisa = deliveryPaisa(settings, 'inside', Number(PUBLIC_SETTINGS_DEFAULTS['delivery_inside_dhaka_paisa']));
+const outsideDhakaPaisa = deliveryPaisa(settings, 'outside', Number(PUBLIC_SETTINGS_DEFAULTS['delivery_outside_dhaka_paisa']));
 ---
 
-<RootLayout title="Guest Checkout | Zabir Boutiques">
-  <GuestCheckout client:load turnstileSiteKey={turnstileSiteKey} insideDhakaPaisa={insideDhakaPaisa} outsideDhakaPaisa={outsideDhakaPaisa} vatRatePercent={vatRatePercent} freeDeliveryThresholdPaisa={freeDeliveryThresholdPaisa} waNumber={waNumber}>
+<RootLayout title="অর্ডার করুন | Zabir Boutiques" description="Order from Zabir Boutiques without an account. Pay on delivery anywhere in Bangladesh." bottomNav={false}>
+  <GuestCheckout client:load turnstileSiteKey={turnstileSiteKey} insideDhakaPaisa={insideDhakaPaisa} outsideDhakaPaisa={outsideDhakaPaisa} vatRatePercent={vatRatePercent} freeDeliveryThresholdPaisa={freeDeliveryThresholdPaisa} waNumber={settings['store.social_whatsapp']}>
     <CheckoutSkeleton slot="fallback" />
   </GuestCheckout>
+  <div class="mt-12 md:mt-16">
+    <PurchaseInfo settings={settings} />
+  </div>
+  <!-- The way back to the shop, below the order form. -->
+  <div class="mt-14">
+    <OtherCollections exclude="" title="কালেকশন" />
+  </div>
 </RootLayout>
