@@ -7,7 +7,7 @@ const island = readFileSync('src/islands/GuestCheckout.tsx', 'utf8');
 
 describe('VAT-aware checkout totals', () => {
   it('loads the effective goods VAT rate in checkout.astro', () => {
-    expect(astro).toMatch(/tax_rates/);
+    expect(astro).toMatch(/getVatRatePercent/);
     expect(astro).toMatch(/vatRatePercent/);
   });
   it('island computes VAT with the canonical function and shows the line', () => {
