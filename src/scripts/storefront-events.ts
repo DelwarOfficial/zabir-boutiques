@@ -7,7 +7,22 @@
  * Quick-add buttons carry their payload as JSON in data-add-to-cart.
  */
 
+function showPhotoFallback(image: HTMLImageElement): void {
+  const fallback = image.closest('[data-product-media]')?.querySelector('[data-media-fallback]');
+  if (!fallback) return;
+  (image.closest('picture') ?? image).remove();
+  fallback.classList.replace('hidden', 'grid');
+}
+
+document.addEventListener('error', (event) => {
+  if (event.target instanceof HTMLImageElement) showPhotoFallback(event.target);
+}, true);
+
 function bindShellEvents(): void {
+  for (const image of document.querySelectorAll<HTMLImageElement>('[data-product-media] img')) {
+    if (image.complete && !image.naturalWidth) showPhotoFallback(image);
+  }
+
   document.getElementById('header-menu-btn')?.addEventListener('click', () => {
     window.dispatchEvent(new CustomEvent('zb-menu-open'));
   });

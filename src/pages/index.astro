@@ -2,19 +2,16 @@
 export const prerender = true;
 import RootLayout from "@/layouts/RootLayout.astro";
 import ProductCard from "@/components/product/ProductCard.astro";
-import ProductImage from "@/components/product/ProductImage.astro";
 import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "@/data/catalog";
 import { DEMO_CATALOG_ENABLED, FACEBOOK_DEMO_PRODUCTS } from "@/data/facebook-demo-products";
+import { photosForCollection } from "@/data/storefront-photos";
 
-const siteOrigin = Astro.site?.origin;
-const site = siteOrigin ?? 'https://zabirboutiques.com';
-const featured = CATALOG_PRODUCTS.slice(0, 2);
-const hot = CATALOG_PRODUCTS.filter(p => p.availableQuantity > 0).slice(0, 1);
-const trust = [
-  { icon: "truck", title: "Bangladesh-wide", subtitle: "Inside Dhaka ৳70 · Outside ৳130" },
-  { icon: "shield", title: "Server-reserved stock", subtitle: "No overselling, ever." },
-  { icon: "star", title: "4.9 on Facebook", subtitle: "Local boutique since 2024." },
-];
+const site = Astro.site?.origin ?? 'https://zabirboutiques.com';
+const featured = CATALOG_PRODUCTS.slice(0, 4);
+const collections = CATALOG_CATEGORIES.map((category) => {
+  const [featuredPhoto, coverPhoto] = photosForCollection(category.slug);
+  return { ...category, photo: coverPhoto ?? featuredPhoto };
+});
 
 // JSON-LD Organization + WebSite schema [Master_Prompt v7.0 §20.2]
 const organizationSchema = {
@@ -59,22 +56,17 @@ const websiteSchema = {
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
   </Fragment>
   <!-- Hero -->
-  <section class="relative grid gap-8 md:grid-cols-[1fr_1.1fr] md:gap-12 md:items-center py-4 md:py-10 fade-up">
+  <section aria-labelledby="home-title" class="grid items-center gap-7 py-5 md:grid-cols-[1fr_1.12fr] md:gap-12 md:py-10">
     <div>
-      <span class="chip chip-brand pop">
-        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l2.39 6.95H22l-5.7 4.15L18.39 22 12 17.27 5.61 22l2.09-8.9L2 8.95h7.61z"/></svg>
-        New Pakistani · Indian · ZB Stitch
-      </span>
-      <h1 class="font-heading mt-3 text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.05] tracking-tight">
-        Premium fashion from <span class="text-[var(--brand)]">Wari</span>,<br class="hidden sm:block" />
-        delivered across Bangladesh.
+      <h1 id="home-title" class="font-heading text-4xl lg:text-5xl xl:text-6xl font-extrabold leading-[1.05] tracking-tight">
+        Boutique fashion <br class="hidden sm:block" />from Wari
       </h1>
-      <p class="mt-4 max-w-md text-sm sm:text-base leading-relaxed text-[var(--muted)]">
-        স্ট্যাটিক-ফাস্ট কালেকশন ব্রাউজ করুন, অফলাইন কার্টে যোগ করুন, আর শুধু নাম-ফোন-ঠিকানা দিয়ে অর্ডার করুন — কোনো অ্যাকাউন্ট লাগবে না।
+      <p lang="bn" class="mt-4 max-w-md text-base leading-relaxed">
+        পাকিস্তানি, ইন্ডিয়ান ও নিজস্ব ZB Stitch কালেকশন দেখুন। ওয়ারির শোরুমে আসুন অথবা সারা বাংলাদেশে ডেলিভারির জন্য অর্ডার করুন।
       </p>
       <div class="mt-6 flex flex-wrap gap-3">
         <a
-          href="/categories/pakistani-collection"
+          href="#collections"
           class="press tap-44 inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 h-12 text-sm font-bold text-[var(--bg)] hover:opacity-90"
         >
           Shop collections
@@ -89,65 +81,48 @@ const websiteSchema = {
         </a>
       </div>
 
-      <!-- Trust strip -->
-      <ul class="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 stagger">
-        {trust.map(({ icon, title, subtitle }) => (
-          <li class="flex items-start gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 shine-card">
-            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--brand-light)] text-[var(--brand)]">
-              {icon === "truck" && <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>}
-              {icon === "shield" && <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>}
-              {icon === "star" && <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.39 6.95H22l-5.7 4.15L18.39 22 12 17.27 5.61 22l2.09-8.9L2 8.95h7.61z"/></svg>}
-            </span>
-            <div class="min-w-0">
-              <p class="text-[12px] font-extrabold leading-tight">{title}</p>
-              <p class="text-[11px] text-[var(--muted)] leading-snug">{subtitle}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <p class="mt-5 text-sm text-[var(--muted)]">Cash on delivery · Pickup in Wari</p>
     </div>
 
     <div class="relative overflow-hidden">
-      <div class="aspect-[4/5] overflow-hidden rounded-3xl bg-[var(--surface-soft)] shadow-lg shine-card">
+      <div class="aspect-[4/3] overflow-hidden bg-[var(--surface-soft)] md:aspect-[5/4]">
         <img src="/assets/hero/fb-1501311758845597.jpg" alt="Featured piece from the Zabir Boutiques Facebook collection" width="1152" height="2048" loading="eager" decoding="async" class="h-full w-full object-cover object-[center_20%]" fetchpriority="high" />
       </div>
-      <div class="absolute -bottom-3 -right-3 h-24 w-24 rounded-2xl bg-[var(--brand)]/10 ring-8 ring-[var(--bg)] md:-bottom-4 md:-right-4 md:h-32 md:w-32 lg:h-40 lg:w-40" aria-hidden="true"></div>
-      <!-- Hot-pick floating card -->
-      {hot[0] && (
-        <a href={`/products/${hot[0].slug}`} class="absolute -left-3 -bottom-4 sm:-left-6 sm:-bottom-6 max-w-[220px] rounded-2xl bg-[var(--surface)] border border-[var(--line)] shadow-lg p-3 flex items-center gap-3 press fade-up">
-          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl overflow-hidden bg-[var(--surface-soft)]">
-            <ProductImage
-              imageUrl={hot[0].imageUrl}
-              alt=""
-              layout="thumbnail"
-              siteOrigin={siteOrigin}
-              loading="lazy"
-              decoding="async"
-              class="h-full w-full object-cover"
-            />
-          </span>
-          <div class="min-w-0">
-            <p class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--brand)] flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-[var(--brand)] pulse-ring" aria-hidden="true"></span> Hot pick
-            </p>
-            <p class="line-clamp-1 text-xs font-bold">{hot[0].title}</p>
-            <p class="text-xs font-extrabold tabular">৳{Math.floor(hot[0].pricePaisa / 100)}</p>
+    </div>
+  </section>
+
+  <section id="collections" aria-labelledby="collections-title" class="scroll-mt-32 py-8 md:py-12">
+    <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="collections-title" class="font-heading text-3xl font-extrabold tracking-tight">Shop the collections</h2>
+      <a href="https://www.facebook.com/zabirboutiques/photos" class="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--brand)] hover:underline">See our Facebook albums →</a>
+    </div>
+    <div class="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5 md:grid-cols-4">
+      {collections.filter(({ photo }) => photo).map(({ slug, name, photo }) => (
+        <a href={`/categories/${slug}`} class="group block">
+          <div class="aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">
+            <img src={photo?.src} alt={photo?.alt} width="480" height="600" loading="lazy" decoding="async" class="h-full w-full object-cover object-top motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />
+          </div>
+          <div class="flex min-h-12 items-center justify-between gap-2 py-2">
+            <h3 class="font-heading text-base font-bold sm:text-lg">{name}</h3>
+            <span aria-hidden="true" class="text-[var(--brand)]">→</span>
           </div>
         </a>
-      )}
+      ))}
     </div>
+    {collections.filter(({ photo }) => !photo).map(({ slug, name }) => (
+      <a href={`/categories/${slug}`} class="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--brand)] hover:underline">Browse {name} →</a>
+    ))}
   </section>
 
   <!-- Featured -->
   <section class="py-8 md:py-12">
-    <div class="mb-5 flex items-end justify-between gap-3">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-x-4">
       <div>
-        <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand)]">Featured</p>
-        <h2 class="font-heading mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight">Hand-picked this week</h2>
+        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">Featured pieces</h2>
       </div>
-      <a href="/categories/pakistani-collection" class="tap-44 inline-flex shrink-0 items-center press text-sm font-bold text-[var(--brand)] hover:text-[var(--brand-strong)]">View all →</a>
+      <a href="#collections" class="tap-44 inline-flex items-center press text-sm font-bold text-[var(--brand)] hover:text-[var(--brand-strong)]">Browse collections →</a>
     </div>
-    <div id="featured-grid" class="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-4" data-fallback="static">
+    <div id="featured-grid" class="stagger grid grid-cols-2 gap-3 md:grid-cols-4 sm:gap-4" data-fallback="static">
       {featured.map((product) => <ProductCard product={product} />)}
     </div>
     <script is:inline>
@@ -158,19 +133,43 @@ const websiteSchema = {
           if (!d.ok || !d.products || d.products.length === 0) return;
           var grid = document.getElementById('featured-grid');
           if (!grid) return;
-          grid.innerHTML = d.products.map(function (p) {
-            return '<article class="group shine-card press fade-up">' +
-              '<a href="/products/' + p.slug + '" class="block" aria-label="' + p.name.replace(/[<>&"]/g, '') + '">' +
-              '<div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">' +
-              '<img src="' + p.imageUrl + '" alt="" width="400" height="500" loading="lazy" decoding="async" class="h-full w-full object-cover" />' +
-              '</div>' +
-              '<div class="p-3 sm:p-4"><h3 class="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug min-h-[2.5rem]">' + p.name.replace(/[<>&"]/g, '') + '</h3>' +
-              '<p class="mt-1 text-sm font-extrabold tabular">৳' + p.priceTaka.toLocaleString('en-IN') + '</p></div>' +
-              '</a></article>';
-          }).join('');
+          var existing = new Map(Array.from(grid.querySelectorAll('article'), function (card) {
+            return [card.querySelector('a').getAttribute('href'), card];
+          }));
+          var cards = d.products.filter(function (p) {
+            return typeof p.slug === 'string' && /^[a-z0-9-]+$/.test(p.slug);
+          }).map(function (p) {
+            var href = '/products/' + p.slug;
+            var card = existing.get(href);
+            if (card && Number(card.dataset.featuredPricePaisa) === p.priceTaka * 100 &&
+                card.querySelector('h3').textContent === p.name) return card;
+            card = document.getElementById('featured-card-template').content.firstElementChild.cloneNode(true);
+            card.querySelector('a').href = href;
+            card.querySelector('h3').textContent = p.name;
+            card.querySelector('[data-featured-price]').textContent = '৳' + p.priceTaka.toLocaleString('en-IN');
+            card.querySelector('[data-collection-photo]').hidden = p.collectionPhoto !== true;
+            card.querySelector('img').src = p.imageUrl;
+            return card;
+          });
+          if (cards.length) grid.replaceChildren(...cards);
         }).catch(function () {});
       })();
     </script>
+    <template id="featured-card-template">
+      <article class="group shine-card press fade-up">
+        <a class="block">
+          <div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]" data-product-media>
+            <span class="absolute inset-0 hidden place-items-center p-3 text-center text-sm text-[var(--muted)]" data-media-fallback>Photo unavailable</span>
+            <img alt="" width="400" height="500" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+          </div>
+          <div class="p-3 sm:p-4">
+            <p hidden class="mb-1 text-xs text-[var(--muted)]" data-collection-photo>Collection photo</p>
+            <h3 class="line-clamp-2 min-h-[2.5rem] text-sm font-semibold"></h3>
+            <p class="mt-1 text-sm font-extrabold tabular" data-featured-price></p>
+          </div>
+        </a>
+      </article>
+    </template>
   </section>
 
   <!-- Demo catalog (dev-only): Facebook photos as preview products. No cart/checkout. -->
@@ -212,8 +211,7 @@ const websiteSchema = {
   <section class="py-8 md:py-12">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand)]">Trusted locally</p>
-        <h2 class="font-heading mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight">Wari's boutique, online too</h2>
+        <h2 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">Wari's boutique, online too</h2>
       </div>
     </div>
     <div class="stagger grid gap-3 sm:grid-cols-3">
@@ -244,36 +242,6 @@ const websiteSchema = {
     </div>
   </section>
 
-  <!-- Categories -->
-  <section class="py-8 md:py-12">
-    <div class="mb-5">
-      <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand)]">Explore</p>
-      <h2 class="font-heading mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight">Collections</h2>
-    </div>
-    <div class="stagger grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {CATALOG_CATEGORIES.slice(0, 3).map((category) => (
-        <a
-          href={`/categories/${category.slug}`}
-          class="group relative overflow-hidden rounded-2xl bg-[var(--surface-soft)] p-5 sm:p-6 ring-1 ring-[var(--line)] transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 press"
-        >
-          <div class="relative z-10">
-            <h3 class="font-heading text-lg sm:text-xl font-extrabold">{category.name}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              {category.subcategories.map((item, i) => (
-                <span>
-                  {i > 0 && <span class="mx-1.5 text-[var(--muted-soft)]">·</span>}
-                  {item.name}
-                </span>
-              ))}
-            </p>
-            <span class="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[var(--brand)]">Shop now <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></span>
-          </div>
-          <div class="absolute bottom-0 right-0 h-32 w-32 sm:h-40 sm:w-40 translate-x-8 translate-y-8 rounded-full bg-[var(--brand)]/10 transition duration-500 group-hover:scale-150" aria-hidden="true"></div>
-        </a>
-      ))}
-    </div>
-  </section>
-
   <!-- Visit -->
   <section class="py-8 md:py-12">
     <div class="overflow-hidden rounded-3xl bg-[var(--surface)] ring-1 ring-[var(--line)]">
@@ -282,8 +250,7 @@ const websiteSchema = {
           <img src="/assets/zabir-logo.jpg" alt="Zabir Boutiques logo" width="640" height="640" loading="lazy" decoding="async" class="h-full w-full object-cover" />
         </div>
         <div>
-          <p class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-[var(--brand)]">Visit us</p>
-          <h2 class="font-heading mt-1 text-xl sm:text-2xl font-extrabold tracking-tight">Trusted local presence</h2>
+          <h2 class="font-heading text-2xl font-extrabold tracking-tight">Visit us in Wari</h2>
           <p class="mt-2 max-w-lg text-sm leading-relaxed text-[var(--muted)]">
             Shop 10 (Ground Floor), A.K Famous Tower, 41 Rankin Street, Wari, Dhaka-1203 [Aarong Building].
             Call +880 1968-551989 or WhatsApp +880 1985-516000 before pickup or urgent delivery.

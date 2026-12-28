@@ -6,6 +6,7 @@
  */
 import type { APIContext } from 'astro';
 import { getEnv } from '../../../lib/env';
+import { collectionPhotoForSeed } from '../../../data/storefront-photos';
 
 export async function GET(context: APIContext): Promise<Response> {
   const env = getEnv(context);
@@ -17,12 +18,16 @@ export async function GET(context: APIContext): Promise<Response> {
        ORDER BY p.created_at DESC LIMIT 8`
     ).all<{ slug: string; name: string; price_paisa: number; image_url: string | null }>();
 
-    const products = (rows.results ?? []).map((p) => ({
-      slug: p.slug,
-      name: p.name,
-      priceTaka: Math.floor(p.price_paisa / 100),
-      imageUrl: p.image_url ? `/cdn-cgi/image/width=400,quality=80,fit=cover,format=webp/${p.image_url}` : '/assets/product-zb-stitch.svg',
-    }));
+    const products = (rows.results ?? []).map((p) => {
+      const photo = p.image_url ? collectionPhotoForSeed(p.image_url) : undefined;
+      return {
+        slug: p.slug,
+        name: p.name,
+        priceTaka: Math.floor(p.price_paisa / 100),
+        imageUrl: photo?.src ?? (p.image_url ? `/cdn-cgi/image/width=400,quality=80,fit=cover,format=webp/${p.image_url}` : '/assets/product-zb-stitch.svg'),
+        ...(photo && { collectionPhoto: true }),
+      };
+    });
 
     return new Response(JSON.stringify({ ok: true, products }), {
       status: 200,

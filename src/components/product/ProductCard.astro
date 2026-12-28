@@ -3,6 +3,7 @@ import { AddToCartButton } from "@/islands/AddToCartButton";
 import ProductImage from "@/components/product/ProductImage.astro";
 import StockBadge from "@/components/product/StockBadge.astro";
 import PriceDisplay from "@/components/product/PriceDisplay.astro";
+import { collectionPhotoForSeed } from "@/data/storefront-photos";
 
 const siteOrigin = Astro.site?.origin;
 
@@ -12,31 +13,31 @@ interface Props {
 }
 
 const { product, isIsland = false } = Astro.props;
+const collectionPhoto = collectionPhotoForSeed(product.imageUrl);
 ---
 
-<article class="group shine-card press fade-up">
+<article class="group shine-card press fade-up" data-featured-price-paisa={product.pricePaisa}>
   <a
     href={`/products/${product.slug}`}
     class="block"
     aria-label={`${product.title}`}
   >
-    <div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">
+    <div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]" data-product-media>
+      <span class="absolute inset-0 hidden place-items-center p-3 text-center text-sm text-[var(--muted)]" data-media-fallback>Photo unavailable</span>
       <ProductImage
-        imageUrl={product.imageUrl}
-        alt={product.title}
+        imageUrl={collectionPhoto?.src ?? product.imageUrl}
+        alt={collectionPhoto?.alt ?? product.title}
         layout="card"
         siteOrigin={siteOrigin}
         loading="lazy"
         decoding="async"
         class="h-full w-full object-cover transition-transform duration-500 will-change-transform group-hover:scale-105"
       />
-      <!-- soft gradient overlay for legibility of corner chips -->
-      <div class="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true"></div>
-
       <StockBadge availableQuantity={product.availableQuantity} class="absolute left-2 top-2" />
     </div>
 
     <div class="p-3 sm:p-4">
+      {collectionPhoto && <p class="mb-1 text-xs text-[var(--muted)]">Collection photo</p>}
       <h3 class="line-clamp-2 text-[13px] sm:text-sm font-semibold leading-snug text-[var(--ink)] min-h-[2.5rem]">{product.title}</h3>
       <div class="mt-1.5 flex items-center justify-between gap-2">
         <PriceDisplay pricePaisa={product.pricePaisa} size="sm" />

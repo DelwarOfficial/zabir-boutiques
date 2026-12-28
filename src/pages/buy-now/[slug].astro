@@ -10,6 +10,7 @@ import RootLayout from "@/layouts/RootLayout.astro";
 import "@/styles/buy-now.css";
 import { BuyNowLandingForm } from "@/islands/BuyNowLandingForm";
 import { formatPaisa } from "@/lib/money";
+import { collectionPhotoForSeed } from "@/data/storefront-photos";
 import type { DirectCheckoutState } from "@/lib/do-client";
 import { buyObjectKey, resolveDirectCheckoutStub } from "@/lib/do-client";
 import { env } from "cloudflare:workers";
@@ -185,7 +186,9 @@ const images = await env.DB.prepare(
 type ProductImage = { id: string; r2_key: string; alt_text: string | null; width: number | null; height: number | null; sort_order: number };
 type ProductVariant = { id: string; size: string | null; color: string | null; sku: string; price_paisa: number };
 
-const imageList: ProductImage[] = images.results ?? [];
+const storedImages: ProductImage[] = images.results ?? [];
+const imageList = storedImages.filter((image) => !collectionPhotoForSeed(image.r2_key));
+const collectionPhoto = !imageList.length && storedImages[0] ? collectionPhotoForSeed(storedImages[0].r2_key) : undefined;
 const primaryImage = imageList[0]?.r2_key ?? "/assets/product-zb-stitch.svg";
 const primaryAlt = imageList[0]?.alt_text ?? product.name;
 
@@ -242,7 +245,7 @@ const productJsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Product",
   name: product.name,
-  image: [ogImage],
+  ...(!collectionPhoto && { image: [ogImage] }),
   description: product.description ?? `${product.name} at Zabir Boutiques`,
   sku: selectedVariant?.sku ?? selectedVariant?.id ?? product.id,
   brand: { "@type": "Brand", name: "Zabir Boutiques" },
@@ -323,8 +326,8 @@ const features: string[] = (product.description ?? "")
         <div class="bn-card bn-soft-panel p-3">
           <div class="aspect-[4/5] overflow-hidden rounded-[20px] bg-[var(--surface)]">
             <img
-              src={primaryImage}
-              alt={primaryAlt}
+              src={collectionPhoto?.src ?? primaryImage}
+              alt={collectionPhoto?.alt ?? primaryAlt}
               width="900"
               height="1125"
               loading="eager"
@@ -333,6 +336,11 @@ const features: string[] = (product.description ?? "")
               class="h-full w-full object-cover"
             />
           </div>
+          {collectionPhoto && (
+            <p class="mt-2 text-sm text-[var(--muted)]">
+              <a href={collectionPhoto.source} class="underline underline-offset-4">কালেকশনের ছবি</a> · এই পণ্যের নিজস্ব ছবি এখনও যোগ করা হয়নি।
+            </p>
+          )}
           {imageList.length > 1 && (
             <div class="bn-thumbs mt-3">
               {imageList.slice(0, 4).map((img) => (

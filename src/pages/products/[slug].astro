@@ -7,6 +7,7 @@ import { CATALOG_PRODUCTS } from "@/data/catalog";
 import { formatPaisa } from "@/lib/money";
 import { ogImageFromProduct } from "@/lib/image-resizing";
 import ProductDetails from "@/components/product/ProductDetails.astro";
+import { collectionPhotoForSeed, photosForCollection } from "@/data/storefront-photos";
 
 export function getStaticPaths() {
   return CATALOG_PRODUCTS.map((product) => ({ params: { slug: product.slug }, props: { product } }));
@@ -18,20 +19,17 @@ const isDemo = product.isDemo === true;
 const lowStock = product.availableQuantity > 0 && product.availableQuantity <= 3;
 const outOfStock = product.availableQuantity <= 0;
 const SITE = Astro.site?.origin ?? "https://zabirboutiques.com";
-const ogImage = ogImageFromProduct(product.imageUrl, SITE);
+const collectionPhoto = collectionPhotoForSeed(product.imageUrl);
+const collectionPhotos = photosForCollection(product.categorySlug);
+const ogImage = ogImageFromProduct(collectionPhoto ? "/assets/zabir-logo.jpg" : product.imageUrl, SITE);
 
-// Demo products show only their own Facebook photo — never unrelated placeholders.
-const galleryImages = isDemo ? [product.imageUrl] : [
-  product.imageUrl,
-  "/assets/product-pakistani.svg",
-  "/assets/product-indian.svg"
-].filter(Boolean);
+const galleryImages = [product.imageUrl].filter(Boolean);
 
 const productJsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "Product",
   "name": product.title,
-  "image": galleryImages,
+  ...(!collectionPhoto && { image: galleryImages }),
   "description": product.title,
   "sku": product.variantId,
   "brand": { "@type": "Brand", "name": "Zabir Boutiques" },
@@ -62,7 +60,16 @@ const breadcrumbJsonLd = JSON.stringify({
   <article class="grid gap-5 md:grid-cols-[0.9fr_1fr] fade-up">
     <!-- Left: Gallery Island -->
     <div class="md:sticky md:top-32 self-start min-w-0">
-      <ProductGallery client:idle imageUrls={galleryImages} title={product.title} />
+      {collectionPhoto ? (
+        <figure>
+          <img src={collectionPhoto.src} alt={collectionPhoto.alt} width="600" height="750" fetchpriority="high" decoding="async" class="aspect-[4/5] w-full object-cover object-top" />
+          <figcaption class="mt-3 text-sm text-[var(--muted)]">
+            <a href={collectionPhoto.source} class="underline underline-offset-4">Collection photo</a> · Exact product photo unavailable.
+          </figcaption>
+        </figure>
+      ) : (
+        <ProductGallery client:idle imageUrls={galleryImages} title={product.title} />
+      )}
     </div>
 
     <!-- Right: Product info -->
@@ -351,4 +358,17 @@ const breadcrumbJsonLd = JSON.stringify({
       updateButtons();
     })();
   </script>
+  {collectionPhotos.length > 0 && (
+    <section aria-labelledby="collection-inspiration" class="my-10">
+      <h2 id="collection-inspiration" class="font-heading text-2xl font-bold">More from the collection</h2>
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:max-w-lg">
+        {collectionPhotos.map((photo) => (
+          <a href={photo.source} aria-label={`View on Facebook: ${photo.alt}`}>
+            <img src={photo.src} alt={photo.alt} width="320" height="400" loading="lazy" decoding="async" class="aspect-[4/5] w-full object-cover object-top" />
+          </a>
+        ))}
+      </div>
+      <a href={`/categories/${product.categorySlug}`} class="mt-3 inline-flex min-h-11 items-center font-semibold text-[var(--brand)] hover:underline">Shop this collection →</a>
+    </section>
+  )}
 </RootLayout>

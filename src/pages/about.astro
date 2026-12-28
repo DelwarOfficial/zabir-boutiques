@@ -1,9 +1,23 @@
 ---
 import RootLayout from '@/layouts/RootLayout.astro';
+import { photosForCollection } from '@/data/storefront-photos';
+
+const studioPhotos = photosForCollection('zb-stitch');
 ---
 <RootLayout title="About | Zabir Boutiques" description="About Zabir Boutiques">
-  <main class="mx-auto max-w-3xl px-4 py-12 prose">
-    <h1>About Zabir Boutiques</h1>
-    <p>Zabir Boutiques is a Bangladesh-focused boutique commerce platform for curated fashion and lifestyle products.</p>
-  </main>
+  <section class="grid items-center gap-8 py-8 md:grid-cols-[1fr_1.2fr] md:py-12">
+    <div>
+      <h1 class="font-heading text-4xl font-extrabold tracking-tight lg:text-5xl">Zabir Boutiques, Wari</h1>
+      <p class="mt-4 max-w-md text-base leading-relaxed">Shop Pakistani and Indian fashion alongside our ZB Stitch line, online across Bangladesh or in person at our boutique in Wari.</p>
+      <address class="mt-5 text-sm not-italic leading-relaxed">Shop 10, ground floor, A.K Famous Tower<br />41 Rankin Street, Wari, Dhaka 1203</address>
+      <a href="https://www.facebook.com/zabirboutiques" class="mt-4 inline-flex min-h-11 items-center font-semibold text-[var(--brand)] hover:underline">Follow Zabir Boutiques on Facebook →</a>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      {studioPhotos.map((photo) => (
+        <a href={photo.source} aria-label={`View on Facebook: ${photo.alt}`}>
+          <img src={photo.src} alt={photo.alt} width="480" height="600" decoding="async" class="aspect-[4/5] w-full object-cover object-top" />
+        </a>
+      ))}
+    </div>
+  </section>
 </RootLayout>

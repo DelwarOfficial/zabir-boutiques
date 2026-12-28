@@ -2,6 +2,7 @@
 export const prerender = true;
 import RootLayout from "@/layouts/RootLayout.astro";
 import ProductCard from "@/components/product/ProductCard.astro";
+import CollectionIntro from "@/components/product/CollectionIntro.astro";
 import { CATALOG_CATEGORIES, productsForCatalogCategory } from "@/data/catalog";
 
 export function getStaticPaths() {
@@ -68,11 +69,7 @@ const breadcrumbSchema = {
     <span class="text-[var(--ink-storefront)]">{category.name}</span>
   </nav>
 
-  <section class="py-4 border-b border-[var(--border-storefront)]">
-    <p class="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--brand-storefront)]">Category</p>
-    <h1 class="mt-1 text-3xl font-black text-[var(--ink-storefront)]">{category.name}</h1>
-    <p class="mt-2 text-sm leading-6 text-[var(--muted)]">{category.subcategories.map((item) => item.name).join(" · ")}</p>
-  </section>
+  <CollectionIntro slug={category.slug} title={category.name} description={category.subcategories.map((item) => item.name).join(" · ")} />
 
   <!-- Filters & Sort header -->
   <section class="my-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
