@@ -360,16 +360,16 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           <div className="absolute inset-0 rounded-full pulse-ring" aria-hidden="true"></div>
           <CheckCircle2 className="h-12 w-12 text-[var(--success)]" aria-hidden="true" />
         </div>
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Order placed!</h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">Your order number is</p>
+          <h1 className="mt-6 text-3xl font-extrabold tracking-tight">অর্ডার সফল!</h1>
+        <p className="mt-2 text-sm text-[var(--muted)]">আপনার অর্ডার নম্বর</p>
         <p className="mt-1 font-mono text-xl font-bold text-[var(--brand)] tracking-wider">{status.orderNumber}</p>
-        <p className="mt-4 text-sm text-[var(--muted)]">We've kept your cart empty. A confirmation will reach you via SMS/WhatsApp shortly.</p>
+        <p className="mt-4 text-sm text-[var(--muted)]">কার্ট খালি রাখা হয়েছে। কনফার্মেশন এসএমএস/WhatsApp-এ পৌঁছে যাবে।</p>
 
         {consentState.type === "idle" ? (
           <div className="mt-6 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-left">
             <label className="flex items-start gap-2 text-sm font-semibold">
               <input type="checkbox" checked={consentChecked} onChange={(e) => setConsentChecked(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[var(--brand)]" />
-              <span>Save my number for new arrivals &amp; offers (WhatsApp/SMS). You can ask us to remove it anytime.</span>
+              <span>নতুন পোশাক ও অফারের খবর WhatsApp/SMS-এ চান? যখন চান বন্ধ করাতে পারবেন।</span>
             </label>
             <button
               type="button"
@@ -391,18 +391,18 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               }}
               className="press mt-3 inline-flex h-10 items-center rounded-full bg-[var(--brand)] px-5 text-xs font-bold text-white disabled:opacity-40"
             >
-              {consentSaving ? "Saving…" : "Yes, save my number"}
+              {consentSaving ? "সেভ হচ্ছে…" : "হ্যাঁ, নম্বরটি সেভ করুন"}
             </button>
           </div>
         ) : (
-          <p className="mt-4 text-xs font-bold text-[var(--success)]">✓ Saved — you'll hear about new arrivals first.</p>
+          <p className="mt-4 text-xs font-bold text-[var(--success)]">✓ সেভ হয়েছে — নতুন কালেকশনের খবর সবার আগে পাবেন।</p>
         )}
         <div className="mt-8 flex flex-col sm:flex-row gap-2 justify-center">
           <a href={`/order-track?number=${status.orderNumber}`} className="press inline-flex items-center justify-center gap-2 rounded-full bg-[var(--brand)] text-white px-6 h-12 text-sm font-bold">
-            Track this order <ArrowRight className="h-4 w-4" />
+            অর্ডার ট্র্যাক করুন <ArrowRight className="h-4 w-4" />
           </a>
           <a href="/" className="press inline-flex items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-6 h-12 text-sm font-semibold text-[var(--ink)]">
-            Continue shopping
+            আরও কিনুন
           </a>
         </div>
         {status.redirectUrl && (
@@ -444,7 +444,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         >
       {/* Returning-customer express autofill (C3): phone OTP → profile. */}
       <section className="rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-4">
-        <h2 className="text-sm font-extrabold flex items-center gap-2"><Sparkles className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> Returning customer?</h2>
+          <h2 className="text-sm font-extrabold flex items-center gap-2"><Sparkles className="h-4 w-4 text-[var(--brand)]" aria-hidden="true" /> আগে অর্ডার করেছেন?</h2>
         {expressState.type === "idle" ? (
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
             <input
@@ -456,7 +456,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               className="control sm:max-w-xs"
               aria-label="Phone used for a previous order"            />
             <button type="button" onClick={startExpress} disabled={expressPending} className="press tap-44 inline-flex h-11 items-center rounded-full border border-[var(--brand)] px-5 text-sm font-bold text-[var(--brand)] disabled:opacity-50">
-              {expressPending ? "Sending…" : "Send code"}
+              {expressPending ? "পাঠানো হচ্ছে…" : "কোড পাঠান"}
             </button>
           </div>
         ) : expressState.type === "code" ? (
@@ -471,11 +471,11 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               aria-label="Verification code"
             />
             <button type="button" onClick={verifyExpress} disabled={expressPending} className="press tap-44 inline-flex h-11 items-center rounded-full bg-[var(--brand)] px-5 text-sm font-bold text-white disabled:opacity-50">
-              {expressPending ? "Verifying…" : "Autofill my details"}
+              {expressPending ? "যাচাই হচ্ছে…" : "ডিটেইলস অটোফিল করুন"}
             </button>
           </div>
         ) : expressState.type === "done" ? (
-          <p className="mt-2 text-xs font-bold text-[var(--success)]">✓ Details filled from your last order — review and adjust below.</p>
+          <p className="mt-2 text-xs font-bold text-[var(--success)]">✓ শেষ অর্ডার থেকে ডিটেইলস ভরা হয়েছে — নিচে মিলিয়ে নিন।</p>
         ) : (
           <p className="mt-2 text-xs font-bold text-[var(--danger)]">{expressState.message}</p>
         )}

@@ -129,7 +129,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
           href="/checkout"
           className="press mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--brand)] text-white px-6 h-12 text-sm font-extrabold shadow-[0_8px_24px_rgba(161,98,7,0.25)]"
         >
-          <Package className="h-4 w-4" /> Proceed to checkout
+          <Package className="h-4 w-4" /> চেকআউট করুন
         </a>
         {whatsappUrl ? (
           <a
