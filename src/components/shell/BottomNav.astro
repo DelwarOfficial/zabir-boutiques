@@ -6,7 +6,7 @@ const pathname = Astro.url.pathname;
 const navItems = [
   { href: "/", label: "হোম", match: (path: string) => path === "/" },
   { href: "/categories/pakistani-collection", label: "কালেকশন", match: (path: string) => path.startsWith("/categories") },
-  { href: "/checkout", label: "কার্ট", match: (path: string) => path.startsWith("/checkout") },
+  { href: "/cart", label: "কার্ট", match: (path: string) => path.startsWith("/cart") },
   { href: "/orders", label: "অর্ডার", match: (path: string) => path.startsWith("/orders") },
 ];
 

@@ -1,8 +1,13 @@
-import { ArrowRight, Loader2, Minus, Package, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, Loader2, Minus, Package, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
 import { formatPaisa } from "../lib/money";
 import { buildWhatsAppOrderUrl } from "../lib/whatsapp-order";
+import { PUBLIC_SETTINGS_DEFAULTS } from "../lib/public-settings";
+import { CartImage } from "./CartImage";
+
+// The shared default, in paisa, until the page hands over the store setting.
+const SHIPPING_DEFAULT = Number(PUBLIC_SETTINGS_DEFAULTS["delivery_inside_dhaka_paisa"]);
 
 export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresholdPaisa: propThreshold, waNumber }: { shippingCost?: number; freeDeliveryThresholdPaisa?: number; waNumber?: string }) {
   const cart = useLocalCart();
@@ -11,7 +16,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
     [cart.items, cart.subtotalPaisa, waNumber],
   );
   const [mounted, setMounted] = useState(false);
-  const shippingCost = (Number.isSafeInteger(propShippingCost) && propShippingCost! >= 0 ? propShippingCost! : 7000);
+  const shippingCost = (Number.isSafeInteger(propShippingCost) && propShippingCost! >= 0 ? propShippingCost! : SHIPPING_DEFAULT);
   // Server-authoritative (L5): 0 or unset disables free delivery — no more
   // hardcoded promise the checkout never honored.
   const freeDeliveryThreshold = (Number.isSafeInteger(propThreshold) && propThreshold! > 0 ? propThreshold! : 0);
@@ -21,24 +26,22 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
   if (!mounted) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-[var(--muted)]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[var(--muted)]" aria-hidden="true" />
+        <span className="sr-only" lang="bn">কার্ট আনা হচ্ছে</span>
       </div>
     );
   }
 
   if (cart.items.length === 0) {
     return (
-      <section className="max-w-lg mx-auto text-center py-16">
-        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[var(--surface-soft)]">
-          <ShoppingBag className="h-10 w-10 text-[var(--muted)]" />
-        </div>
-        <h1 className="mt-6 text-2xl font-extrabold">Your cart is empty</h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">Looks like you haven't added anything yet.</p>
+      <section lang="bn" className="mx-auto max-w-md py-6">
+        <h1 className="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">কার্ট খালি</h1>
+        <p className="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">এখনো কোনো পণ্য যোগ হয়নি। কালেকশন দেখে পছন্দের পণ্য বেছে নিন।</p>
         <a
-          href="/"
-          className="press mt-6 inline-flex items-center gap-2 rounded-full bg-[var(--brand)] text-white px-6 h-12 text-sm font-bold"
+          href="/#collections"
+          className="press tap-44 mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90"
         >
-          Continue shopping <ArrowRight className="h-4 w-4" />
+          কালেকশন দেখুন <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </a>
       </section>
     );
@@ -50,48 +53,51 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
   const total = freeShipping ? subtotal : subtotal + shippingCost;
 
   return (
-    <section className="max-w-2xl mx-auto space-y-6">
-      <header className="flex items-center justify-between">
+    <section className="mx-auto max-w-2xl">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Shopping Cart</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">{cart.itemCount} item{cart.itemCount === 1 ? "" : "s"}</p>
+          <h1 lang="bn" className="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">কার্ট</h1>
+          <p lang="bn" className="mt-2 text-base text-[var(--ink-secondary)]">{cart.itemCount}টি পণ্য</p>
         </div>
         <button
           type="button"
           onClick={() => cart.clear()}
-          className="press tap-44 inline-flex items-center gap-1.5 rounded-full border border-[var(--danger)]/30 text-[var(--danger)] px-4 h-9 text-xs font-bold"
+          lang="bn"
+          className="tap-44 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--surface-soft)] px-5 text-base font-bold text-[var(--danger)] hover:opacity-90"
         >
-          <Trash2 className="h-3.5 w-3.5" /> Clear cart
+          <Trash2 className="h-4 w-4" aria-hidden="true" /> কার্ট খালি করুন
         </button>
       </header>
 
-      <ul className="space-y-3">
+      <ul className="mt-8 grid gap-8">
         {cart.items.map((item) => (
-          <li key={item.variantId} className="shell-card flex gap-4 p-4">
-            <div className="aspect-square h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-soft)]">
-              <img src={item.imageUrl} alt="" width="96" height="96" className="h-full w-full object-cover" loading="lazy" />
+          <li key={item.variantId} className="flex gap-4">
+            <div className="aspect-square h-24 w-24 shrink-0 overflow-hidden bg-[var(--surface-soft)] sm:h-32 sm:w-32">
+              <CartImage src={item.imageUrl} title={item.title} />
             </div>
-            <div className="flex flex-1 flex-col justify-between min-w-0">
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
               <div>
-                <p className="font-bold text-sm line-clamp-2">{item.title}</p>
-                <p className="text-xs font-semibold text-[var(--muted)] mt-0.5">{item.variantLabel}</p>
-                <p className="mt-1 font-extrabold tabular text-sm">{formatPaisa(item.unitPricePaisa * item.quantity)}</p>
+                <p lang="en" className="line-clamp-2 text-base font-bold leading-snug text-[var(--ink)]">{item.title}</p>
+                <p className="mt-0.5 text-[13px] font-semibold text-[var(--ink-secondary)]">{item.variantLabel}</p>
+                <p className="mt-1 tabular text-base font-bold text-[var(--ink)]">{formatPaisa(item.unitPricePaisa * item.quantity)}</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div lang="bn" className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => cart.updateQuantity(item.variantId, item.quantity - 1)}
-                  className="press tap-44 grid place-items-center h-8 w-8 rounded-lg border border-[var(--line)]"
+                  aria-label={item.quantity > 1 ? 'একটি কমান' : 'বাদ দিন'}
+                  className="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                 >
-                  {item.quantity > 1 ? <Minus className="h-3.5 w-3.5" /> : <Trash2 className="h-3.5 w-3.5" />}
+                  {item.quantity > 1 ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
                 </button>
-                <span className="w-8 text-center text-sm font-extrabold tabular">{item.quantity}</span>
+                <span className="w-8 text-center font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{item.quantity}</span>
                 <button
                   type="button"
                   onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
-                  className="press tap-44 grid place-items-center h-8 w-8 rounded-lg border border-[var(--line)]"
+                  aria-label="একটি বাড়ান"
+                  className="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                 >
-                  <Plus className="h-3.5 w-3.5" />
+                  <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -99,48 +105,50 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
         ))}
       </ul>
 
-      <div className="shell-card p-5 space-y-3">
-        <div className="flex justify-between gap-3 text-sm tabular">
-          <span className="text-[var(--muted)]">Subtotal</span>
-          <strong>{formatPaisa(subtotal)}</strong>
-        </div>
-        <div className="flex justify-between gap-3 text-sm tabular">
-          <span className="text-[var(--muted)]">Shipping</span>
-          <strong>{freeShipping ? <span className="text-[var(--success)]">FREE</span> : formatPaisa(shippingCost)}</strong>
-        </div>
-        {freeDeliveryThreshold > 0 && !freeShipping && (
-          <div>
-            <p className="text-xs text-[var(--muted)]">
-              Add {formatPaisa(remainingForFree)} more for free delivery (orders over {formatPaisa(freeDeliveryThreshold)}).
-            </p>
-            <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-soft)]" role="progressbar" aria-valuemin={0} aria-valuemax={freeDeliveryThreshold} aria-valuenow={Math.min(subtotal, freeDeliveryThreshold)}>
-              <div className="h-full rounded-full bg-[var(--brand)]" style={{ width: `${Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100))}%` }}></div>
-            </div>
+      <div lang="bn" className="mt-10 grid gap-6 bg-[var(--surface-soft)] p-6 sm:p-8">
+        <div className="grid gap-3 tabular">
+          <div className="flex items-baseline justify-between gap-4 text-base text-[var(--ink)]">
+            <span>পণ্যের দাম</span>
+            <strong className="font-bold">{formatPaisa(subtotal)}</strong>
           </div>
-        )}
-        {freeDeliveryThreshold === 0 && (
-          <p className="text-xs text-[var(--muted)]">Delivery charged by zone: Inside Dhaka ৳70 · Outside Dhaka ৳130.</p>
-        )}
-        <div className="flex justify-between gap-3 border-t border-[var(--line)] pt-3 text-base tabular">
-          <span className="font-bold">Total</span>
-          <strong>{formatPaisa(total)}</strong>
+          <div className="flex items-baseline justify-between gap-4 text-base text-[var(--ink)]">
+            <span>ডেলিভারি (ঢাকার ভিতরে)</span>
+            <strong className="font-bold text-[var(--ink)]">{freeShipping ? 'ফ্রি' : formatPaisa(shippingCost)}</strong>
+          </div>
+          {freeDeliveryThreshold > 0 && !freeShipping && (
+            <div>
+              <p className="text-base text-[var(--ink)]">
+                আর {formatPaisa(remainingForFree)} পণ্য যোগ করলে ডেলিভারি ফ্রি ({formatPaisa(freeDeliveryThreshold)} বা তার বেশি অর্ডারে)।
+              </p>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--line)]" role="progressbar" aria-label="ফ্রি ডেলিভারির জন্য অর্ডারের অগ্রগতি" aria-valuemin={0} aria-valuemax={freeDeliveryThreshold} aria-valuenow={Math.min(subtotal, freeDeliveryThreshold)}>
+                <div className="h-full rounded-full bg-[var(--ink)]" style={{ width: `${Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100))}%` }}></div>
+              </div>
+            </div>
+          )}
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="font-heading text-3xl font-extrabold text-[var(--ink)]">মোট</span>
+            <strong className="font-heading text-3xl font-extrabold text-[var(--ink)]">{formatPaisa(total)}</strong>
+          </div>
+          <p className="text-[13px] text-[var(--ink-secondary)]">ঢাকার বাইরের ঠিকানায় ডেলিভারি চার্জ আলাদা, চেকআউটে দেখানো হবে।</p>
         </div>
-        <a
-          href="/checkout"
-          className="press mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--brand)] text-white px-6 h-12 text-sm font-extrabold shadow-[0_8px_24px_rgba(161,98,7,0.25)]"
-        >
-          <Package className="h-4 w-4" /> চেকআউট করুন
-        </a>
-        {whatsappUrl ? (
+        <div className="grid gap-3">
           <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="press flex w-full items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface)] px-6 h-12 text-sm font-bold text-[var(--ink)] hover:border-[var(--brand)]"
+            href="/checkout"
+            className="press tap-44 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90"
           >
-            💬 WhatsApp-এ অর্ডার করুন
+            <Package className="h-4 w-4" aria-hidden="true" /> চেকআউট করুন
           </a>
-        ) : null}
+          {whatsappUrl ? (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="press tap-44 flex h-12 w-full items-center justify-center rounded-full bg-[var(--bg)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:opacity-90"
+            >
+              WhatsApp-এ অর্ডার পাঠান
+            </a>
+          ) : null}
+        </div>
       </div>
     </section>
   );

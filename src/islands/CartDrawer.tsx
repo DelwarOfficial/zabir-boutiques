@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
 import { useLocalCart } from '../hooks/useLocalCart';
 import { formatPaisa } from '../lib/money';
+import { PUBLIC_SETTINGS_DEFAULTS, deliveryPaisa, type PublicSettings } from '../lib/public-settings';
+import { CartImage } from './CartImage';
 
 type CouponState = {
   code: string;
@@ -16,13 +18,30 @@ type CouponValidationResponse = {
   message?: string;
 };
 
+// The shared default until the page's settings request has answered.
+const INSIDE_DHAKA_DEFAULT = Number(PUBLIC_SETTINGS_DEFAULTS['delivery_inside_dhaka_paisa']);
+
 export function CartDrawer() {
   const cart = useLocalCart();
   const [isOpen, setIsOpen] = useState(false);
   const [couponCodeInput, setCouponCodeInput] = useState('');
   const [coupon, setCoupon] = useState<CouponState>({ code: '', discountPaisa: 0, loading: false });
+  const [insideDhakaPaisa, setInsideDhakaPaisa] = useState(INSIDE_DHAKA_DEFAULT);
   const drawerRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  // The delivery estimate follows the store setting. The storefront script
+  // fetches the settings once per page and hands them on (zb-settings).
+  useEffect(() => {
+    const cached = (window as unknown as { __zbSettings?: PublicSettings }).__zbSettings;
+    if (cached) setInsideDhakaPaisa(deliveryPaisa(cached, 'inside', INSIDE_DHAKA_DEFAULT));
+    const apply = (event: Event) => {
+      const settings = (event as CustomEvent<PublicSettings>).detail;
+      if (settings) setInsideDhakaPaisa(deliveryPaisa(settings, 'inside', INSIDE_DHAKA_DEFAULT));
+    };
+    window.addEventListener('zb-settings', apply);
+    return () => window.removeEventListener('zb-settings', apply);
+  }, []);
 
   // Sync coupon with localStorage on mount & cart total changes
   useEffect(() => {
@@ -124,11 +143,11 @@ export function CartDrawer() {
         });
         localStorage.setItem('zb-coupon', JSON.stringify({ code: data.code, discountPaisa: data.discountPaisa }));
       } else {
-        setCoupon({ code: '', discountPaisa: 0, error: data.message || 'Invalid coupon.', loading: false });
+        setCoupon({ code: '', discountPaisa: 0, error: data.message || 'কুপনটি ভুল, নয়তো আর চলছে না।', loading: false });
         localStorage.removeItem('zb-coupon');
       }
     } catch {
-      if (!silent) setCoupon({ code: '', discountPaisa: 0, error: 'Network error. Try again.', loading: false });
+      if (!silent) setCoupon({ code: '', discountPaisa: 0, error: 'নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।', loading: false });
     }
   }
 
@@ -144,7 +163,7 @@ export function CartDrawer() {
     localStorage.removeItem('zb-coupon');
   }
 
-  const shippingCost = 7000; // Inside Dhaka ৳70 by default
+  const shippingCost = insideDhakaPaisa;
   const subtotal = cart.subtotalPaisa;
   const discount = coupon.discountPaisa;
   const total = Math.max(0, subtotal + shippingCost - discount);
@@ -154,81 +173,81 @@ export function CartDrawer() {
   return (
     <div className="fixed inset-0 z-50 flex justify-end max-sm:items-end" role="dialog" aria-modal="true" aria-labelledby="cart-title">
       {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/40 backdrop-blur-xs transition-opacity fade-in"
+      <div
+        className="absolute inset-0 bg-black/40"
         onClick={() => setIsOpen(false)}
       />
 
       {/* Drawer Body */}
-      <div 
+      <div
         ref={drawerRef}
-        className="relative sheet-up flex max-sm:max-h-[88dvh] max-sm:w-full max-sm:rounded-t-3xl max-sm:border-l-0 max-sm:border-t max-sm:border-[var(--border-storefront)] h-full w-full max-w-md flex-col bg-[var(--surface-storefront)] shadow-xl border-l border-[var(--border-storefront)] transition-transform duration-300 ease-out"
+        className="relative sheet-up flex max-sm:max-h-[88dvh] max-sm:w-full max-sm:rounded-t-3xl h-full w-full max-w-md flex-col bg-[var(--surface)]"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border-storefront)] px-5 h-16">
+        <div lang="bn" className="flex h-16 items-center justify-between px-5">
           <div className="flex items-center gap-2">
-            <svg className="h-5 w-5 text-[var(--brand-storefront)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <svg className="h-5 w-5 text-[var(--brand)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
             </svg>
-            <h2 id="cart-title" className="text-base font-bold">Shopping Cart ({cart.itemCount})</h2>
+            <h2 id="cart-title" className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">কার্ট</h2>
+            <span className="tabular text-base font-semibold text-[var(--ink-secondary)]">{cart.itemCount}</span>
           </div>
-          <button 
-            type="button" 
+          <button
+            type="button"
             onClick={() => setIsOpen(false)}
-            className="tap-44 -mr-2 p-2 rounded-full hover:bg-[var(--surface-storefront-soft)] text-[var(--muted)] hover:text-[var(--ink-storefront)] transition cursor-pointer"
-            aria-label="Close cart"
+            className="tap-44 -mr-2 cursor-pointer rounded-full p-2 text-[var(--ink)] hover:bg-[var(--surface-soft)]"
+            aria-label="কার্ট বন্ধ করুন"
           >
-            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
 
         {/* Scrollable list */}
-        <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+        <div className="flex-1 overflow-y-auto px-5 py-4">
           {cart.items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="rounded-full bg-[var(--surface-storefront-soft)] p-5 text-[var(--muted)]">
-                <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                </svg>
-              </div>
-              <h3 className="mt-4 text-base font-bold">Your cart is empty</h3>
-              <p className="mt-1 text-xs text-[var(--muted)] max-w-[200px]">Browse our premium collections to add items.</p>
+            <div className="flex flex-col items-center py-16 text-center">
+              <svg className="h-10 w-10 text-[var(--muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+              </svg>
+              <h3 lang="bn" className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">কার্ট খালি</h3>
+              <p lang="bn" className="mt-2 max-w-[16rem] text-base leading-relaxed text-[var(--ink-secondary)]">কালেকশন দেখে পছন্দের পণ্য যোগ করুন।</p>
+              <a href="/#collections" lang="bn" className="tap-44 mt-5 inline-flex h-12 items-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">কালেকশন দেখুন</a>
             </div>
           ) : (
-            <ul className="space-y-3">
+            <ul className="grid gap-6">
               {cart.items.map((item) => (
-                <li key={item.variantId} className="flex gap-4 border border-[var(--border-storefront)] rounded-2xl p-3.5 bg-[var(--surface-storefront)]">
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[var(--surface-storefront-soft)] border border-[var(--border-storefront-soft)]">
-                    <img src={item.imageUrl} alt="" className="h-full w-full object-cover" />
+                <li key={item.variantId} className="flex gap-4">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden bg-[var(--surface-soft)]">
+                    <CartImage src={item.imageUrl} title={item.title} />
                   </div>
-                  <div className="flex flex-1 flex-col justify-between min-w-0">
+                  <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                     <div>
-                      <h4 className="font-bold text-xs line-clamp-1 text-[var(--ink-storefront)]">{item.title}</h4>
-                      <p className="text-[10px] font-semibold text-[var(--muted)] mt-0.5">{item.variantLabel}</p>
-                      <p className="mt-1 font-extrabold tabular text-xs text-[var(--ink-storefront)]">{formatPaisa(item.unitPricePaisa * item.quantity)}</p>
+                      <h4 lang="en" className="line-clamp-2 text-base font-bold leading-snug text-[var(--ink)]">{item.title}</h4>
+                      <p className="mt-0.5 text-[13px] font-semibold text-[var(--ink-secondary)]">{item.variantLabel}</p>
+                      <p className="mt-1 tabular text-base font-bold text-[var(--ink)]">{formatPaisa(item.unitPricePaisa * item.quantity)}</p>
                     </div>
-                    <div className="flex items-center justify-between gap-2 mt-1.5">
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => cart.updateQuantity(item.variantId, item.quantity - 1)}
-                          className="tap-44 flex items-center justify-center h-7 w-7 rounded-lg border border-[var(--border-storefront)] text-[var(--ink-storefront-secondary)] hover:border-[var(--brand-storefront)] cursor-pointer"
-                        >
-                          {item.quantity > 1 ? (
-                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M20 12H4"/></svg>
-                          ) : (
-                            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                          )}
-                        </button>
-                        <span className="w-6 text-center text-xs font-bold tabular">{item.quantity}</span>
-                        <button
-                          type="button"
-                          onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
-                          className="tap-44 flex items-center justify-center h-7 w-7 rounded-lg border border-[var(--border-storefront)] text-[var(--ink-storefront-secondary)] hover:border-[var(--brand-storefront)] cursor-pointer"
-                        >
-                          <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                        </button>
-                      </div>
+                    <div lang="bn" className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => cart.updateQuantity(item.variantId, item.quantity - 1)}
+                        aria-label={item.quantity > 1 ? 'একটি কমান' : 'বাদ দিন'}
+                        className="tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
+                      >
+                        {item.quantity > 1 ? (
+                          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M20 12H4"/></svg>
+                        ) : (
+                          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        )}
+                      </button>
+                      <span className="w-8 text-center font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{item.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
+                        aria-label="একটি বাড়ান"
+                        className="tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
+                      >
+                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                      </button>
                     </div>
                   </div>
                 </li>
@@ -239,77 +258,69 @@ export function CartDrawer() {
 
         {/* Footer actions */}
         {cart.items.length > 0 && (
-          <div className="border-t border-[var(--border-storefront)] p-5 bg-[var(--surface-storefront-soft)] space-y-4">
+          <div lang="bn" className="grid gap-4 bg-[var(--surface-soft)] p-5">
             {/* Coupon Code section */}
             <form onSubmit={handleApplyCoupon} className="flex gap-2">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  placeholder="COUPON CODE"
-                  disabled={coupon.code !== '' || coupon.loading}
-                  value={coupon.code || couponCodeInput}
-                  onChange={(e) => setCouponCodeInput(e.target.value)}
-                  className={`w-full px-3 h-10 text-xs border rounded-xl bg-[var(--surface-storefront)] uppercase font-semibold tracking-wider outline-none transition-all ${
-                    coupon.code
-                      ? 'border-[var(--success-storefront)] text-[var(--success-storefront)] bg-emerald-50/20'
-                      : 'border-[var(--border-storefront)] focus:border-[var(--brand-storefront)]'
-                  }`}
-                />
-                {coupon.code && (
-                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--success-storefront)]">
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path d="M5 13l4 4L19 7"/></svg>
-                  </span>
-                )}
-              </div>
+              <label htmlFor="cart-coupon" className="sr-only">কুপন কোড</label>
+              <input
+                id="cart-coupon"
+                type="text"
+                placeholder="কুপন কোড"
+                disabled={coupon.code !== '' || coupon.loading}
+                value={coupon.code || couponCodeInput}
+                onChange={(e) => setCouponCodeInput(e.target.value)}
+                className={`tap-44 h-12 min-w-0 flex-1 rounded-full border px-5 text-base outline-none transition ${coupon.code ? 'border-[var(--success)] bg-[var(--bg)] font-bold text-[var(--success)]' : 'border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] focus:border-[var(--brand)]'}`}
+              />
               {coupon.code ? (
                 <button
                   type="button"
                   onClick={handleRemoveCoupon}
-                  className="tap-44 px-3 h-10 text-xs font-bold rounded-xl border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                  className="tap-44 h-12 cursor-pointer rounded-full bg-[var(--bg)] px-5 text-base font-bold text-[var(--danger)] hover:opacity-90"
                 >
-                  Remove
+                  মুছুন
                 </button>
               ) : (
                 <button
                   type="submit"
                   disabled={coupon.loading || !couponCodeInput.trim()}
-                  className="tap-44 px-4 h-10 text-xs font-bold rounded-xl bg-[var(--brand-storefront)] text-white hover:brightness-110 disabled:opacity-40 cursor-pointer"
+                  className="tap-44 h-12 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  {coupon.loading ? '...' : 'Apply'}
+                  {coupon.loading ? 'যাচাই হচ্ছে' : 'প্রয়োগ করুন'}
                 </button>
               )}
             </form>
-            {coupon.error && <p className="text-[10px] text-[var(--danger-storefront)] font-medium pl-1">{coupon.error}</p>}
+            {coupon.error && <p role="alert" className="text-[13px] font-semibold text-[var(--danger)]">{coupon.error}</p>}
 
             {/* Price Calculations */}
-            <div className="space-y-2.5 text-xs">
-              <div className="flex justify-between text-[var(--ink-storefront-secondary)]">
-                <span>Subtotal</span>
-                <span className="font-bold tabular">{formatPaisa(subtotal)}</span>
+            <div className="grid gap-2 tabular">
+              <div className="flex items-baseline justify-between gap-4 text-base text-[var(--ink)]">
+                <span>পণ্যের দাম</span>
+                <span className="font-bold">{formatPaisa(subtotal)}</span>
               </div>
-              <div className="flex justify-between text-[var(--ink-storefront-secondary)]">
-                <span>Estimated Shipping</span>
-                <span className="font-bold tabular">{formatPaisa(shippingCost)}</span>
+              <div className="flex items-baseline justify-between gap-4 text-base text-[var(--ink)]">
+                <span>ডেলিভারি (ঢাকার ভিতরে)</span>
+                <span className="font-bold">{formatPaisa(shippingCost)}</span>
               </div>
               {discount > 0 && (
-                <div className="flex justify-between text-[var(--success-storefront)] font-semibold">
-                  <span>Coupon Discount ({coupon.code})</span>
+                <div className="flex items-baseline justify-between gap-4 font-semibold text-[var(--success)]">
+                  <span>কুপন ছাড় ({coupon.code})</span>
                   <span className="tabular">-{formatPaisa(discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-[var(--border-storefront)] pt-2.5 text-sm font-bold text-[var(--ink-storefront)]">
-                <span>Total</span>
-                <span className="tabular text-[var(--brand-storefront)]">{formatPaisa(total)}</span>
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="font-heading text-3xl font-extrabold text-[var(--ink)]">মোট</span>
+                <span className="font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{formatPaisa(total)}</span>
               </div>
+              <p className="text-[13px] text-[var(--ink-secondary)]">ঢাকার বাইরের ঠিকানায় ডেলিভারি চার্জ আলাদা, চেকআউটে দেখানো হবে।</p>
             </div>
 
             {/* Checkout CTA */}
             <a
               href="/checkout"
-              className="press flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand-storefront)] text-white text-sm font-extrabold shadow-[0_8px_24px_rgba(138,90,18,0.25)] hover:brightness-110 transition cursor-pointer"
+              className="press tap-44 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-base font-bold text-[var(--bg)] no-underline hover:opacity-90"
             >
-              Proceed to checkout
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M9 5l7 7-7 7"/></svg>
+              চেকআউট করুন
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
             </a>
           </div>
         )}

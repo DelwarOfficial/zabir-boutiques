@@ -2,13 +2,15 @@
 import { CATALOG_CATEGORIES } from "@/data/catalog";
 import { photosForCollection } from "@/data/storefront-photos";
 
-// Shown when a collection has nothing to list yet: the way out is the other
-// collections, each with one of its own photos.
+// Shown when a collection has nothing to list yet, and under the cart as the
+// way on: the other collections, each with one of its own photos.
 interface Props {
   exclude: string;
+  /** Heading in Bangla; defaults to the "nothing here yet" wording. */
+  title?: string;
 }
 
-const { exclude } = Astro.props;
+const { exclude, title = "অন্য কালেকশন" } = Astro.props;
 const others = CATALOG_CATEGORIES
   .filter((category) => category.slug !== exclude)
   .map((category) => ({ ...category, photo: photosForCollection(category.slug)[1] ?? photosForCollection(category.slug)[0] }))
@@ -16,7 +18,7 @@ const others = CATALOG_CATEGORIES
 ---
 
 <section aria-labelledby="other-collections-title" class="py-6 md:py-8">
-  <h2 id="other-collections-title" lang="bn" class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">অন্য কালেকশন</h2>
+  <h2 id="other-collections-title" lang="bn" class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">{title}</h2>
   <div data-reveal-group class="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 md:grid-cols-4">
     {others.map(({ slug, name, photo }) => (
       <a data-reveal href={`/categories/${slug}`} class="group block no-underline">

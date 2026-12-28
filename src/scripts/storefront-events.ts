@@ -33,7 +33,6 @@ async function hydrateStoreDetails(): Promise<void> {
   const addressNodes = document.querySelectorAll<HTMLElement>('[data-store-address]');
   const notes = document.querySelectorAll<HTMLElement>('[data-delivery-note]');
   const phoneLinks = document.querySelectorAll<HTMLAnchorElement>('[data-store-phone]');
-  if (!whatsappLinks.length && !addressNodes.length && !notes.length && !phoneLinks.length) return;
 
   try {
     const response = await fetch('/api/public/settings');
@@ -45,6 +44,12 @@ async function hydrateStoreDetails(): Promise<void> {
     for (const [key, value] of Object.entries(data.settings)) {
       settings[key] = typeof value === 'string' ? value : undefined;
     }
+
+    // Islands that show a delivery estimate (the cart drawer) take the same
+    // values from here instead of fetching again.
+    const w = window as unknown as { __zbSettings?: Record<string, string | undefined> };
+    w.__zbSettings = settings;
+    window.dispatchEvent(new CustomEvent('zb-settings', { detail: settings }));
 
     const href = whatsappHref(settings['store.social_whatsapp']);
     if (href) for (const link of whatsappLinks) link.href = href;

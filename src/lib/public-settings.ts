@@ -28,6 +28,8 @@ export const PUBLIC_SETTINGS_DEFAULTS: Record<string, string> = {
   delivery_outside_dhaka_paisa: "13000",
 };
 
+export type PublicSettings = Record<string, string | undefined>;
+
 export type DeliveryZone = "inside" | "outside";
 
 const DELIVERY_KEYS: Record<DeliveryZone, string> = {
@@ -79,4 +81,18 @@ export function deliveryNote(settings: Record<string, string | undefined>, zone:
   const area = DELIVERY_AREA[zone];
   if (paisa === 0) return `${area} ফ্রি ডেলিভারি`;
   return `${area} ডেলিভারি চার্জ ${formatPaisa(paisa as Paisa)}`;
+}
+
+/**
+ * A delivery charge as integer paisa for a zone, or `fallback` when the
+ * setting is missing or not a non-negative whole number. This is what an
+ * estimate shows and what checkout will charge; it is never adjusted here.
+ * Safe in the browser as well as on the server.
+ */
+export function deliveryPaisa(settings: PublicSettings, zone: DeliveryZone, fallback: number): number {
+  const raw = settings[DELIVERY_KEYS[zone]];
+  // A blank row is not a setting: Number('') is 0, which would read as free delivery.
+  if (raw === undefined || raw.trim() === '') return fallback;
+  const paisa = Number(raw);
+  return Number.isSafeInteger(paisa) && paisa >= 0 ? paisa : fallback;
 }
