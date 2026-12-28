@@ -1,23 +1,41 @@
 ---
 import RootLayout from '@/layouts/RootLayout.astro';
+import PurchaseInfo from '@/components/product/PurchaseInfo.astro';
+import PhotoCredit from '@/components/product/PhotoCredit.astro';
 import { photosForCollection } from '@/data/storefront-photos';
+import { loadPublicSettings, type PublicSettings } from '@/lib/server/public-settings-db';
+import { env } from 'cloudflare:workers';
 
-const studioPhotos = photosForCollection('zb-stitch');
+// The shop's own address and Facebook page, as the owner keeps them.
+const settings: PublicSettings = await loadPublicSettings(env.DB);
+// One photograph from each collection: the shop's own pictures, filed under their Facebook albums.
+const collections = ['pakistani-collection', 'indian-collection', 'zb-stitch', 'jewelry'];
+const shopPhotos = collections
+  .map((slug) => photosForCollection(slug)[1] ?? photosForCollection(slug)[0])
+  .filter((photo) => photo);
+const pageDescription = 'Zabir Boutiques, Wari, Dhaka: Pakistani and Indian fashion and our own ZB Stitch line, in the shop and online across Bangladesh.';
 ---
-<RootLayout title="About | Zabir Boutiques" description="About Zabir Boutiques">
-  <section class="grid items-center gap-8 py-8 md:grid-cols-[1fr_1.2fr] md:py-12">
-    <div>
-      <h1 class="font-heading text-4xl font-extrabold tracking-tight lg:text-5xl">Zabir Boutiques, Wari</h1>
-      <p class="mt-4 max-w-md text-base leading-relaxed">Shop Pakistani and Indian fashion alongside our ZB Stitch line, online across Bangladesh or in person at our boutique in Wari.</p>
-      <address class="mt-5 text-sm not-italic leading-relaxed">Shop 10, ground floor, A.K Famous Tower<br />41 Rankin Street, Wari, Dhaka 1203</address>
-      <a href="https://www.facebook.com/zabirboutiques" class="mt-4 inline-flex min-h-11 items-center font-semibold text-[var(--brand)] hover:underline">Follow Zabir Boutiques on Facebook →</a>
+
+<RootLayout title="Zabir Boutiques, Wari | Zabir Boutiques" description={pageDescription}>
+  <section class="grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-10 md:py-10">
+    <div data-reveal-group>
+      <h1 lang="en" data-reveal class="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">Zabir Boutiques, Wari</h1>
+      <p lang="bn" data-reveal class="mt-4 max-w-md text-xl leading-relaxed text-[var(--ink)]">ঢাকার ওয়ারীর একটি বুটিক। পাকিস্তানি ও ভারতীয় পোশাক, আর নিজের ZB Stitch লাইন। দোকানে আসুন, বা অনলাইনে অর্ডার করুন, সারা বাংলাদেশে।</p>
+      <p data-store-address lang="en" data-reveal class="mt-5 max-w-md text-base leading-relaxed text-[var(--ink)]">{settings['store.address']}</p>
+      {settings['store.social_facebook'] && (
+        <p lang="bn" data-reveal class="mt-4">
+          <a href={settings['store.social_facebook']} target="_blank" rel="noopener noreferrer" class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">Facebook-এ Zabir Boutiques দেখুন</a>
+        </p>
+      )}
     </div>
-    <div class="grid grid-cols-2 gap-3">
-      {studioPhotos.map((photo) => (
-        <a href={photo.source} aria-label={`View on Facebook: ${photo.alt}`}>
-          <img src={photo.src} alt={photo.alt} width="480" height="600" decoding="async" class="aspect-[4/5] w-full object-cover object-top" />
+    <div data-reveal-group class="grid grid-cols-2 gap-3">
+      {shopPhotos.map((photo) => (
+        <a data-reveal href={photo.source} target="_blank" rel="noopener noreferrer" class="block no-underline">
+          <img src={photo.src} alt={photo.alt} width="480" height="600" loading="lazy" decoding="async" class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top" />
         </a>
       ))}
     </div>
   </section>
+  <PurchaseInfo settings={settings} />
+  <PhotoCredit />
 </RootLayout>

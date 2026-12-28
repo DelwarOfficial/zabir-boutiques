@@ -420,7 +420,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           <p role="status" className="mt-4 text-base font-semibold text-[var(--success)]">সেভ হয়েছে।</p>
         )}
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href={`/order-track?number=${status.orderNumber}`} className="press tap-44 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">
+          <a href={`/order-track?order_number=${status.orderNumber}`} className="press tap-44 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">
             অর্ডার ট্র্যাক করুন <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
           <a href="/" className="press tap-44 inline-flex h-12 items-center justify-center rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">

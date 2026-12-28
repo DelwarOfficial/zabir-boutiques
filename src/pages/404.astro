@@ -1,10 +1,14 @@
 ---
 import RootLayout from '@/layouts/RootLayout.astro';
+import OtherCollections from '@/components/product/OtherCollections.astro';
 ---
-<RootLayout title="Page Not Found — Zabir Boutiques">
-  <main class="flex flex-col items-center justify-center min-h-[60vh] px-4 text-center">
-    <h1 class="text-4xl font-bold m-0 mb-2">404</h1>
-    <p class="text-lg text-muted m-0 mb-6">This page could not be found.</p>
-    <a href="/" class="px-6 py-2.5 bg-brand text-white rounded-md text-sm font-semibold no-underline">Go Home</a>
-  </main>
+<RootLayout title="পেজটি পাওয়া যায়নি | Zabir Boutiques">
+  <section class="mx-auto max-w-2xl py-10">
+    <h1 lang="bn" class="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">এই পেজটি পাওয়া যায়নি</h1>
+    <p lang="bn" class="mt-4 max-w-md text-xl leading-relaxed text-[var(--ink)]">ঠিকানাটি বদলে গেছে, নয়তো কখনো ছিল না। কালেকশন থেকে আবার শুরু করুন।</p>
+    <a href="/#collections" lang="bn" class="press tap-44 mt-6 inline-flex h-12 items-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">কালেকশন দেখুন</a>
+  </section>
+  <div class="mt-14">
+    <OtherCollections exclude="" title="কালেকশন" />
+  </div>
 </RootLayout>

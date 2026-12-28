@@ -4,35 +4,45 @@
  * Phone + order number lookup, rate-limited, normalized phone.
  */
 import RootLayout from "@/layouts/RootLayout.astro";
+import PurchaseInfo from "@/components/product/PurchaseInfo.astro";
+import OtherCollections from "@/components/product/OtherCollections.astro";
+import { loadPublicSettings, type PublicSettings } from "@/lib/server/public-settings-db";
+import { env } from "cloudflare:workers";
 
 const cspNonce = Astro.locals.cspNonce;
+// The facts under the form (delivery charge, phone, WhatsApp) are the live store settings.
+const settings: PublicSettings = await loadPublicSettings(env.DB);
 ---
 
-<RootLayout title="Track Order — Zabir Boutiques">
-  <section class="max-w-xl mx-auto shell-card p-4 sm:p-6 fade-up">
-    <span class="chip chip-brand">
-      <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
-      Track order
-    </span>
-    <h1 class="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">Where's my order?</h1>
-    <p class="mt-2 text-sm leading-6 text-[var(--muted)]">See your latest delivery status. Use the phone number from checkout and the order number on your confirmation.</p>
-    <p id="payment-outcome" class="hidden mt-4 rounded-xl border border-[var(--line)] bg-[var(--surface-soft)] p-3 text-sm font-semibold" role="status"></p>
-    <form class="mt-6 grid gap-4" method="post" action="/api/orders/track">
+<RootLayout title="অর্ডার খুঁজুন | Zabir Boutiques" description="Find your Zabir Boutiques order with your phone number and order number.">
+  <section class="mx-auto max-w-xl">
+    <h1 lang="bn" class="font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">অর্ডার কোথায়?</h1>
+    <p lang="bn" class="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">অর্ডারের সর্বশেষ খবর দেখুন। অর্ডারে দেওয়া মোবাইল নম্বর আর কনফার্মেশনের অর্ডার নম্বর লাগবে।</p>
+    <p id="payment-outcome" class="mt-6 hidden bg-[var(--surface-soft)] px-5 py-4 text-base font-semibold text-[var(--ink)]" role="status"></p>
+
+    <form class="mt-8 grid gap-4" method="post" action="/api/orders/track">
       <label class="block">
-        <span class="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Phone Number</span>
-        <input name="phone" type="tel" inputmode="tel" class="control" placeholder="017XXXXXXXX" autocomplete="tel" required />
+        <span lang="bn" class="mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]">মোবাইল নম্বর</span>
+        <input name="phone" type="tel" inputmode="tel" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="017XXXXXXXX" autocomplete="tel" required />
       </label>
       <label class="block">
-        <span class="mb-1 block text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Order Number</span>
-        <input name="order_number" type="text" class="control" placeholder="ZB-20260606-A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="tracking-number-help" required />
-        <span id="tracking-number-help" class="mt-2 block text-xs leading-5 text-[var(--muted)]">Find this on your order confirmation.</span>
+        <span lang="bn" class="mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]">অর্ডার নম্বর</span>
+        <input name="order_number" type="text" class="h-12 w-full rounded-full border border-[var(--line)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="ZB-20260606-A1B2C3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="tracking-number-help" required />
+        <span id="tracking-number-help" lang="bn" class="mt-2 block text-[13px] text-[var(--ink-secondary)]">অর্ডার কনফার্মেশনে এই নম্বরটি পাবেন।</span>
       </label>
-      <button type="submit" class="press tap-44 w-full h-12 rounded-full bg-[var(--brand)] text-[var(--bg)] font-extrabold text-sm inline-flex items-center justify-center gap-2">
-        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        Track Order
+      <button type="submit" lang="bn" class="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        অর্ডার খুঁজুন
       </button>
     </form>
   </section>
+  <div class="mt-12 md:mt-16">
+    <PurchaseInfo settings={settings} />
+  </div>
+  <!-- The way back to the shop. -->
+  <div class="mt-14">
+    <OtherCollections exclude="" title="কালেকশন" />
+  </div>
   <script is:inline nonce={cspNonce}>
     (function () {
       var params = new URLSearchParams(location.search);
@@ -45,10 +55,10 @@ const cspNonce = Astro.locals.cspNonce;
       var banner = document.getElementById('payment-outcome');
       if (!banner || !outcome) return;
       var messages = {
-        paid: 'Payment received — thank you. Enter your phone number below to see the latest delivery status.',
-        pending: 'Payment is still processing. Check back in a few minutes with your phone number and order number.',
-        failed: 'Payment could not be verified. If money left your account, contact us with your order number.',
-        cancelled: 'Payment was cancelled. You can retry checkout or pay on delivery where available.'
+        paid: 'পেমেন্ট পাওয়া গেছে, ধন্যবাদ। নিচে মোবাইল নম্বর দিলে অর্ডারের সর্বশেষ অবস্থা দেখতে পাবেন।',
+        pending: 'পেমেন্ট এখনো প্রসেস হচ্ছে। কিছুক্ষণ পর মোবাইল ও অর্ডার নম্বর দিয়ে আবার দেখুন।',
+        failed: 'পেমেন্ট যাচাই করা যায়নি। টাকা কাটা গেলে অর্ডার নম্বর দিয়ে আমাদের জানান।',
+        cancelled: 'পেমেন্ট বাতিল হয়েছে। আবার চেষ্টা করতে পারেন।'
       };
       banner.textContent = messages[outcome] || '';
       banner.classList.toggle('hidden', !messages[outcome]);
