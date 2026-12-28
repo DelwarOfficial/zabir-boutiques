@@ -44,3 +44,27 @@ export function buildWhatsAppOrderUrl(opts: {
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
+
+/**
+ * L2 — abandoned-cart recovery. Real WhatsApp SENDING requires WhatsApp
+ * Business API credentials the store does not have yet; this builder only
+ * produces the customer-facing deep link (usable from an email/SMS button).
+ * Sending stays a deferred integration guarded by WA_BUSINESS_API_TOKEN.
+ */
+export function buildAbandonedRecoveryUrl(opts: {
+  items: WhatsAppOrderItem[];
+  waNumber: string;
+}): string | null {
+  const digits = extractWaDigits(opts.waNumber);
+  if (!digits || !Array.isArray(opts.items) || opts.items.length === 0) return null;
+  const lines: string[] = ['আসসালামু আলাইকুম! আমার কার্টে এই পোশাকগুলো ছিল:', ''];
+  opts.items.forEach((item, index) => {
+    lines.push(`${index + 1}) ${item.title}${item.variantLabel ? ` (${item.variantLabel})` : ''} × ${item.quantity}`);
+  });
+  lines.push('', 'এখনো অর্ডার করব কি না জানাবেন 🙏');
+  return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join('\n'))}`;
+}
+
+export function isWhatsAppSendingConfigured(env: { WA_BUSINESS_API_TOKEN?: string }): boolean {
+  return typeof env.WA_BUSINESS_API_TOKEN === 'string' && env.WA_BUSINESS_API_TOKEN.length > 0;
+}
