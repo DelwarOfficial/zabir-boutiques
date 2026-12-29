@@ -51,6 +51,12 @@ const RATE_LIMITS: Array<{ pattern: RegExp; limit: number; windowSeconds: number
   { pattern: /^\/api\/me\/verify-phone\/send$/, limit: 10, windowSeconds: 60 },
   { pattern: /^\/api\/me\/verify-phone\/confirm$/, limit: 20, windowSeconds: 60 },
   { pattern: /^\/api\/checkout\/validate-coupon$/, limit: 30, windowSeconds: 60 },
+  // v1 agent API (API-key-authenticated; generous but bounded):
+  { pattern: /^\/api\/v1\/products/, limit: 60, windowSeconds: 60 },
+  { pattern: /^\/api\/v1\/media$/, limit: 30, windowSeconds: 60 },
+  { pattern: /^\/api\/v1\/inventory\/adjust$/, limit: 30, windowSeconds: 60 },
+  { pattern: /^\/api\/v1\/orders$/, limit: 60, windowSeconds: 60 },
+  { pattern: /^\/api\/v1\/settings$/, limit: 60, windowSeconds: 60 },
 ];
 
 export const onRequest: MiddlewareHandler = async (context, next) => {

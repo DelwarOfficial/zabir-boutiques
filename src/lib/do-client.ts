@@ -155,7 +155,9 @@ export async function doAdjustStock(
   variantId: VariantId,
   delta: number,
   reason: string,
-  staffId: string,
+  // Staff requester id, or null when the requester is a v1 API key —
+  // stock_adjustments.adjusted_by is a nullable staff FK.
+  staffId: string | null,
   notes?: string,
   idempotencyKey?: string,
 ): Promise<{ ok: true; previous_stock: number; new_stock: number; adjustment_id: string } | { ok: false; error: string; current_stock?: number }> {
@@ -164,6 +166,18 @@ export async function doAdjustStock(
   // the quantity update instead of double-restocking.
   const adjustmentId = idempotencyKey ?? crypto.randomUUID();
   if (!env.VARIANT_INVENTORY_DO) {
+    // Replay guard: if this idempotency key already produced an
+    // adjustment, return the recorded result instead of applying the
+    // delta again. The DO path gets this for free from its serialized
+    // batch; the D1 fallback previously double-applied the UPDATE and
+    // then failed on the UNIQUE insert.
+    const existing = await env.DB
+      .prepare(`SELECT prev_quantity, new_quantity FROM stock_adjustments WHERE id = ?1`)
+      .bind(adjustmentId)
+      .first<{ prev_quantity: number; new_quantity: number }>();
+    if (existing) {
+      return { ok: true, previous_stock: existing.prev_quantity, new_stock: existing.new_quantity, adjustment_id: adjustmentId };
+    }
     console.warn('[do-client] VARIANT_INVENTORY_DO not bound, falling back to direct D1 mutation. Production should always bind DO.');
     // K-44: the SELECT-then-UPDATE below used to read `currentStock`
     // outside the atomic batch, then build the UPDATE and negativity

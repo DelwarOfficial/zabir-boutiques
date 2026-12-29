@@ -9,7 +9,14 @@ export const API_KEY_SCOPES = [
   'stock:read_public',
   'media:upload_product_pending',
   'media:read_own',
-  'webhooks:payment_status_read'
+  'webhooks:payment_status_read',
+  // v1 agent API (/api/v1/* — used by the local MCP server):
+  'products:read',
+  'products:write',
+  'media:write',
+  'inventory:write',
+  'orders:read',
+  'settings:read',
 ] as const;
 
 export type ApiKeyScope = typeof API_KEY_SCOPES[number];
