@@ -75,3 +75,28 @@ verification + restore drill run on the Sunday 09:00 UTC cron.
 
 - `429 Too Many Requests` on `/api/analytics/vitals` and product-review calls in smoke logs: middleware rate limiting working as designed; vitals beacons fail silently with no UX impact.
 - `astro check` hints (30): inline-script style hints on Turnstile-loaded pages — informational only.
+
+## 2026-12-29 addendum — Cloudflare Builds fail-closed incident
+
+The first Cloudflare Workers Builds deploy failed at `build:snapshots` with
+"Missing required env vars" — RT-08 failing closed because the build
+environment had no D1 access. Correct behavior; the fix is giving the build
+access, not bypassing it:
+
+- `scripts/build-static-snapshots.ts` now resolves the account ID and the
+  production D1 database ID from `wrangler.jsonc` (string-aware JSONC parser,
+  `WRANGLER_ENV`-aware), so **`CF_D1_READ_TOKEN` is the only build variable
+  the owner must set**. Verified locally: no env → asks only for the token;
+  dummy token → correct REST URL assembled and fails closed at the API;
+  `ALLOW_MISSING_SNAPSHOT=1` → skip, exit 0.
+- GitHub CI builds the demo fallback with a warning when D1 secrets are absent
+  (fork PRs can never see them); production builds still fail closed.
+
+### Dependency audit (`npm audit fix`, non-breaking)
+
+Cleared: browserslist (H), devalue (H), js-yaml (H), baseline-browser-mapping (M).
+Remaining 3 are build-time-only transitive deps whose only offered fix is a
+**downgrade to astro@5.15.9** (css-what M, domutils H, semver@6 M) — rejected;
+the repo is on Astro 7.2.0 and none of these execute in the Worker runtime.
+Full typecheck, test, and build gates were re-run against the updated lockfile
+(see Verification run above).
