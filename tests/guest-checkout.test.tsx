@@ -192,3 +192,65 @@ describe('GuestCheckout', () => {
     });
   });
 });
+
+describe('GuestCheckout: a shopper is told what is missing', () => {
+  const checkoutCalls = () => (fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls.filter(([url]) => url === '/api/checkout').length;
+
+  it('offers Place order from the start, and on an empty form says what is wrong without sending anything', () => {
+    mockCartItems = [CART_ITEM];
+    render(<GuestCheckout />);
+    const order = screen.getByRole('button', { name: /Place order/ });
+    expect(order).not.toBeDisabled();
+
+    fireEvent.click(order);
+
+    // One place that says what is wrong, which takes focus so it is read out.
+    const summary = screen.getByRole('alert');
+    expect(summary).toHaveTextContent('There is a problem');
+    expect(summary).toHaveFocus();
+    expect([...summary.querySelectorAll('a')].map((a) => a.textContent)).toEqual([
+      'Enter your full name', 'Enter your phone number', 'Enter your email address', 'Enter your full address',
+    ]);
+    expect(checkoutCalls()).toBe(0);
+    // And each field says it about itself.
+    const name = screen.getByPlaceholderText('Enter your name');
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(name).toHaveAccessibleDescription('Enter your full name.');
+    expect(screen.getByLabelText('Phone number')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByPlaceholderText('House, road, area, district')).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('moves focus to the field a problem names', () => {
+    mockCartItems = [CART_ITEM];
+    render(<GuestCheckout />);
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    fireEvent.click(screen.getByRole('link', { name: 'Enter your phone number' }));
+    expect(screen.getByLabelText('Phone number')).toHaveFocus();
+  });
+
+  it('keeps a wrong number on the list with the reason, until it is right', () => {
+    mockCartItems = [CART_ITEM];
+    render(<GuestCheckout />);
+    fireEvent.change(screen.getByLabelText('Phone number'), { target: { value: '017' } });
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    const links = [...screen.getByRole('alert').querySelectorAll('a')].map((a) => a.textContent);
+    expect(links).toHaveLength(4);
+    expect(links[1]).not.toBe('Enter your phone number');
+
+    fillContact();
+    fillDelivery();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByPlaceholderText('Enter your name')).toHaveAttribute('aria-invalid', 'false');
+  });
+
+  it('then places the order exactly as before', async () => {
+    mockCartItems = [CART_ITEM];
+    render(<GuestCheckout />);
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    fillContact();
+    fillDelivery();
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    await waitFor(() => { expect(screen.getByText('Order placed!')).toBeTruthy(); });
+    expect(checkoutCalls()).toBe(1);
+  });
+});

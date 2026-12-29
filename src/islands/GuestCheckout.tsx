@@ -285,8 +285,27 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const deliveryValid = address.trim().length >= 8;
   const canSubmit = cart.items.length > 0 && contactValid && deliveryValid && !isPending;
 
+  // What is still missing, in the order the fields are read. After Place order is pressed the
+  // list appears at the top of the form and takes focus, and each field says it about itself.
+  const problems = [
+    ...(name.trim().length < 2 ? [{ id: "checkout-name", message: "Enter your full name" }] : []),
+    ...(!normalizedPhone.ok ? [{ id: "checkout-phone", message: phone ? phoneHelperText(phone) : "Enter your phone number" }] : []),
+    ...(!normalizedEmail.ok ? [{ id: "checkout-email", message: email ? normalizedEmail.reason : "Enter your email address" }] : []),
+    ...(address.trim().length < 8 ? [{ id: "checkout-address", message: "Enter your full address" }] : []),
+  ];
+  // Zero until the first attempt. Each further attempt brings the list back into view.
+  const [attempts, setAttempts] = useState(0);
+  const summaryRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (attempts > 0 && problems.length > 0) summaryRef.current?.focus();
+  }, [attempts]);
+  const invalid = (isInvalid: boolean) => attempts > 0 && isInvalid;
+
   function submitCheckout() {
-    if (!canSubmit || !normalizedPhone.ok) return;
+    if (!canSubmit || !normalizedPhone.ok) {
+      setAttempts((count) => count + 1);
+      return;
+    }
     const phoneE164 = normalizedPhone.phone;
     setStatus({ type: "idle" });
 
@@ -474,6 +493,33 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
             submitCheckout();
           }}
         >
+          {attempts > 0 && problems.length > 0 ? (
+            <div
+              ref={summaryRef}
+              role="alert"
+              tabIndex={-1}
+              aria-labelledby="checkout-problems-title"
+              className="grid gap-2 bg-[var(--danger)]/10 px-5 py-4 outline-none"
+            >
+              <h2 id="checkout-problems-title" lang="en" className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">There is a problem</h2>
+              <ul lang="en" className="grid gap-1 text-base font-semibold text-[var(--danger)]">
+                {problems.map((problem) => (
+                  <li key={problem.id}>
+                    <a
+                      href={`#${problem.id}`}
+                      className="tap-44 inline-flex items-center underline underline-offset-4 hover:text-[var(--brand-strong)]"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        document.getElementById(problem.id)?.focus();
+                      }}
+                    >
+                      {problem.message}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
       {/* Returning-customer express autofill (C3): phone OTP -> profile. */}
       <section lang="en" className="bg-[var(--surface-soft)] p-5 sm:p-6">
           <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Ordered before?</h2>
@@ -519,26 +565,42 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Contact</h2>
               <label className="block">
                 <span className={LABEL}>Full name *</span>
-                <input className={FIELD} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" placeholder="Enter your name" />
+                <input
+                  id="checkout-name"
+                  className={`${FIELD} ${invalid(name.trim().length < 2) ? "border-[var(--danger)]" : ""}`}
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  autoComplete="name"
+                  placeholder="Enter your name"
+                  aria-invalid={invalid(name.trim().length < 2)}
+                  aria-describedby="checkout-name-help"
+                />
+                <span id="checkout-name-help" className={`${HELP} ${invalid(name.trim().length < 2) ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
+                  {invalid(name.trim().length < 2) ? "Enter your full name." : ""}
+                </span>
               </label>
               <label className="block">
                 <span className={LABEL}>Phone number *</span>
                 <input
+                  id="checkout-phone"
                   className={`${FIELD} ${phone && !normalizedPhone.ok ? "border-[var(--danger)]" : ""}`}
                   value={phone}
                   onChange={(event) => setPhone(event.target.value)}
                   inputMode="tel"
                   autoComplete="tel"
                   aria-label="Phone number"
+                  aria-invalid={invalid(!normalizedPhone.ok)}
+                  aria-describedby="checkout-phone-help"
                   placeholder="017XXXXXXXX"
                 />
-                <span className={`${HELP} ${normalizedPhone.ok ? "text-[var(--success)]" : phone ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
-                  {phoneHelperText(phone)}
+                <span id="checkout-phone-help" className={`${HELP} ${normalizedPhone.ok ? "text-[var(--success)]" : phone || invalid(!normalizedPhone.ok) ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
+                  {attempts > 0 && !phone ? "Enter your phone number." : phoneHelperText(phone)}
                 </span>
               </label>
               <label className="block">
                 <span className={LABEL}>Email *</span>
                 <input
+                  id="checkout-email"
                   className={`${FIELD} ${email && !normalizedEmail.ok ? "border-[var(--danger)]" : ""}`}
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
@@ -546,9 +608,11 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   inputMode="email"
                   autoComplete="email"
                   placeholder="ayesha@example.com"
+                  aria-invalid={invalid(!normalizedEmail.ok)}
+                  aria-describedby="checkout-email-help"
                 />
-                <span className={`${HELP} ${normalizedEmail.ok ? "text-[var(--success)]" : email ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
-                  {normalizedEmail.ok ? "Your receipt will be sent to this address." : email ? normalizedEmail.reason : "Used for your receipt and payment confirmation."}
+                <span id="checkout-email-help" className={`${HELP} ${normalizedEmail.ok ? "text-[var(--success)]" : email || invalid(!normalizedEmail.ok) ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
+                  {attempts > 0 && !email ? "Enter your email address." : normalizedEmail.ok ? "Your receipt will be sent to this address." : email ? normalizedEmail.reason : "Used for your receipt and payment confirmation."}
                 </span>
               </label>
             </section>
@@ -557,7 +621,18 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               <h2 className="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Delivery</h2>
               <label className="block">
                 <span className={LABEL}>Delivery address *</span>
-                <textarea className={`${FIELD} min-h-28 resize-none py-3 leading-relaxed`} value={address} onChange={(event) => setAddress(event.target.value)} placeholder="House, road, area, district" />
+                <textarea
+                  id="checkout-address"
+                  className={`${FIELD} min-h-28 resize-none py-3 leading-relaxed ${invalid(address.trim().length < 8) ? "border-[var(--danger)]" : ""}`}
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                  placeholder="House, road, area, district"
+                  aria-invalid={invalid(address.trim().length < 8)}
+                  aria-describedby="checkout-address-help"
+                />
+                <span id="checkout-address-help" className={`${HELP} ${invalid(address.trim().length < 8) ? "text-[var(--danger)]" : "text-[var(--ink-secondary)]"}`}>
+                  {invalid(address.trim().length < 8) ? "Enter your full address." : ""}
+                </span>
               </label>
 
               <fieldset>
@@ -662,7 +737,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                 <button
                   type="submit"
                   lang="en"
-                  disabled={!canSubmit}
+                  disabled={cart.items.length === 0 || isPending}
                   className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isPending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
