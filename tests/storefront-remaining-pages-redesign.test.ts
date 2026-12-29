@@ -61,13 +61,11 @@ describe('about the shop', () => {
 });
 
 describe('looking up an order', () => {
-  it('both pages post the same two fields to the same endpoint, unchanged', () => {
+  it('both pages hand the two fields to the same lookup, and the live facts and the way back sit under it', () => {
     for (const file of [track, orders]) {
-      expect(file).toContain('method="post" action="/api/orders/track"');
-      expect(file).toContain('name="phone"');
-      expect(file).toContain('name="order_number"');
+      // The form itself is the OrderTrack island (tests/order-track.test.tsx), which shows the answer on the page.
+      expect(file).toContain('<OrderTrack');
       expect(file).not.toContain('prerender');
-      // The live facts and the way back to the shop sit under the form.
       expect(file).toContain('loadPublicSettings(');
       expect(file).toContain('<PurchaseInfo settings={settings} />');
       expect(file).toContain('<OtherCollections');
