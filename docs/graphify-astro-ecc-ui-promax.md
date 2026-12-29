@@ -527,6 +527,54 @@ Found and not changed:
   minute), an add still succeeds on the page and only checkout says "Cart session is required".
 - Half in advance could not be taken past the failed payment; online payment needs the provider.
 
+## 15. Approved customer-flow follow-up
+
+The owner approved fixing tracking, delivery-total parity, and server-refusal visibility.
+This is the follow-up to section 14, not a change to COD eligibility or payment rules.
+
+- Both lookup pages now use `OrderTrack`: the same phone/order-number API returns a readable
+  status, total, and Dhaka-local date on the page. Results and errors take focus. Existing
+  payment-outcome notices remain. The older local fixture orders have unnormalized `017…`
+  phones, whereas the tracking API looks up normalized `+880…` phones; they were not edited.
+- Checkout uses the existing `resolveShippingZone(address)` rule for the displayed area,
+  shipping charge, review, and submitted zone. Once an address is entered, area buttons
+  display the derived area instead of allowing a contradictory selection. The shared rule
+  itself is unchanged, including its outside-Dhaka fallback for unrecognized addresses.
+- The checkout API adds `total_paisa` to new-order, post-order-failure recovery, and
+  processing-record recovery responses. The success page displays that server total,
+  never a total recalculated from the now-cleared cart.
+- Every checkout server refusal takes focus, including repeated attempts.
+
+Verification on 29 December 2026:
+
+- New tracking tests were observed failing before implementation. Address parity,
+  success-total, refusal-focus, and response-contract tests likewise failed first.
+- Both tracking pages were tested in a real browser at 390px and 1440px with the existing
+  normalized local COD order `ZB-20261229-FEDE3D`: readable status, ৳2,569 total, focus on
+  the result, no horizontal overflow, and no navigation to a JSON document.
+- A copy of the earlier test database was restored only to the local dev binding.
+  New COD order `ZB-20261229-037DD2`, Gazipur: pre-submit ৳1,620, API `201` with
+  `total_paisa: 162000`, success-page ৳1,620, and persisted delivery ৳120 / total ৳1,620.
+  Order status is `pending_review`, not dispatched or delivered. The cart stayed empty.
+- A ৳5,999 product received `402 COD_VALUE_EXCEEDED`. Starting at the top of the page,
+  the refusal automatically took focus and was wholly visible without a manual scroll;
+  the cart retained its item.
+- Tracking-page inspect at both widths and static lint of the four changed UI files:
+  0 FAIL. Inspect warnings about missing video/motion are intentionally not acted on:
+  these are functional lookup forms. Screenshots of tracking, totals, and refusal were opened.
+- Fresh-context review caught the processing-record recovery response missing the total;
+  a failing regression was added and that path now reads the persisted order total.
+- Final full suite: 191 files / 1,359 tests passed; TypeScript check passed.
+- Production-mode build passed. The restored production preview at port 4322 passed
+  an additional browser smoke: query-prefill, hydration, focused not-found message,
+  no JSON navigation, and no uncaught browser exceptions.
+
+The main local database still has its original 15 orders and no foreign-key violations.
+The dev test copy has 23 orders (the earlier 22 plus this one), also without foreign-key
+violations, and is retained separately. No remote database write, push, deployment,
+actual email delivery, payment-provider verification, or parcel dispatch was performed.
+Provider-failure messaging and rate-limit policy remain outside this approved patch.
+
 ## Assumptions and omissions
 
 - Import counts come from static `import` and dynamic `import()` statements in `src/`; re-exports through `src/db/schema/index.ts` are not followed.
