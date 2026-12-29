@@ -255,6 +255,10 @@ sequenceDiagram
   API->>DC: doGetCart
   DC->>DO: resolveCartStub, fetch
   DO-->>CS: cart
+  C->>I: Clear cart, or the order is placed
+  I->>H: clear
+  H->>CS: clearCartEverywhere, no version claimed
+  CS->>API: POST /api/cart clear
 ```
 
 ## 9. Commerce domain model (`src/db/schema`)
@@ -438,6 +442,45 @@ one of them; a redirect would be a routing change and was not asked for.
 One lesson for whoever measures next: the site scrolls smoothly, so a focus reading taken right
 after a Tab press shows the element mid-flight. The first pass reported focus hidden on the new
 build too; waiting for the scroll to settle was what made the number true.
+
+## 13. A real order, placed locally
+
+On 29 December 2026 one cash-on-delivery order went through the built site on this machine:
+`ZB-20261229-F6FBDA`, one ZB Kurti Collection (৳2,499) delivered inside Dhaka (৳70), total ৳2,569.
+The built site runs with the production settings by design (`astro preview` has no `--mode`, and
+the adapter takes the bindings from the build output), so it refuses an order without bot
+protection: `503 TURNSTILE_NOT_CONFIGURED`. The order was therefore placed from a build made in
+`dev` mode against a copy of the local database: local address, Cloudflare's test site key, no
+email key, one request to the fraud service (refused: no key).
+
+What the server wrote, read back from the database: the order (`cod`, `pending_review`,
+`fraud_decision review`), its item, a customer, a `complete` idempotency row, a ten-minute stock
+reservation (stock 100 → 99), an `order_confirmed` row in `email_log`. The order number and phone
+find it again through `/api/orders/track`. Nothing was deployed or written remotely; the build,
+the generated files and the test database were restored or removed afterwards.
+
+Three faults came out of it and are fixed in the commits that followed:
+
+- After "Your cart has been cleared" the item came back and the header showed 1. The checkout
+  posts the customer's contact first, which moves the server cart to a new version without telling
+  the page; the following `clear` claimed the old version, was refused and answered with the
+  unchanged cart, which the page wrote back. `clearCartEverywhere()` clears without a version
+  claim and ignores answers that started before it (`tests/cart-clear-after-order.test.tsx`).
+- `sendTransactionalEmail` wrote the order number into `email_log.order_id`, which refers to
+  `orders(id)`. With foreign keys enforced every send failed at the record and the message went
+  to the dead letter queue after four attempts. It writes the order id now
+  (`tests/order-email-log-order-id.test.ts`). Whether production saw the same failures was not
+  checked.
+- Cash on delivery is refused above ৳5,000 in total, delivery included, and the shopper only
+  learned it after pressing Place order. The setting is public now, stated in the cart drawer, on
+  the cart page and under the payment choices, and checkout says when the current total is over
+  it (`tests/cod-limit-note.test.ts`). The rule is unchanged.
+
+Still not exercised anywhere in this work: the bot check itself, a real email, online payment,
+the fraud service's verdict, iPhone or Safari, the real catalog, and what the scheduled jobs do
+with the reservation after ten minutes. Two facts about this machine were left as found:
+`npm run dev` answers 404 for its own scripts, and both local databases lack migrations 0076 and
+0077.
 
 ## Assumptions and omissions
 
