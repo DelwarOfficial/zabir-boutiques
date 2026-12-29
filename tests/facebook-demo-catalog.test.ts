@@ -161,8 +161,12 @@ describe('Facebook album demo products (category fill)', () => {
 describe('hero product image', () => {
   it('uses a checked-in dress-form Facebook photo as the homepage hero', () => {
     expect(existsSync('public/assets/demo/fb-556413466668769.jpg'), 'hero asset missing').toBe(true);
+    expect(existsSync('public/assets/demo/fb-556413466668769-720.webp'), 'phone hero derivative missing').toBe(true);
+    expect(existsSync('public/assets/demo/fb-556413466668769-1152.webp'), 'desktop hero derivative missing').toBe(true);
     const home = readFileSync('src/pages/index.astro', 'utf8');
     expect(home).toContain('/assets/demo/fb-556413466668769.jpg');
+    expect(home).toContain('/assets/demo/fb-556413466668769-720.webp 720w');
+    expect(home).toContain('rel="preload"');
     // The portrait photo is cropped to a 500px desktop editorial frame,
     // biased toward the top so the garment stays in frame.
     expect(home).toContain('md:h-[500px]');

@@ -84,7 +84,7 @@ const pageBottom = bottomNav ? "pb-[calc(5.5rem_+_env(safe-area-inset-bottom))] 
           <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-12">
             <div>
               <p class="text-base font-bold text-[var(--ink)]">Add to home screen</p>
-              <p class="mt-1 text-base text-[var(--ink-secondary)]">Add the shop to your home screen and open it in one tap.</p>
+              <p id="pwa-install-copy" class="mt-1 text-base text-[var(--ink-secondary)]">Add the shop to your home screen and open it in one tap.</p>
             </div>
             <div class="flex shrink-0 gap-2">
               <button
@@ -130,10 +130,37 @@ const pageBottom = bottomNav ? "pb-[calc(5.5rem_+_env(safe-area-inset-bottom))] 
 
         let deferredEvent = null;
 
+        // The hint sits just above the footer. Showing it while that footer is
+        // already on screen pushes visible content. Below the fold, it does not.
+        function revealHint() {
+          var footer = document.querySelector('footer');
+          if (footer && footer.getBoundingClientRect().top < window.innerHeight - 8) return;
+          hint.classList.remove('hidden');
+          var part = hint.querySelector('[data-reveal]');
+          if (part) part.classList.add('is-visible');
+        }
+
+        var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (ios) {
+          var copy = document.getElementById('pwa-install-copy');
+          if (copy) copy.textContent = 'On iPhone, tap Share, then Add to Home Screen.';
+          installBtn.hidden = true;
+          revealHint();
+        }
+
         window.addEventListener('beforeinstallprompt', function(e) {
+          var footer = document.querySelector('footer');
+          if (footer && footer.getBoundingClientRect().top < window.innerHeight - 8) return;
           e.preventDefault();
           deferredEvent = e;
-          hint.classList.remove('hidden');
+          installBtn.hidden = false;
+          revealHint();
+        });
+
+        window.addEventListener('appinstalled', function() {
+          hint.classList.add('hidden');
+          deferredEvent = null;
         });
 
         installBtn.addEventListener('click', async function() {

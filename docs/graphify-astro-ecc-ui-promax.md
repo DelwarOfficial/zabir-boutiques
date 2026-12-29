@@ -669,6 +669,36 @@ Verification on 29 December 2026:
   repository (the actual files are the transparent PNG and the owner's compressed HD PNG, the
   latter still uncommitted separate work from section 16); existing derivatives were kept.
 
+## 18. Final smoke and performance/PWA follow-up
+
+Verified locally on 29 December 2026:
+
+- Mobile work is committed as `f638754` (the earlier conversational commit claim
+  had not executed). Separate logo asset edits remain outside these commits.
+- Home, Indian Collection, product, empty cart and checkout passed 20 checks:
+  390px and 1440px, each explicitly set to light and dark; headings present,
+  correct theme, no horizontal overflow or uncaught JavaScript exceptions.
+- The existing hero photo now has 720px/1152px WebP derivatives and a matching
+  responsive preload. The phone file is 66,912 bytes versus 202,730 bytes for
+  the original JPEG (67% smaller); the original remains the fallback.
+- Correct PerformanceObserver measurements, with HTTP cache disabled,
+  1.6Mbps download, 150ms latency and no CPU throttle: homepage LCP 2.152s
+  at 390px and 3.044s at 1440px; CLS 0 and 0.000026 respectively. One prior
+  run gave 2.116s/3.032s. These are local lab observations, not field scores.
+  Earlier `getEntriesByType` LCP/CLS readings were invalid and are superseded.
+- Fonts and external offline CSS/JS are precached. The offline page previously
+  had inline CSS blocked by CSP; external assets now render the gold button.
+  With both the page and service-worker network disabled, `/about` falls back
+  to the styled offline page and API fetches reject. Online recovery passes.
+  The worker was registered explicitly for this isolated browser test because
+  automatic registration intentionally skips localhost.
+- Install-hint visibility avoids inserting above an already-visible footer.
+  Simulated prompt choice, `appinstalled`, dismissal and dismissal persistence
+  pass. iOS instructions are included; physical iPhone/native installation
+  remain untested.
+- Full suite: 193 files / 1,379 tests passed. Typecheck and production build
+  (`build:skip-snapshots`) passed.
+
 ## Assumptions and omissions
 
 - Import counts come from static `import` and dynamic `import()` statements in `src/`; re-exports through `src/db/schema/index.ts` are not followed.

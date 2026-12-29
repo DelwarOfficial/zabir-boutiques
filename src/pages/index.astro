@@ -59,6 +59,14 @@ const websiteSchema = {
 
 <RootLayout title="Zabir Boutiques | Wari Boutique Fashion">
   <Fragment slot="head">
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      imagesrcset="/assets/demo/fb-556413466668769-720.webp 720w, /assets/demo/fb-556413466668769-1152.webp 1152w"
+      imagesizes="(min-width: 768px) 54vw, calc(100vw - 2rem)"
+      fetchpriority="high"
+    />
     <script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
   </Fragment>
@@ -91,17 +99,24 @@ const websiteSchema = {
 
     <figure data-reveal class="min-w-0">
       <div class="h-[300px] overflow-hidden rounded-lg bg-[var(--surface-soft)] sm:h-[360px] md:h-[500px] lg:h-[540px]">
-        <img
-          lang="en"
-          src="/assets/demo/fb-556413466668769.jpg"
-          alt="Lime-green embroidered kurta with a white dupatta on a dress form"
-          width="1152"
-          height="2048"
-          loading="eager"
-          decoding="async"
-          fetchpriority="high"
-          class="hero-settle h-full w-full object-cover object-[center_18%]"
-        />
+        <picture>
+          <source
+            type="image/webp"
+            srcset="/assets/demo/fb-556413466668769-720.webp 720w, /assets/demo/fb-556413466668769-1152.webp 1152w"
+            sizes="(min-width: 768px) 54vw, calc(100vw - 2rem)"
+          />
+          <img
+            lang="en"
+            src="/assets/demo/fb-556413466668769.jpg"
+            alt="Lime-green embroidered kurta with a white dupatta on a dress form"
+            width="1152"
+            height="2048"
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+            class="hero-settle h-full w-full object-cover object-[center_18%]"
+          />
+        </picture>
       </div>
     </figure>
   </section>

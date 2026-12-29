@@ -30,6 +30,15 @@ describe('PWA service worker', () => {
     expect(sw).not.toMatch(/caches\.put\(request.*mode === 'navigate'/);
     expect(sw).toContain('/offline.html');
     expect(sw).not.toContain('__SW_VERSION__');
+    const template = read('src/pwa/sw.template.js');
+    expect(template).toContain('/fonts/manrope-variable.woff2');
+    expect(template).toContain('/fonts/playfair-display-variable.woff2');
+    expect(template).toContain("'/fonts/'");
+    expect(template).toContain('/offline.css');
+    expect(template).toContain('/offline.js');
+    expect(read('public/offline.html')).toContain('href="/offline.css"');
+    expect(read('public/offline.html')).not.toContain('<style');
+    expect(read('public/offline.html')).not.toContain('onclick=');
   });
 
   it('template is regenerated with a unique build version', () => {

@@ -20,6 +20,10 @@ const PRECACHE_URLS = [
   '/icons/icon-512.png',
   '/favicon.svg',
   '/favicon.ico',
+  '/fonts/manrope-variable.woff2',
+  '/fonts/playfair-display-variable.woff2',
+  '/offline.css',
+  '/offline.js',
 ];
 
 /** Never intercept — always hit the network (fresh commerce data). */
@@ -35,14 +39,14 @@ const NETWORK_ONLY = [
 ];
 
 /** Immutable hashed bundles — safe to cache long-term. */
-const ASSET_PREFIXES = ['/_astro/', '/icons/', '/assets/logo-dark.jpg'];
+const ASSET_PREFIXES = ['/_astro/', '/icons/', '/fonts/', '/assets/logo-dark.jpg'];
 
 function isNetworkOnly(url) {
   return NETWORK_ONLY.some((re) => re.test(url.pathname));
 }
 
 function isStaticAsset(url) {
-  if (url.pathname === '/favicon.svg' || url.pathname === '/favicon.ico') return true;
+  if (PRECACHE_URLS.includes(url.pathname)) return true;
   return ASSET_PREFIXES.some((prefix) => url.pathname.startsWith(prefix));
 }
 
