@@ -32,7 +32,9 @@ export type FacebookPhotoProvenance = {
   albumName?: string;
 };
 
-export const DEMO_CATALOG_ENABLED: boolean = import.meta.env.DEV;
+// Readable outside Vite as well (a plain Node script that loads the album
+// inventory), where import.meta.env does not exist.
+export const DEMO_CATALOG_ENABLED: boolean = import.meta.env?.DEV ?? false;
 
 const PHOTO_IDS = [
   "1501311852178921",
