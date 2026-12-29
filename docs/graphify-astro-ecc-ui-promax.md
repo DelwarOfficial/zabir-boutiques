@@ -575,6 +575,57 @@ violations, and is retained separately. No remote database write, push, deployme
 actual email delivery, payment-provider verification, or parcel dispatch was performed.
 Provider-failure messaging and rate-limit policy remain outside this approved patch.
 
+## 16. Master redesign brief follow-up
+
+The owner supplied `Zabir_Boutiques_Master_Redesign_Prompt.md`. The existing Astro/React stack,
+routes, APIs, cart/checkout rules and staff panel were kept; the work brings the storefront to that
+brief where the earlier redesign still differed. A design-taste direction was dealt
+(`uneven-photographs`, seed 845180829), but the attached brief's exact homepage order, split hero and
+black footer override the dealt hero/footer slots. The brief's suggested eyebrow was omitted under
+the house rule against tiny tracked labels; its ivory palette was kept because the brief names it.
+
+- Tokens now use ivory `#FAF8F3`, surface white, `#050505` signature black, charcoal surfaces and
+  royal gold `#D4AF37`; deep gold `#765019` carries light-theme text and champagne `#E9D49A` is the
+  dark accent/hover. Primary actions are gold with black text. Storefront controls and media use an
+  8px radius instead of pills; product-card actions share one gold treatment.
+- Playfair Display and Manrope are self-hosted as variable `woff2` files (38KB and 25KB, Latin
+  subsets) with `font-display: swap`; Bengali text falls back to Noto Sans Bengali/system fonts.
+  No external font service is contacted.
+- The homepage now opens with the 46/54 "Elegance in Every Detail." hero, Explore Collection and
+  Visit Showroom actions, and a lime-green dress-form collection photo that no product card on the
+  page reuses; a trust strip (nationwide
+  delivery rates from settings, cash on delivery, call/WhatsApp support) follows immediately.
+  Collections are "Shop by Category"; featured products request the eight the API already returns.
+  Hydrated featured cards that cannot be prerendered now carry a View details action.
+- The header no longer repeats three category links above the category rail. The rail is one
+  scrollable row on phones and wraps from `md` up. The header logo is the original artwork cropped
+  to its monogram beside the live store name; the footer is signature black in both themes with the
+  monogram in white/gold. The container is 1280px with 20/32/48px gutters.
+- `public/assets/logo-dark.jpg` (1200x1200, 81KB) is generated from the untouched transparent
+  original on `#050505` and replaces references to the deleted glowing `zabir-logo.jpg` in the
+  Organization schema, product Open Graph fallback, service worker and README. The existing PWA
+  icons were inspected and kept; the simplified favicon was also kept because the floral monogram
+  is not legible at 16px.
+
+Verification on 29 December 2026:
+
+- The ten new brief tests failed before implementation, then passed. Final full suite:
+  192 files / 1,369 tests passed; TypeScript check and production build passed.
+- Homepage inspect at 390/768/1440px: 0 FAIL. Warnings retained deliberately: the brief's ivory
+  palette, the intentionally scrollable phone category row, and no autoplay video. Static lint of
+  the changed storefront surfaces (excluding legacy global utilities): 0 FAIL.
+- Real-browser screenshots were opened at 320x844 (light), 390 and 1440 (dark), plus dark checkout:
+  Playfair/Manrope loaded, no horizontal overflow, no console errors, and the 320px first screen
+  shows the headline with both actions. The inspector's 320px probe uses a 200px-tall viewport, so
+  its no-title finding there does not describe a real phone viewport.
+- Generated CSP hash files were restored to their committed state after the local build; the deploy
+  build regenerates them. No order was placed and no message was sent during this pass.
+
+Left uncommitted and untouched: the deleted `public/assets/zabir-logo.jpg` (already absent when
+this pass began) and, appearing during the pass, the deleted 8.9MB `Zabir Boutiques logo HD.png`
+beside a new compressed normalized copy. Those are separate asset work, not part of these commits.
+Nothing was pushed or deployed.
+
 ## Assumptions and omissions
 
 - Import counts come from static `import` and dynamic `import()` statements in `src/`; re-exports through `src/db/schema/index.ts` are not followed.
