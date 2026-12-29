@@ -10,6 +10,7 @@
  */
 import { formatPaisa, type Paisa } from "./money";
 import { DELIVERY_CHARGE_PAISA } from "./delivery-charges";
+import { COD_LIMIT_DEFAULT_PAISA, COD_LIMIT_SETTING_KEY } from "./cod-limit";
 
 export const PUBLIC_SETTINGS_DEFAULTS: Record<string, string> = {
   "store.name": "Zabir Boutiques",
@@ -27,6 +28,9 @@ export const PUBLIC_SETTINGS_DEFAULTS: Record<string, string> = {
   // lib/checkout-pricing and lib/delivery-charges.ts).
   delivery_inside_dhaka_paisa: String(DELIVERY_CHARGE_PAISA.inside),
   delivery_outside_dhaka_paisa: String(DELIVERY_CHARGE_PAISA.outside),
+  // The total, delivery included, that checkout lets a customer pay on delivery
+  // (see lib/cod-limits.ts, which enforces the same setting).
+  [COD_LIMIT_SETTING_KEY]: String(COD_LIMIT_DEFAULT_PAISA),
 };
 
 export type PublicSettings = Record<string, string | undefined>;
@@ -96,4 +100,22 @@ export function deliveryPaisa(settings: PublicSettings, zone: DeliveryZone, fall
   if (raw === undefined || raw.trim() === '') return fallback;
   const paisa = Number(raw);
   return Number.isSafeInteger(paisa) && paisa >= 0 ? paisa : fallback;
+}
+
+/**
+ * The highest order total, delivery included, that can be paid cash on
+ * delivery, in paisa; or null when the setting is missing or not a positive
+ * whole number. Then the storefront says nothing and checkout decides.
+ */
+export function codLimitPaisa(settings: PublicSettings): number | null {
+  const raw = settings[COD_LIMIT_SETTING_KEY];
+  if (raw === undefined || raw.trim() === "") return null;
+  const paisa = Number(raw);
+  return Number.isSafeInteger(paisa) && paisa > 0 ? paisa : null;
+}
+
+/** One true sentence about the cash-on-delivery limit, or "" when it is not known. */
+export function codLimitNote(settings: PublicSettings): string {
+  const paisa = codLimitPaisa(settings);
+  return paisa === null ? "" : `Cash on delivery is available for orders up to ${formatPaisa(paisa as Paisa)} in total, delivery included.`;
 }

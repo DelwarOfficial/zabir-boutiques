@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocalCart } from "../hooks/useLocalCart";
 import { formatPaisa } from "../lib/money";
 import { buildWhatsAppOrderUrl } from "../lib/whatsapp-order";
-import { PUBLIC_SETTINGS_DEFAULTS } from "../lib/public-settings";
+import { PUBLIC_SETTINGS_DEFAULTS, codLimitNote } from "../lib/public-settings";
+import { usePublicSettings } from "../hooks/usePublicSettings";
 import { CartImage } from "./CartImage";
 
 // The shared default, in paisa, until the page hands over the store setting.
@@ -11,6 +12,7 @@ const SHIPPING_DEFAULT = Number(PUBLIC_SETTINGS_DEFAULTS["delivery_inside_dhaka_
 
 export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresholdPaisa: propThreshold, waNumber }: { shippingCost?: number; freeDeliveryThresholdPaisa?: number; waNumber?: string }) {
   const cart = useLocalCart();
+  const publicSettings = usePublicSettings();
   const whatsappUrl = useMemo(
     () => buildWhatsAppOrderUrl({ items: cart.items, subtotalPaisa: cart.subtotalPaisa, waNumber: waNumber ?? '' }),
     [cart.items, cart.subtotalPaisa, waNumber],
@@ -51,6 +53,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
   const freeShipping = freeDeliveryThreshold > 0 && subtotal >= freeDeliveryThreshold;
   const remainingForFree = Math.max(0, freeDeliveryThreshold - subtotal);
   const total = freeShipping ? subtotal : subtotal + shippingCost;
+  const codNote = codLimitNote(publicSettings);
 
   return (
     <section className="mx-auto max-w-2xl">
@@ -130,6 +133,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
             <strong className="font-heading text-3xl font-extrabold text-[var(--ink)]">{formatPaisa(total)}</strong>
           </div>
           <p className="text-[13px] text-[var(--ink-secondary)]">Delivery outside Dhaka costs more. The exact charge is shown at checkout.</p>
+          {codNote ? <p className="text-[13px] text-[var(--ink-secondary)]">{codNote}</p> : null}
         </div>
         <div className="grid gap-3">
           <a

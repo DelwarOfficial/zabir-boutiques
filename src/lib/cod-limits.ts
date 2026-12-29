@@ -8,9 +8,10 @@
  * Owner can tune them without a deploy.
  */
 import { safeLog } from './pii-scrubber';
+import { COD_LIMIT_DEFAULT_PAISA, COD_LIMIT_SETTING_KEY } from './cod-limit';
 
 const DEFAULTS = {
-  maxCodValuePaisa: 500_000, // BDT 5,000
+  maxCodValuePaisa: COD_LIMIT_DEFAULT_PAISA, // BDT 5,000
   codOrdersPerPhone24h: 2,
   codOrdersPerAddress24h: 3,
 };
@@ -59,7 +60,7 @@ export async function checkCodLimits(
   input: { totalPaisa: number; normalizedPhone: string; normalizedAddress: string },
 ): Promise<CodLimitResult> {
   const [maxValuePaisa, perPhone, perAddress] = await Promise.all([
-    readIntSetting(db, 'commerce.max_cod_value_paisa', DEFAULTS.maxCodValuePaisa),
+    readIntSetting(db, COD_LIMIT_SETTING_KEY, DEFAULTS.maxCodValuePaisa),
     readIntSetting(db, 'commerce.cod_orders_per_phone_24h', DEFAULTS.codOrdersPerPhone24h),
     readIntSetting(db, 'commerce.cod_orders_per_address_24h', DEFAULTS.codOrdersPerAddress24h),
   ]);

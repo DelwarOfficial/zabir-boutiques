@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useLocalCart } from '../hooks/useLocalCart';
 import { formatPaisa } from '../lib/money';
-import { PUBLIC_SETTINGS_DEFAULTS, deliveryPaisa, type PublicSettings } from '../lib/public-settings';
+import { PUBLIC_SETTINGS_DEFAULTS, codLimitNote, deliveryPaisa, type PublicSettings } from '../lib/public-settings';
 import { CartImage } from './CartImage';
 
 type CouponState = {
@@ -27,6 +27,7 @@ export function CartDrawer() {
   const [couponCodeInput, setCouponCodeInput] = useState('');
   const [coupon, setCoupon] = useState<CouponState>({ code: '', discountPaisa: 0, loading: false });
   const [insideDhakaPaisa, setInsideDhakaPaisa] = useState(INSIDE_DHAKA_DEFAULT);
+  const [codNote, setCodNote] = useState(() => codLimitNote(PUBLIC_SETTINGS_DEFAULTS));
   const drawerRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -34,10 +35,16 @@ export function CartDrawer() {
   // fetches the settings once per page and hands them on (zb-settings).
   useEffect(() => {
     const cached = (window as unknown as { __zbSettings?: PublicSettings }).__zbSettings;
-    if (cached) setInsideDhakaPaisa(deliveryPaisa(cached, 'inside', INSIDE_DHAKA_DEFAULT));
+    if (cached) {
+      setInsideDhakaPaisa(deliveryPaisa(cached, 'inside', INSIDE_DHAKA_DEFAULT));
+      setCodNote(codLimitNote(cached));
+    }
     const apply = (event: Event) => {
       const settings = (event as CustomEvent<PublicSettings>).detail;
-      if (settings) setInsideDhakaPaisa(deliveryPaisa(settings, 'inside', INSIDE_DHAKA_DEFAULT));
+      if (settings) {
+        setInsideDhakaPaisa(deliveryPaisa(settings, 'inside', INSIDE_DHAKA_DEFAULT));
+        setCodNote(codLimitNote(settings));
+      }
     };
     window.addEventListener('zb-settings', apply);
     return () => window.removeEventListener('zb-settings', apply);
@@ -312,6 +319,7 @@ export function CartDrawer() {
                 <span className="font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{formatPaisa(total)}</span>
               </div>
               <p className="text-[13px] text-[var(--ink-secondary)]">Delivery outside Dhaka costs more. The exact charge is shown at checkout.</p>
+              {codNote ? <p className="text-[13px] text-[var(--ink-secondary)]">{codNote}</p> : null}
             </div>
 
             {/* Checkout CTA */}

@@ -11,6 +11,8 @@ import { calculateVatPaisa } from "../lib/vat";
 import { trackFunnel } from "../lib/funnel-client";
 import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
 import { normalizeEmail } from "../lib/email-address";
+import { codLimitNote, codLimitPaisa } from "../lib/public-settings";
+import { usePublicSettings } from "../hooks/usePublicSettings";
 
 type DeliveryZone = "inside_dhaka" | "outside_dhaka";
 type PaymentMethod = "cod" | "uddoktapay";
@@ -33,6 +35,7 @@ type CouponValidationResponse = {
 
 export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhakaPaisa, vatRatePercent, freeDeliveryThresholdPaisa, waNumber }: { turnstileSiteKey?: string; insideDhakaPaisa?: number; outsideDhakaPaisa?: number; vatRatePercent?: number; freeDeliveryThresholdPaisa?: number; waNumber?: string }) {
   const cart = useLocalCart();
+  const publicSettings = usePublicSettings();
   const [isPending, startTransition] = useTransition();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -254,6 +257,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   // the displayed total matches the authoritative charge even with coupons.
   const vatPaisa = calculateVatPaisa(Math.max(0, cart.subtotalPaisa - couponDiscount), vatRatePercent ?? 0);
   const totalPaisa = Math.max(0, addPaisa([cart.subtotalPaisa, shippingPaisa, vatPaisa]) - couponDiscount);
+  // Checkout refuses cash on delivery above this total (lib/cod-limits.ts).
+  const codLimit = codLimitPaisa(publicSettings);
+  const codNote = codLimitNote(publicSettings);
+  const codOverLimit = codLimit !== null && totalPaisa > codLimit;
   const totalQuantity = cart.items.reduce((sum, i) => sum + i.quantity, 0);
   const prepaymentRequired = totalQuantity > 2 && paymentMethod === "cod";
   const advancePaisa = prepaymentRequired ? ((totalPaisa + 1) >> 1) : 0;
@@ -680,6 +687,14 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   ))}
                 </div>
               </fieldset>
+
+              {codNote ? <p className="text-base leading-relaxed text-[var(--ink-secondary)]">{codNote}</p> : null}
+              {codOverLimit ? (
+                <div role="status" className="flex gap-3 bg-[var(--brand-light)] px-5 py-4 text-base font-semibold text-[var(--ink)]">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden="true" />
+                  <p>This total is above the cash-on-delivery limit of {formatPaisa(codLimit as Paisa)}. Pay online to confirm.</p>
+                </div>
+              ) : null}
 
               {prepaymentRequired ? (
                 <div role="status" className="flex gap-3 bg-[var(--brand-light)] px-5 py-4 text-base font-semibold text-[var(--ink)]">

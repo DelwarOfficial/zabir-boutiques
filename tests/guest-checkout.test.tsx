@@ -254,3 +254,34 @@ describe('GuestCheckout: a shopper is told what is missing', () => {
     expect(checkoutCalls()).toBe(1);
   });
 });
+
+describe('GuestCheckout: the cash-on-delivery limit is known before the order is placed', () => {
+  const LIMIT_NOTE = 'Cash on delivery is available for orders up to ৳5,000 in total, delivery included.';
+
+  it('states the limit under the payment choices', () => {
+    mockCartItems = [CART_ITEM];
+    render(<GuestCheckout />);
+    expect(screen.getByText(LIMIT_NOTE)).toBeInTheDocument();
+    expect(screen.queryByText(/above the cash-on-delivery limit/)).toBeNull();
+  });
+
+  it('says a total over the limit is paid online, counting the delivery charge', () => {
+    mockCartItems = [{ ...CART_ITEM, unitPricePaisa: 499900, quantity: 1 }]; // ৳4,999 + ৳70 delivery = ৳5,069
+    render(<GuestCheckout />);
+    const notice = screen.getByText('This total is above the cash-on-delivery limit of ৳5,000. Pay online to confirm.');
+    expect(notice.closest('[role="status"]')).not.toBeNull();
+    expect(screen.getByText(LIMIT_NOTE)).toBeInTheDocument();
+  });
+
+  it('says nothing about a limit it cannot read', () => {
+    (window as unknown as { __zbSettings?: Record<string, string> }).__zbSettings = { 'commerce.max_cod_value_paisa': '0' };
+    mockCartItems = [{ ...CART_ITEM, unitPricePaisa: 499900, quantity: 1 }];
+    try {
+      render(<GuestCheckout />);
+      expect(screen.queryByText(/Cash on delivery is available/)).toBeNull();
+      expect(screen.queryByText(/above the cash-on-delivery limit/)).toBeNull();
+    } finally {
+      delete (window as unknown as { __zbSettings?: Record<string, string> }).__zbSettings;
+    }
+  });
+});
