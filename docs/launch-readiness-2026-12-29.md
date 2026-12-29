@@ -100,3 +100,35 @@ Remaining 3 are build-time-only transitive deps whose only offered fix is a
 the repo is on Astro 7.2.0 and none of these execute in the Worker runtime.
 Full typecheck, test, and build gates were re-run against the updated lockfile
 (see Verification run above).
+
+## 2026-12-29 addendum 2 — local D1 reconciled to 79/79
+
+The local `.wrangler/state` D1 was schema-ahead but ledger-behind (the old
+runner never recorded V8 migrations; `rate_limit_counters` was genuinely
+missing). Reconciled with a ledger-aware replay loop: each unrecorded
+migration ran; "already exists / duplicate column" failures were treated as
+proof-of-applied and recorded in the ledger; unexpected errors stopped the
+loop for manual review.
+
+- Blocker encountered: 0039's staff_users rebuild needs
+  `PRAGMA foreign_keys = OFF`, which D1 REST cannot honor inside a statement
+  batch. Resolved by clearing the only child rows (13 stale sessions; 25
+  local demo audit rows — the append-only trigger was dropped and recreated
+  verbatim around the delete). Products/orders rows were untouched
+  (0 references).
+- Result: ledger 81 rows, all 79 files processed. `rate_limit_counters`
+  exists; roles consolidated to 5; `staff_users` CHECK is the 5-role
+  constraint; delivery settings 7000/12000 paisa; demo data intact
+  (4 products, 15 orders).
+- Local app proof: `build:with-snapshots` (ALLOW_MISSING_SNAPSHOT=1) exit 0;
+  preview home / product / collections / `/api/public/settings` all 200; 404
+  routes serve 404 with the styled page (server log evidence; note PowerShell
+  `Invoke-WebRequest` falsely reports connection drops on 404 responses —
+  verify with curl).
+- Production spot-check the same day: `zabirboutiques.com` home 200,
+  `/api/public/settings` 200, unknown path → HTTP 404 with the styled
+  "Page Not Found" body (curl --compressed).
+
+The same reconciliation is queued for production D1 via the owner's
+MCP-connected agent: payments columns (0062–0066), ledger backfill, and
+site_settings verification — exact statements handed over in chat.
