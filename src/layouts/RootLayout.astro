@@ -7,6 +7,7 @@ import { CartDrawer } from "@/islands/CartDrawer";
 import { MobileMenu } from "@/islands/MobileMenu";
 import Toast from "@/components/primitives/Toast.astro";
 import { CATALOG_CATEGORIES } from "@/data/catalog";
+import { canonicalUrl as toCanonicalUrl } from "@/lib/canonical-url";
 import "@/styles/global.css";
 
 type Props = {
@@ -19,7 +20,7 @@ type Props = {
 };
 
 const { title, description = "Premium boutique fashion from Wari, Dhaka with COD-first checkout.", activeCategory = "", ogImage, bottomNav = true } = Astro.props;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? "https://zabirboutiques.com").href;
+const canonicalUrl = toCanonicalUrl(Astro.url.pathname, Astro.site?.origin ?? "https://zabirboutiques.com");
 // The page keeps room for the bottom navigation only while there is one.
 const pageBottom = bottomNav ? "pb-[calc(5.5rem_+_env(safe-area-inset-bottom))] md:pb-0" : "pb-0";
 ---
