@@ -108,7 +108,7 @@ export function Search() {
         <input
           type="search"
           role="combobox"
-          placeholder="Search collections, bags, jewelry…"
+          placeholder="Search products"
           aria-label="Search products"
           aria-autocomplete="list"
           aria-expanded={isOpen}
