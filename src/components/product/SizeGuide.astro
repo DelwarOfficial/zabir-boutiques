@@ -67,6 +67,7 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
                       class:list={[
                         "sticky top-0 z-10 bg-[var(--surface-soft)] px-5 py-4 text-[13px] font-semibold text-[var(--ink)]",
                         index === 0 && "left-0 z-20 min-w-28",
+                        index > 0 && "text-right",
                       ]}
                     >
                       {header}
@@ -81,7 +82,7 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
                       {row[0]}
                     </th>
                     {row.slice(1).map((measurement) => (
-                      <td class="px-5 py-4 tabular-nums text-[var(--ink)]">
+                      <td class="px-5 py-4 text-right tabular-nums text-[var(--ink)]">
                         {measurement}
                       </td>
                     ))}
