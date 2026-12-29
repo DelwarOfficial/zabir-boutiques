@@ -12,8 +12,6 @@ type Props = {
   variantLabel: string;
   unitPricePaisa: Paisa;
   availableQuantity: number;
-  /** "sticky" variant: full-width primary button for PDP mobile bottom bar */
-  variant?: "card" | "sticky";
 };
 
 function tryVibrate() {
@@ -53,7 +51,6 @@ export function AddToCartButton(props: Props) {
   }, [props.productId]);
 
   const disabled = activeQty <= 0;
-  const isSticky = props.variant === "sticky";
 
   function add() {
     if (disabled) return;
@@ -78,26 +75,6 @@ export function AddToCartButton(props: Props) {
 
     window.setTimeout(() => setAdded(false), 1400);
     window.setTimeout(() => setPulse(false), 600);
-  }
-
-  if (isSticky) {
-    return (
-      <button
-        type="button"
-        onClick={add}
-        disabled={disabled}
-        className={`press tap-44 flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold transition-colors duration-200 ${
-          disabled
-            ? "cursor-not-allowed bg-[var(--surface-soft)] text-[var(--muted)]"
-            : added
-              ? "bg-[var(--success)] text-[var(--bg)]"
-              : "bg-[var(--brand)] text-[var(--bg)] hover:brightness-110"
-        }`}
-      >
-        {added ? <Check className="h-5 w-5" aria-hidden="true" /> : <ShoppingBag className="h-5 w-5" aria-hidden="true" />}
-        {disabled ? "Out of stock" : added ? "Added to cart" : "Add to cart"}
-      </button>
-    );
   }
 
   return (

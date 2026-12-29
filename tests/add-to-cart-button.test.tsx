@@ -102,11 +102,6 @@ describe('AddToCartButton', () => {
     expect(mockAddItem).not.toHaveBeenCalled();
   });
 
-  it('renders sticky variant', () => {
-    render(<AddToCartButton {...baseProps} variant="sticky" />);
-    expect(screen.getByText('Add to cart')).toBeTruthy();
-  });
-
   it('updates active variant on zb-variant-changed event', () => {
     render(<AddToCartButton {...baseProps} />);
     fireEvent.click(screen.getByRole('button'));
