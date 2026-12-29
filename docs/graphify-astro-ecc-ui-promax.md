@@ -482,6 +482,51 @@ with the reservation after ten minutes. Two facts about this machine were left a
 `npm run dev` answers 404 for its own scripts, and both local databases lack migrations 0076 and
 0077.
 
+## 14. A customer's pass over cash on delivery
+
+The catalog the pass ran on is local only. `src/data/local-demo-catalog.ts` defines four demo
+products for each of four collections, so each has five with its seeded product, and each shows a
+different photo from its collection's album. `scripts/load-local-demo-catalog.ts` writes them into
+a local database file (it refuses anything outside `.cloudflare/state` or `.wrangler/state`) and,
+with `--snapshot`, rewrites the two local snapshot files the build reads. Bags has no album and
+stays empty. Names say what the photo shows, prices are placeholders except the one printed on its
+photo (৳1,500), and a deploy rebuilds the snapshot from the shop's database, so the demo products
+never leave the machine. Each collection gained a fifth photo.
+
+The pass also found the cart's lines using a photo's storage key as its address, so every line fell
+back to "No photo". `CartImage` now resolves the key the way the product cards do.
+
+On 29 December 2026 the built site ran in `dev` mode against a copy of the local database, and six
+journeys went through the real server from a phone-sized page: seven orders written, four refused,
+the test database removed afterwards.
+
+- One ৳2,499 item, inside Dhaka, cash on delivery: `201`, delivery ৳70, "Order placed!", and the
+  cart empty with its badge hidden afterwards.
+- One ৳1,500 item to an address in Savar, outside Dhaka: `201`, delivery ৳120, the ৳1,620 the page
+  showed.
+- One ৳5,999 item: the limit notice was on the page before pressing, then `402 COD_VALUE_EXCEEDED`
+  and "This order value requires advance payment. Please pay online to confirm."; the cart stayed.
+- Three items, ৳4,898: "Orders of three or more items need a 50% advance", then `402
+  PREPAYMENT_REQUIRED`, and the page resent it as half in advance: `201`, advance ৳2,484. The
+  payment failed, there being no provider key on this machine, and no payment link was offered.
+- A second order from one number went through; the third and fourth were refused with `402
+  COD_PHONE_VELOCITY`.
+- An empty form showed one list of what was missing and sent nothing.
+
+Found and not changed:
+
+- "Track order" leads to a form that posts to `/api/orders/track`. That answers in JSON, and no
+  page script turns the answer into a page, so the customer sees one line of raw JSON.
+- The server reads the delivery zone from the address text and ignores the customer's choice. A
+  customer who picks "Inside Dhaka city" and gives a Gazipur address is shown ৳1,570 while the order
+  records ৳1,620, and the success screen shows no total.
+- A refusal is shown next to the Place order button's own section, without focus or scrolling, so
+  it is out of view when the sticky button was pressed from higher up the page.
+- `/api/products/<slug>/reviews` allows five calls a minute from one address; a shopper who opens
+  six products in a minute is refused the sixth. When `/api/cart` itself is rate-limited (120 a
+  minute), an add still succeeds on the page and only checkout says "Cart session is required".
+- Half in advance could not be taken past the failed payment; online payment needs the provider.
+
 ## Assumptions and omissions
 
 - Import counts come from static `import` and dynamic `import()` statements in `src/`; re-exports through `src/db/schema/index.ts` are not followed.
