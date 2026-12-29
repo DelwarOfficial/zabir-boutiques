@@ -7,10 +7,72 @@
  * Generated src/data/*.json files are build artifacts and must be gitignored.
  * If snapshot generation fails, build must fail.
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 
-const ACCOUNT = process.env.CF_ACCOUNT_ID;
-const DB_ID = process.env.CF_D1_DATABASE_ID;
+/**
+ * Build-Time D1 Access Strategy [v6.8A]
+ * SSG pages use build-time snapshots created by a prebuild script
+ * that calls the D1 REST API with a scoped read-only token.
+ *
+ * Env vars: CF_D1_READ_TOKEN is always required (a secret — never in the
+ * repo). CF_ACCOUNT_ID and CF_D1_DATABASE_ID may be set explicitly, but
+ * default to wrangler.jsonc (account_id and the DB binding), so Cloudflare
+ * Builds only needs the token as a build variable.
+ * Generated src/data/*.json files are build artifacts and must be gitignored.
+ * If snapshot generation fails, build must fail.
+ */
+
+// wrangler.jsonc is JSONC. Strip comments (line + block, string-aware) and
+// trailing commas so the binding can be resolved without a dependency.
+function readWranglerConfig(): any | null {
+  try {
+    const text = readFileSync('wrangler.jsonc', 'utf8');
+    let out = '';
+    let inString = false;
+    let escaped = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      const next = text[i + 1];
+      if (inString) {
+        out += c;
+        if (escaped) escaped = false;
+        else if (c === '\\') escaped = true;
+        else if (c === '"') inString = false;
+        continue;
+      }
+      if (c === '"') {
+        inString = true;
+        out += c;
+        continue;
+      }
+      if (c === '/' && next === '/') {
+        while (i < text.length && text[i] !== '\n') i++;
+        out += '\n';
+        continue;
+      }
+      if (c === '/' && next === '*') {
+        i += 2;
+        while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i++;
+        i++;
+        continue;
+      }
+      out += c;
+    }
+    return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'));
+  } catch {
+    return null;
+  }
+}
+
+const wrangler = readWranglerConfig();
+const envName = process.env.WRANGLER_ENV;
+const envBlock = envName ? wrangler?.env?.[envName] : undefined;
+const dbBinding =
+  envBlock?.d1_databases?.find((d: any) => d.binding === 'DB') ??
+  wrangler?.d1_databases?.find((d: any) => d.binding === 'DB');
+
+const ACCOUNT = process.env.CF_ACCOUNT_ID ?? wrangler?.account_id;
+const DB_ID = process.env.CF_D1_DATABASE_ID ?? dbBinding?.database_id;
 const TOKEN = process.env.CF_D1_READ_TOKEN;
 
 if (!ACCOUNT || !DB_ID || !TOKEN) {
@@ -19,12 +81,15 @@ if (!ACCOUNT || !DB_ID || !TOKEN) {
   // diverged (featured product PDPs 404'd). Local preview without D1
   // access must opt in explicitly with ALLOW_MISSING_SNAPSHOT=1.
   if (process.env.ALLOW_MISSING_SNAPSHOT === '1') {
-    console.warn('[snapshots] Missing required env vars: CF_ACCOUNT_ID, CF_D1_DATABASE_ID, CF_D1_READ_TOKEN');
+    console.warn('[snapshots] Missing CF_D1_READ_TOKEN (account/database resolve from wrangler.jsonc).');
     console.warn('[snapshots] ALLOW_MISSING_SNAPSHOT=1 — skipping snapshot generation (local preview only).');
     process.exit(0);
   }
-  console.error('[snapshots] Missing required env vars: CF_ACCOUNT_ID, CF_D1_DATABASE_ID, CF_D1_READ_TOKEN');
-  console.error('[snapshots] Refusing to build a catalog without the D1 snapshot. Set the env vars, or ALLOW_MISSING_SNAPSHOT=1 for local preview.');
+  const missing = [!ACCOUNT && 'CF_ACCOUNT_ID', !DB_ID && 'CF_D1_DATABASE_ID', !TOKEN && 'CF_D1_READ_TOKEN']
+    .filter(Boolean)
+    .join(', ');
+  console.error(`[snapshots] Missing required env vars: ${missing}`);
+  console.error('[snapshots] CF_D1_READ_TOKEN is the only secret needed on Cloudflare Builds — account and database default to wrangler.jsonc. Refusing to build without the D1 snapshot. ALLOW_MISSING_SNAPSHOT=1 skips for local preview.');
   process.exit(1);
 }
 
