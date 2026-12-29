@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { CART_UPDATED_EVENT, EMPTY_CART, fetchCartFromServer, invalidateCartCache, readCart, summarizeCart, syncCartToServer, writeCart, type LocalCartItem } from "../lib/cart-store";
+import { CART_UPDATED_EVENT, EMPTY_CART, clearCartEverywhere, fetchCartFromServer, invalidateCartCache, readCart, summarizeCart, syncCartToServer, writeCart, type LocalCartItem } from "../lib/cart-store";
 
 function subscribe(onStoreChange: () => void) {
   const sync = () => {
@@ -55,8 +55,7 @@ export function useLocalCart() {
       }
     },
     clear() {
-      writeCart([]);
-      syncCartToServer("clear");
+      void clearCartEverywhere();
     },
   };
 }

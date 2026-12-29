@@ -20,6 +20,9 @@ let cachedCart: LocalCartItem[] | null = null;
 let syncInProgress = false;
 let pendingSyncCount = 0;
 let cachedVersion = -1;
+// Raised by clearCartEverywhere(). A request that started before the clear
+// was answered about the cart as it was, and must not write that back.
+let cartClearGeneration = 0;
 
 export const SID_COOKIE = 'zb_cart_sid';
 
@@ -102,11 +105,12 @@ export async function fetchCartFromServer(): Promise<void> {
   if (syncInProgress) return;
   if (pendingSyncCount > 0) return;
   syncInProgress = true;
+  const generation = cartClearGeneration;
   try {
     const resp = await fetch("/api/cart", { credentials: "include" });
     if (!resp.ok) return;
     const data = await resp.json() as { ok?: boolean; hasSession?: boolean; items?: LocalCartItem[]; currentVersion?: number };
-    if (data.ok && data.hasSession && Array.isArray(data.items)) {
+    if (generation === cartClearGeneration && data.ok && data.hasSession && Array.isArray(data.items)) {
       writeCart(data.items as LocalCartItem[]);
       if (typeof data.currentVersion === "number") {
         writeVersion(data.currentVersion);
@@ -127,6 +131,7 @@ export async function syncCartToServer(action: string, body: Record<string, unkn
   // writeCart. Omitting the field bypasses the guard exactly like the
   // RootLayout quick-add script does.
   const version = readVersion();
+  const generation = cartClearGeneration;
   pendingSyncCount++;
   try {
     const resp = await fetch("/api/cart", {
@@ -137,9 +142,42 @@ export async function syncCartToServer(action: string, body: Record<string, unkn
     });
     if (resp.ok) {
       const data = await resp.json().catch(() => ({} as Record<string, unknown>)) as { items?: LocalCartItem[]; currentVersion?: number };
+      if (generation !== cartClearGeneration) return;
       if (Array.isArray(data.items)) {
         writeCart(data.items as LocalCartItem[]);
       }
+      if (typeof data.currentVersion === "number") {
+        writeVersion(data.currentVersion);
+      }
+    }
+  } catch {
+  } finally {
+    pendingSyncCount--;
+  }
+}
+
+/**
+ * Empties the cart here and on the server whatever version this page last
+ * saw. A "clear" that claims a version can be refused and answered with the
+ * unchanged cart (a stale version is healed with 200, see /api/cart), which
+ * brought a placed order's items back after "Your cart has been cleared".
+ * Answers to requests that started before this call are not written back.
+ */
+export async function clearCartEverywhere(): Promise<void> {
+  if (typeof window === "undefined") return;
+  cartClearGeneration++;
+  writeCart([]);
+  pendingSyncCount++;
+  try {
+    const resp = await fetch("/api/cart", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      // No clientVersion: the cart object treats a number as a concurrency claim.
+      body: JSON.stringify({ action: "clear" }),
+    });
+    if (resp.ok) {
+      const data = await resp.json().catch(() => ({} as Record<string, unknown>)) as { currentVersion?: number };
       if (typeof data.currentVersion === "number") {
         writeVersion(data.currentVersion);
       }
