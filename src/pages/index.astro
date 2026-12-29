@@ -10,7 +10,7 @@ import DeliveryNotes from "@/components/primitives/DeliveryNotes.astro";
 import PhotoCredit from "@/components/product/PhotoCredit.astro";
 
 const site = Astro.site?.origin ?? 'https://zabirboutiques.com';
-const featured = CATALOG_PRODUCTS.slice(0, 4);
+const featured = CATALOG_PRODUCTS.slice(0, 8);
 // Each tile shows a photo its products do not use, so no photo repeats on the page.
 const collections = CATALOG_CATEGORIES.map((category) => {
   const [productPhoto, tilePhoto] = photosForCollection(category.slug);
@@ -26,7 +26,7 @@ const organizationSchema = {
   "@type": "Organization",
   "name": store['store.name'],
   "url": site,
-  "logo": `${site}/assets/zabir-logo.jpg`,
+  "logo": `${site}/assets/logo-dark.jpg`,
   "sameAs": [store['store.social_facebook']],
   "address": {
     "@type": "PostalAddress",
@@ -63,57 +63,73 @@ const websiteSchema = {
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
   </Fragment>
 
-  <!-- Hero: the shop's name, one sentence, one action, one large real photo -->
-  <section aria-labelledby="home-title" class="grid items-center gap-8 py-6 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-10 md:py-10">
+  <!-- Hero: the signature collection, two real actions, one large dress-form photo -->
+  <section aria-labelledby="home-title" class="grid items-center gap-8 py-6 md:grid-cols-[minmax(0,46fr)_minmax(0,54fr)] md:gap-10 md:py-12">
     <div data-reveal-group>
-      <h1 id="home-title" lang="en" data-reveal class="font-heading text-[17vw] font-extrabold leading-[0.95] tracking-tight text-[var(--ink)] md:text-[clamp(3.5rem,7.6vw,7rem)]">
-        Zabir<br />Boutiques
+      <h1 id="home-title" lang="en" data-reveal class="font-heading text-[clamp(2.125rem,9vw,2.625rem)] font-bold leading-[1.08] tracking-tight text-[var(--ink)] md:text-[clamp(3.25rem,5.2vw,4.25rem)]">
+        Elegance in Every Detail.
       </h1>
       <p lang="en" data-reveal class="mt-5 max-w-md text-xl leading-relaxed text-[var(--ink)]">
-        Browse our Pakistani, Indian and own ZB Stitch collections. Visit our showroom in Wari or order online for delivery across Bangladesh.
+        Discover Pakistani, Indian and ZB Stitch collections. Shop online or visit our Wari showroom.
       </p>
       <div data-reveal class="mt-6 flex flex-wrap items-center gap-3">
         <a
           href="#collections"
-          class="press tap-44 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90"
+          class="press tap-44 inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)]"
         >
-          <span lang="en">Browse collections</span>
+          <span lang="en">Explore Collection</span>
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </a>
+        <a
+          href="#visit"
+          class="press tap-44 inline-flex h-12 items-center rounded-lg border border-[var(--line-strong)] bg-[var(--surface)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]"
+        >
+          <span lang="en">Visit Showroom</span>
+        </a>
       </div>
-      <dl lang="en" data-reveal class="mt-6 grid gap-1 text-base text-[var(--ink)]">
-        <div class="flex gap-3">
-          <dt class="shrink-0 font-semibold text-[var(--muted)]">Delivery</dt>
-          <dd><DeliveryNotes /></dd>
-        </div>
-        <div class="flex gap-3">
-          <dt class="shrink-0 font-semibold text-[var(--muted)]">Payment</dt>
-          <dd>Cash on delivery</dd>
-        </div>
-      </dl>
     </div>
 
     <figure data-reveal class="min-w-0">
-      <div class="aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">
+      <div class="h-[420px] overflow-hidden rounded-lg bg-[var(--surface-soft)] md:h-[500px] lg:h-[540px]">
         <img
           lang="en"
-          src="/assets/hero/fb-1501311758845597.jpg"
-          alt="A printed kurta hanging on a hanger, with the shop curtains behind"
+          src="/assets/demo/fb-556413466668769.jpg"
+          alt="Lime-green embroidered kurta with a white dupatta on a dress form"
           width="1152"
           height="2048"
           loading="eager"
           decoding="async"
           fetchpriority="high"
-          class="hero-settle h-full w-full object-cover object-[center_20%]"
+          class="hero-settle h-full w-full object-cover object-[center_18%]"
         />
       </div>
     </figure>
   </section>
 
+  <section aria-label="Delivery, payment and support" class="bg-[var(--surface-soft)]">
+    <ul lang="en" class="grid gap-4 px-1 py-5 text-base text-[var(--ink)] sm:grid-cols-3 sm:gap-6">
+      <li data-reveal>
+        <p class="font-bold">Nationwide delivery</p>
+        <p class="mt-1 text-[var(--ink-secondary)]"><DeliveryNotes /></p>
+      </li>
+      <li data-reveal>
+        <p class="font-bold">Cash on delivery</p>
+        <p class="mt-1 text-[var(--ink-secondary)]">Pay when your parcel arrives.</p>
+      </li>
+      <li data-reveal>
+        <p class="font-bold">Customer support</p>
+        <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+          <a data-store-phone href={`tel:${store['store.phone']}`} class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] no-underline hover:underline">Call us</a>
+          <a data-store-whatsapp href={store['store.social_whatsapp']} class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] no-underline hover:underline">WhatsApp</a>
+        </p>
+      </li>
+    </ul>
+  </section>
+
   <!-- Collections -->
   <section id="collections" aria-labelledby="collections-title" class="scroll-mt-32 py-10 md:py-14">
     <div data-reveal class="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 id="collections-title" lang="en" class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Collections</h2>
+      <h2 id="collections-title" lang="en" class="font-heading text-[28px] font-bold tracking-tight text-[var(--ink)] md:text-4xl">Shop by Category</h2>
       <a href="https://www.facebook.com/zabirboutiques/photos" class="tap-44 inline-flex items-center text-base font-semibold text-[var(--brand)] no-underline hover:underline">
         <span lang="en">See the Facebook album</span>
         <svg class="ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -122,7 +138,7 @@ const websiteSchema = {
     <div data-reveal-group class="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 md:grid-cols-4">
       {collections.filter(({ photo }) => photo).map(({ slug, name, photo }) => (
         <a href={`/categories/${slug}`} data-reveal class="group block no-underline">
-          <div class="aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">
+          <div class="aspect-[4/5] overflow-hidden rounded-lg bg-[var(--surface-soft)]">
             <img
               src={photo?.src}
               alt={photo?.alt ?? ''}
@@ -148,7 +164,7 @@ const websiteSchema = {
   <!-- Featured products (hydrated from /api/public/featured) -->
   <section aria-labelledby="featured-title" class="py-10 md:py-14">
     <div data-reveal-group class="mb-5">
-      <h2 id="featured-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Featured products</h2>
+      <h2 id="featured-title" lang="en" data-reveal class="font-heading text-[28px] font-bold tracking-tight text-[var(--ink)] md:text-4xl">Featured products</h2>
       <p lang="en" data-reveal class="mt-2 max-w-xl text-base text-[var(--ink-secondary)]">Only customers whose orders have been delivered can write a review.</p>
     </div>
     <div id="featured-grid" data-reveal-group class="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">
@@ -174,6 +190,7 @@ const websiteSchema = {
                 card.querySelector('h3').textContent === p.name) return card;
             card = document.getElementById('featured-card-template').content.firstElementChild.cloneNode(true);
             card.querySelector('a').href = href;
+            card.querySelector('[data-featured-action]').href = href;
             card.querySelector('h3').textContent = p.name;
             card.querySelector('[data-featured-price]').textContent = '৳' + p.priceTaka.toLocaleString('en-IN');
             card.querySelector('[data-collection-photo]').hidden = p.collectionPhoto !== true;
@@ -187,16 +204,17 @@ const websiteSchema = {
     <template id="featured-card-template">
       <article class="fade-up">
         <a class="block no-underline" href="#">
-          <div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]" data-product-media>
+          <div class="relative aspect-[4/5] overflow-hidden rounded-lg bg-[var(--surface-soft)]" data-product-media>
             <span lang="en" class="absolute inset-0 hidden place-items-center p-3 text-center text-base text-[var(--muted)]" data-media-fallback>No photo</span>
             <img alt="" width="400" height="500" loading="lazy" decoding="async" class="h-full w-full object-cover" />
           </div>
           <div class="pt-3">
             <p hidden lang="en" class="text-[13px] text-[var(--ink-secondary)]" data-collection-photo>Collection photo</p>
             <h3 lang="en" class="mt-1 text-base font-semibold leading-snug text-[var(--ink)]"></h3>
-            <p class="mt-2 text-xl font-extrabold tabular text-[var(--ink)]" data-featured-price></p>
+            <p class="mt-2 text-[17px] font-semibold tabular text-[var(--ink)]" data-featured-price></p>
           </div>
         </a>
+        <a href="#" lang="en" data-featured-action class="tap-44 mt-3 flex h-11 items-center justify-center rounded-lg bg-[var(--surface-soft)] px-4 text-base font-semibold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">View details</a>
       </article>
     </template>
   </section>
@@ -211,7 +229,7 @@ const websiteSchema = {
       <div class="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">
         {FACEBOOK_DEMO_PRODUCTS.slice(0, 4).map((product) => (
           <a href={`/demo/${product.slug}`} class="group block no-underline">
-            <div class="aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]">
+            <div class="aspect-[4/5] overflow-hidden rounded-lg bg-[var(--surface-soft)]">
               <img
                 src={product.imageUrl}
                 alt={`${product.title} — photo from Zabir Boutiques Facebook page`}
@@ -230,7 +248,7 @@ const websiteSchema = {
   )}
 
   <!-- The shop -->
-  <section aria-labelledby="visit-title" class="py-10 md:py-14">
+  <section id="visit" aria-labelledby="visit-title" class="scroll-mt-32 py-10 md:py-14">
     <div class="grid gap-8 md:grid-cols-2 md:gap-12">
       <div data-reveal-group>
         <h2 id="visit-title" lang="en" data-reveal class="font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Our shop in Wari</h2>

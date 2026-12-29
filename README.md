@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/assets/zabir-logo.jpg" alt="Zabir Boutiques" width="120" height="120" style="border-radius: 50%;" />
+  <img src="public/assets/logo-dark.jpg" alt="Zabir Boutiques" width="120" height="120" style="border-radius: 50%;" />
   <br />
   <h1 align="center">Zabir Boutiques — AI Commerce Platform</h1>
   <p align="center"><strong>Master Edition</strong> · Cloudflare-Native · Bangladesh F-Commerce</p>

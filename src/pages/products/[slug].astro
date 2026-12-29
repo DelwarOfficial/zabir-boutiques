@@ -50,7 +50,7 @@ const addToCartPayload = JSON.stringify({
 
 const pageDescription = `${product.title} from the ${categoryName} at Zabir Boutiques, Wari, Dhaka. Order online with cash on delivery across Bangladesh.`;
 // The collection photo is not a photo of this exact product, so it is not offered as one.
-const ogImage = ogImageFromProduct(collectionPhoto ? "/assets/zabir-logo.jpg" : product.imageUrl, SITE);
+const ogImage = ogImageFromProduct(collectionPhoto ? "/assets/logo-dark.jpg" : product.imageUrl, SITE);
 const galleryImages = [product.imageUrl].filter(Boolean);
 
 const productJsonLd = JSON.stringify({
@@ -146,7 +146,7 @@ const breadcrumbJsonLd = JSON.stringify({
             href={outOfStock ? undefined : buyHref}
             aria-disabled={outOfStock || undefined}
             lang="en"
-            class="press tap-44 flex h-12 items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90 aria-disabled:opacity-40"
+            class="press tap-44 flex h-12 items-center justify-center rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)] aria-disabled:opacity-40"
           >
             Buy now
           </a>
@@ -155,7 +155,7 @@ const breadcrumbJsonLd = JSON.stringify({
             data-add-to-cart={addToCartPayload}
             disabled={outOfStock}
             lang="en"
-            class="press tap-44 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
+            class="press tap-44 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
             <span data-add-label>Add to cart</span>
@@ -190,7 +190,7 @@ const breadcrumbJsonLd = JSON.stringify({
         data-reveal
         href={`/categories/${product.categorySlug}`}
         lang="en"
-        class="press tap-44 mt-6 inline-flex h-12 items-center rounded-full border border-[var(--ink)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--ink)] hover:text-[var(--bg)]"
+        class="press tap-44 mt-6 inline-flex h-12 items-center rounded-lg border border-[var(--ink)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--primary)] hover:text-[var(--primary-text)]"
       >
         See all {categoryName}
       </a>
@@ -212,13 +212,13 @@ const breadcrumbJsonLd = JSON.stringify({
     <form id="review-form" novalidate class="mt-8 grid gap-2 bg-[var(--surface-soft)] px-5 py-6 sm:px-8 md:mt-0">
       <h3 lang="en" class="mb-2 text-base font-bold text-[var(--ink)]">Write a review</h3>
       <label for="review-phone" lang="en" class="text-[13px] font-semibold text-[var(--ink-secondary)]">Phone number (the one on your order)</label>
-      <input id="review-phone" class="h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" required />
+      <input id="review-phone" class="h-12 w-full rounded-lg border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel" required />
       <label for="review-order" lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">Order number</label>
-      <input id="review-order" class="h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="text" placeholder="ZB-XXXXXXXX" required />
+      <input id="review-order" class="h-12 w-full rounded-lg border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="text" placeholder="ZB-XXXXXXXX" required />
       <label for="review-name" lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">Your name (optional)</label>
-      <input id="review-name" class="h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="text" autocomplete="name" />
+      <input id="review-name" class="h-12 w-full rounded-lg border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" type="text" autocomplete="name" />
       <label for="review-rating" lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">Your rating</label>
-      <select id="review-rating" class="tap-44 h-12 w-full cursor-pointer rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none focus:border-[var(--brand)]">
+      <select id="review-rating" class="tap-44 h-12 w-full cursor-pointer rounded-lg border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none focus:border-[var(--brand)]">
         <option value="5" lang="en">5 · Excellent</option>
         <option value="4" lang="en">4 · Good</option>
         <option value="3" lang="en">3 · Average</option>
@@ -226,9 +226,9 @@ const breadcrumbJsonLd = JSON.stringify({
         <option value="1" lang="en">1 · Bad</option>
       </select>
       <label for="review-body" lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink-secondary)]">Your review</label>
-      <textarea id="review-body" class="min-h-28 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 py-3 text-base leading-relaxed text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="How was the fabric, fit and delivery?" required></textarea>
+      <textarea id="review-body" class="min-h-28 w-full rounded-lg border border-[var(--line-strong)] bg-[var(--bg)] px-5 py-3 text-base leading-relaxed text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]" placeholder="How was the fabric, fit and delivery?" required></textarea>
       <p id="review-status" role="status" lang="en" class="hidden text-base font-semibold"></p>
-      <button type="submit" lang="en" class="press tap-44 mt-2 flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:opacity-40 sm:w-auto sm:justify-self-start">Submit review</button>
+      <button type="submit" lang="en" class="press tap-44 mt-2 flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] hover:bg-[var(--primary-hover)] disabled:opacity-40 sm:w-auto sm:justify-self-start">Submit review</button>
     </form>
   </section>
 
@@ -321,7 +321,7 @@ const breadcrumbJsonLd = JSON.stringify({
           data-add-to-cart={addToCartPayload}
           disabled={outOfStock}
           lang="en"
-          class="press tap-44 flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--bg)] px-4 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
+          class="press tap-44 flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--bg)] px-4 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
           <span data-add-label>Add</span>
@@ -331,7 +331,7 @@ const breadcrumbJsonLd = JSON.stringify({
           href={outOfStock ? undefined : buyHref}
           aria-disabled={outOfStock || undefined}
           lang="en"
-          class="press tap-44 flex h-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] px-5 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90 aria-disabled:opacity-40"
+          class="press tap-44 flex h-12 shrink-0 items-center justify-center rounded-lg bg-[var(--primary)] px-5 text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)] aria-disabled:opacity-40"
         >
           Buy now
         </a>

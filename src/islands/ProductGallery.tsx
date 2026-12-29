@@ -54,7 +54,7 @@ export function ProductGallery({ imageUrls, title }: Props) {
     <div className="flex flex-col gap-4">
       {/* Main Image viewer */}
       <div
-        className="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]"
+        className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[var(--surface-soft)]"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -70,7 +70,7 @@ export function ProductGallery({ imageUrls, title }: Props) {
             <button
               type="button"
               onClick={prev}
-              className="tap-44 absolute left-3 top-1/2 flex -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--bg)] p-2 text-[var(--ink)]"
+              className="tap-44 absolute left-3 top-1/2 flex -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg bg-[var(--bg)] p-2 text-[var(--ink)]"
               aria-label="Previous image"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M15 19l-7-7 7-7"/></svg>
@@ -78,7 +78,7 @@ export function ProductGallery({ imageUrls, title }: Props) {
             <button
               type="button"
               onClick={next}
-              className="tap-44 absolute right-3 top-1/2 flex -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[var(--bg)] p-2 text-[var(--ink)]"
+              className="tap-44 absolute right-3 top-1/2 flex -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg bg-[var(--bg)] p-2 text-[var(--ink)]"
               aria-label="Next image"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M9 5l7 7-7 7"/></svg>
@@ -97,7 +97,7 @@ export function ProductGallery({ imageUrls, title }: Props) {
               role="tab"
               aria-selected={index === i}
               onClick={() => setIndex(i)}
-              className={`tap-44 h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 transition-[border-color,opacity] cursor-pointer ${
+              className={`tap-44 h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-[border-color,opacity] cursor-pointer ${
                 index === i
                   ? 'border-[var(--brand)]'
                   : 'border-[var(--line)] opacity-75 hover:opacity-100'

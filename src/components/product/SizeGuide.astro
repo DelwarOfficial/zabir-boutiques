@@ -26,7 +26,7 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
       {SIZE_GUIDE_CHARTS.map((chart, index) => (
         <button
           id={`size-guide-tab-${chart.id}`}
-          class="tap-44 flex h-11 cursor-pointer items-center rounded-full border px-5 text-base font-semibold transition outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
+          class="tap-44 flex h-11 cursor-pointer items-center rounded-lg border px-5 text-base font-semibold transition outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)]"
           type="button"
           role="tab"
           aria-selected={index === 0 ? "true" : "false"}
@@ -99,7 +99,7 @@ import { SIZE_GUIDE_CHARTS, SIZE_GUIDE_CUSTOMER_NOTE } from "@/data/size-guide";
     </p>
 
     <details class="group mt-6">
-      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-full bg-[var(--surface-soft)] px-5 py-2.5 text-base font-semibold text-[var(--ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] [&::-webkit-details-marker]:hidden">
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-lg bg-[var(--surface-soft)] px-5 py-2.5 text-base font-semibold text-[var(--ink)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand)] [&::-webkit-details-marker]:hidden">
         <span>How to measure</span>
         <span class="text-xl font-normal text-[var(--brand)] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
       </summary>

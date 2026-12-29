@@ -97,7 +97,7 @@ export function VariantSelector(props: Props) {
 
   if (variants.length <= 1) return null; // No options to select with a single real variant
 
-  const picked = 'border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]';
+  const picked = 'border-[var(--ink)] bg-[var(--primary)] text-[var(--primary-text)]';
   const open = 'border-[var(--line-strong)] bg-[var(--bg)] text-[var(--ink)] hover:border-[var(--ink)]';
 
   return (
@@ -114,7 +114,7 @@ export function VariantSelector(props: Props) {
                 key={color}
                 type="button"
                 onClick={() => setSelectedColor(color)}
-                className={`tap-44 flex h-11 cursor-pointer items-center rounded-full border px-5 text-base font-semibold transition ${selectedColor === color ? picked : open}`}
+                className={`tap-44 flex h-11 cursor-pointer items-center rounded-lg border px-5 text-base font-semibold transition ${selectedColor === color ? picked : open}`}
               >
                 {color}
               </button>
@@ -141,7 +141,7 @@ export function VariantSelector(props: Props) {
                   type="button"
                   disabled={outOfStock}
                   onClick={() => !outOfStock && setSelectedSize(size)}
-                  className={`tap-44 flex h-11 min-w-[3.5rem] cursor-pointer items-center justify-center rounded-full border px-4 text-base font-semibold transition ${
+                  className={`tap-44 flex h-11 min-w-[3.5rem] cursor-pointer items-center justify-center rounded-lg border px-4 text-base font-semibold transition ${
                     outOfStock
                       ? 'cursor-not-allowed border-[var(--line)] text-[var(--muted)] line-through'
                       : selectedSize === size ? picked : open

@@ -35,7 +35,7 @@ const NETWORK_ONLY = [
 ];
 
 /** Immutable hashed bundles — safe to cache long-term. */
-const ASSET_PREFIXES = ['/_astro/', '/icons/', '/assets/zabir-logo.jpg'];
+const ASSET_PREFIXES = ['/_astro/', '/icons/', '/assets/logo-dark.jpg'];
 
 function isNetworkOnly(url) {
   return NETWORK_ONLY.some((re) => re.test(url.pathname));

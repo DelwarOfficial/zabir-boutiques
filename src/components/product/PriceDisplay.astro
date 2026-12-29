@@ -16,7 +16,7 @@ const discountPercent = hasDiscount
   ? Math.round(((comparePricePaisa! - pricePaisa) / comparePricePaisa!) * 100)
   : 0;
 
-const priceClass = size === 'sm' ? 'text-xl font-extrabold' : 'text-2xl font-extrabold';
+const priceClass = size === 'sm' ? 'text-[17px] font-semibold' : 'text-xl font-semibold';
 ---
 
 <div class={`flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular ${className}`}>

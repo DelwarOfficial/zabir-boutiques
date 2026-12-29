@@ -27,7 +27,7 @@ const soldOut = product.availableQuantity <= 0;
     class="block no-underline"
     aria-label={`${product.title}`}
   >
-    <div class="relative aspect-[4/5] overflow-hidden bg-[var(--surface-soft)]" data-product-media>
+    <div class="relative aspect-[4/5] overflow-hidden rounded-lg bg-[var(--surface-soft)]" data-product-media>
       <span lang="en" class="absolute inset-0 hidden place-items-center p-3 text-center text-base text-[var(--muted)]" data-media-fallback>No photo</span>
       <ProductImage
         imageUrl={collectionPhoto?.src ?? product.imageUrl}
@@ -53,7 +53,7 @@ const soldOut = product.availableQuantity <= 0;
 
   <div class="pt-3">
     {product.isDemo ? (
-      <span lang="en" class="flex h-11 w-full items-center justify-center rounded-full bg-[var(--surface-soft)] text-base font-semibold text-[var(--ink)]">
+      <span lang="en" class="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--surface-soft)] text-base font-semibold text-[var(--ink)]">
         Demo. View only.
       </span>
     ) : isIsland ? (
@@ -82,7 +82,7 @@ const soldOut = product.availableQuantity <= 0;
         })}
         disabled={soldOut}
         lang="en"
-        class="press tap-44 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] text-base font-semibold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
+        class="press tap-44 flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-base font-semibold text-[var(--primary-text)] hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
         {soldOut ? SOLD_OUT : 'Add to cart'}

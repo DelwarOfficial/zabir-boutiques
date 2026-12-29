@@ -10,27 +10,27 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
 <header class="safe-top bg-[var(--bg)]">
   <!-- Announcement bar (L3): settings-driven, hidden when empty -->
   <div id="announcement-bar" class="hidden bg-[var(--ink)] text-[var(--bg)]">
-    <div class="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2 text-center text-[13px] font-semibold">
-      <a id="announcement-link" href="/" class="tap-44 inline-flex items-center gap-1.5 no-underline">
+    <div class="mx-auto flex min-h-9 max-w-7xl items-center justify-center gap-2 px-5 py-1.5 text-center text-[13px] font-semibold md:px-8 lg:px-12">
+      <a id="announcement-link" href="/" class="inline-flex min-h-9 items-center gap-1.5 no-underline">
         <span id="announcement-text"></span>
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
       </a>
     </div>
   </div>
 
-  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3 md:flex-nowrap md:px-8 lg:px-16">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-5 py-3 md:flex-nowrap md:px-8 lg:px-12">
     <div class="order-1 flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
       <button
         type="button"
         id="header-menu-btn"
-        class="tap-44 grid cursor-pointer place-items-center rounded-full text-[var(--ink)] hover:text-[var(--brand)] lg:hidden"
+        class="tap-44 grid cursor-pointer place-items-center rounded-lg text-[var(--ink)] hover:text-[var(--brand)] lg:hidden"
         aria-label="Open navigation menu"
       >
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
 
       <a href="/" class="press flex min-w-0 items-center gap-3 no-underline" aria-label="Zabir Boutiques home">
-        <BrandLogo class="hidden h-10 w-8 shrink-0 sm:block" />
+        <BrandLogo class="hidden h-10 w-auto shrink-0 sm:block" />
         <span class="min-w-0 leading-tight">
           <strong id="header-store-name" class="block truncate text-base font-extrabold tracking-tight text-[var(--ink)]">{store['store.name']}</strong>
           {/* From 768px to 1399px the bar is one row with the collections and three actions, so the
@@ -42,20 +42,13 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
       </a>
     </div>
 
-    <!-- Category nav (desktop) -->
-    <nav class="order-2 hidden items-center gap-6 text-base font-semibold text-[var(--ink)] lg:flex" aria-label="Collections">
-      <a href="/categories/pakistani-collection" class="tap-44 inline-flex items-center no-underline hover:text-[var(--brand)]">Pakistani</a>
-      <a href="/categories/indian-collection" class="tap-44 inline-flex items-center no-underline hover:text-[var(--brand)]">Indian</a>
-      <a href="/categories/zb-stitch" class="tap-44 inline-flex items-center no-underline hover:text-[var(--brand)]">ZB Stitch</a>
-    </nav>
-
     <!-- Search: in the bar from md up; on phones it is the bar's second row -->
     <div id="header-search" class="order-4 min-w-0 basis-full md:order-3 md:max-w-xs md:flex-1">
       <Search client:idle />
     </div>
 
     <div class="order-3 flex shrink-0 items-center gap-1 sm:gap-2 md:order-4">
-      <a id="header-phone-link" href={`tel:${store['store.phone']}`} aria-label="Call us" class="press tap-44 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-4 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">
+      <a id="header-phone-link" href={`tel:${store['store.phone']}`} aria-label="Call us" class="press tap-44 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)]">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z" />
         </svg>
@@ -67,7 +60,7 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
       <button
         id="theme-toggle-btn"
         type="button"
-        class="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-full text-[var(--ink)] hover:bg-[var(--surface-soft)] active:scale-95"
+        class="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-[var(--ink)] hover:bg-[var(--surface-soft)] active:scale-95"
         aria-label="Switch to dark mode"
       >
         <svg id="theme-sun-icon" class="hidden h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -122,7 +115,7 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
       <button
         id="header-cart-btn"
         type="button"
-        class="tap-44 relative grid h-11 w-11 cursor-pointer place-items-center rounded-full text-[var(--ink)] hover:bg-[var(--surface-soft)]"
+        class="tap-44 relative grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-[var(--ink)] hover:bg-[var(--surface-soft)]"
         aria-label="Open cart drawer"
       >
         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -130,7 +123,7 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
         </svg>
         <span
           id="header-cart-badge"
-          class="pop absolute right-0 top-0 hidden h-5 min-w-5 rounded-full bg-[var(--brand)] px-1 text-center text-[13px] font-bold leading-5 text-[var(--bg)]"
+          class="pop absolute right-0 top-0 hidden h-5 min-w-5 rounded-lg bg-[var(--brand)] px-1 text-center text-[13px] font-bold leading-5 text-[var(--bg)]"
           aria-hidden="true"
         >
           0

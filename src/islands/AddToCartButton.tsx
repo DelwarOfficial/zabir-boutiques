@@ -82,12 +82,12 @@ export function AddToCartButton(props: Props) {
       type="button"
       onClick={add}
       disabled={disabled}
-      className={`press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition-colors duration-200 ${
+      className={`press tap-44 flex h-11 w-full items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-colors duration-200 ${
         disabled
           ? "cursor-not-allowed border border-[var(--line)] bg-[var(--surface-soft)] text-[var(--muted)]"
           : added
             ? "border border-[var(--success)] bg-[var(--success)]/10 text-[var(--success)]"
-            : "border border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--brand)] hover:text-[var(--brand)] hover:bg-[var(--brand-light)]"
+            : "border border-[var(--line-strong)] bg-[var(--primary)] text-[var(--primary-text)] hover:bg-[var(--primary-hover)]"
       } ${pulse ? "pop" : ""}`}
     >
       {added ? <Check className="h-4 w-4" aria-hidden="true" /> : <ShoppingBag className="h-4 w-4" aria-hidden="true" />}
