@@ -103,6 +103,20 @@ const cspNonce = Astro.locals.cspNonce;
         border-color: var(--brand);
         box-shadow: 0 0 0 3px var(--brand-storefront-glow, rgba(118, 80, 25, 0.12));
       }
+      .pw-wrap { position: relative; }
+      .pw-wrap input { padding-right: 3rem; }
+      .pw-toggle {
+        position: absolute; top: 50%; right: 0.35rem; transform: translateY(-50%);
+        width: 40px; height: 40px; display: grid; place-items: center;
+        background: none; border: none; border-radius: 8px; padding: 0;
+        color: var(--muted); cursor: pointer;
+      }
+      .pw-toggle:hover { color: var(--ink-secondary); }
+      .pw-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+      .pw-toggle svg { width: 20px; height: 20px; }
+      .pw-toggle .icon-eye-off { display: none; }
+      .pw-toggle[aria-pressed="true"] .icon-eye { display: none; }
+      .pw-toggle[aria-pressed="true"] .icon-eye-off { display: block; }
       .forgot-row { text-align: right; margin-top: 0.4rem; }
       .forgot-row a { font-size: 0.8125rem; color: var(--brand); text-decoration: none; }
       .forgot-row a:hover { text-decoration: underline; }
@@ -227,7 +241,13 @@ const cspNonce = Astro.locals.cspNonce;
               </div>
               <div class="field">
                 <label for="password">Password</label>
-                <input id="password" name="password" type="password" autocomplete="current-password" required />
+                <div class="pw-wrap">
+                  <input id="password" name="password" type="password" autocomplete="current-password" required />
+                  <button type="button" id="pw-toggle" class="pw-toggle" aria-label="Show password" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                  </button>
+                </div>
                 <div class="forgot-row">
                   <a href="/staff/forgot-password">Forgot password?</a>
                 </div>
@@ -292,6 +312,18 @@ const cspNonce = Astro.locals.cspNonce;
         const turnstileContainer = document.getElementById('login-turnstile');
 
         if (identifier) idInput.value = identifier;
+
+        // Password show/hide toggle
+        const pwToggle = document.getElementById('pw-toggle');
+        if (pwToggle) {
+          pwToggle.addEventListener('click', function() {
+            const show = pwInput.type === 'password';
+            pwInput.type = show ? 'text' : 'password';
+            pwToggle.setAttribute('aria-pressed', String(show));
+            pwToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            pwInput.focus();
+          });
+        }
 
         function renderTurnstile() {
           if (!turnstileContainer || turnstileWidgetId !== null) return;
