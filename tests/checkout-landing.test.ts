@@ -10,8 +10,9 @@ describe('single-scroll checkout landing', () => {
   it('clamps steppers to availableQuantity', () => {
     expect(src).toMatch(/availableQuantity/);
   });
-  it('labels delivery as estimated (server derives from address)', () => {
-    expect(src.toLowerCase()).toContain('estimated');
+  it('calculates delivery from the address before submission', () => {
+    expect(src).toContain('resolveShippingZone(address)');
+    expect(src).toContain('Delivery area is based on your address');
   });
   it('keeps no inline style blocks (CSP)', () => {
     expect(src).not.toContain('style={{');

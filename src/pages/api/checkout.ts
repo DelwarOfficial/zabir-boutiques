@@ -164,17 +164,18 @@ export async function POST(context: APIContext): Promise<Response> {
     }
     if (existing.status === 'processing' && existing.orderId) {
       const order = await env.DB.prepare(
-        `SELECT id AS order_id, order_number, status, advance_paisa, balance_paisa
+        `SELECT id AS order_id, order_number, status, advance_paisa, balance_paisa, total_paisa
          FROM orders WHERE id = ?1`,
       ).bind(existing.orderId).first<{
         order_id: string; order_number: string; status: string;
-        advance_paisa: number; balance_paisa: number;
+        advance_paisa: number; balance_paisa: number; total_paisa: number;
       }>();
       if (order) {
         return Response.json({
           ok: true,
           order_id: order.order_id,
           order_number: order.order_number,
+          total_paisa: order.total_paisa,
           status: order.status,
           advance_paisa: order.advance_paisa,
           balance_paisa: order.balance_paisa,
@@ -226,7 +227,7 @@ export async function POST(context: APIContext): Promise<Response> {
   let deliveryPaisa: number;
   let discountPaisa = 0;
   let vatPaisa = 0;
-  let totalPaisa: number;
+  let totalPaisa = 0;
   let advancePaisa = 0;
   let balancePaisa = 0;
   let snapshots: Awaited<ReturnType<typeof loadVariantSnapshots>>;
@@ -495,6 +496,7 @@ export async function POST(context: APIContext): Promise<Response> {
       ok: true,
       order_id: orderId,
       order_number: orderNumber,
+      total_paisa: totalPaisa,
       status: 'created',
       advance_paisa: advancePaisa,
       balance_paisa: balancePaisa,
@@ -523,6 +525,7 @@ export async function POST(context: APIContext): Promise<Response> {
         ok: true,
         order_id: createdOrderId,
         order_number: createdOrderNumber,
+        total_paisa: totalPaisa,
         status: 'created',
         advance_paisa: advancePaisa,
         balance_paisa: balancePaisa,

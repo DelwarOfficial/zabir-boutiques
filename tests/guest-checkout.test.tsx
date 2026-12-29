@@ -90,6 +90,39 @@ afterEach(() => {
 });
 
 describe('GuestCheckout', () => {
+  it('uses the server address rule before ordering, even after choosing inside Dhaka', () => {
+    mockCartItems = [CART_ITEM];
+    render(<GuestCheckout />);
+    fireEvent.click(screen.getByRole('button', { name: /Inside Dhaka/ }));
+    fireEvent.change(screen.getByPlaceholderText('House, road, area, district'), { target: { value: 'House 12, Gazipur, Dhaka' } });
+    expect(screen.getByRole('button', { name: /Outside Dhaka/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Delivery area is based on your address/)).toBeInTheDocument();
+    expect(screen.getAllByText('৳1,120').length).toBeGreaterThan(0);
+    fireEvent.change(screen.getByPlaceholderText('House, road, area, district'), { target: { value: 'House 12, Dhanmondi, Dhaka' } });
+    expect(screen.getByRole('button', { name: /Inside Dhaka/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByText('৳1,070').length).toBeGreaterThan(0);
+  });
+
+  it('shows the authoritative total returned with the created order', async () => {
+    mockCartItems = [CART_ITEM];
+    checkoutResponse = { ok: true, status: 201, json: async () => ({ ok: true, order_number: 'ORD-001', total_paisa: 112000 }) };
+    render(<GuestCheckout />);
+    fillFormAndPlaceOrder();
+    expect(await screen.findByText('Order total')).toBeInTheDocument();
+    expect(screen.getByText('৳1,120')).toBeInTheDocument();
+  });
+
+  it('focuses each server refusal so a sticky-button user sees the error', async () => {
+    mockCartItems = [CART_ITEM];
+    checkoutResponse = { ok: false, status: 402, json: async () => ({ ok: false, code: 'COD_VALUE_EXCEEDED', message: 'Advance payment required.' }) };
+    render(<GuestCheckout />);
+    fillFormAndPlaceOrder();
+    const alert = await screen.findByRole('alert');
+    await waitFor(() => expect(alert).toHaveFocus());
+    fireEvent.click(screen.getByRole('button', { name: /Place order/ }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveFocus());
+  });
+
   it('renders the guest checkout form', () => {
     mockCartItems = [CART_ITEM];
     render(<GuestCheckout />);

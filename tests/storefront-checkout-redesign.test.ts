@@ -48,8 +48,9 @@ describe('checkout speaks plain English and keeps what the tests already hold', 
     }
     expect(island).toMatch(/cart\.subtotalPaisa >= freeDeliveryThreshold/);
     expect(island).toMatch(/VAT/i);
-    // The zone shown is an estimate until the server reads the address.
-    expect(island.toLowerCase()).toContain('estimated');
+    // The displayed charge follows the same address rule as the server.
+    expect(island).toContain('resolveShippingZone(address)');
+    expect(island).toContain('Delivery area is based on your address');
     expect(island).not.toContain('style={{');
   });
 

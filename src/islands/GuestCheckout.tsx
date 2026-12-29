@@ -13,12 +13,13 @@ import { normalizeBangladeshPhone, phoneHelperText } from "../lib/phone";
 import { normalizeEmail } from "../lib/email-address";
 import { codLimitNote, codLimitPaisa } from "../lib/public-settings";
 import { usePublicSettings } from "../hooks/usePublicSettings";
+import { resolveShippingZone } from "../lib/checkout-pricing";
 
 type DeliveryZone = "inside_dhaka" | "outside_dhaka";
 type PaymentMethod = "cod" | "uddoktapay";
 type CheckoutStatus =
   | { type: "idle" }
-  | { type: "success"; orderNumber: string; redirectUrl?: string }
+  | { type: "success"; orderNumber: string; totalPaisa?: number; redirectUrl?: string }
   | { type: "error"; code: string; message: string };
 
 type StoredCoupon = {
@@ -44,6 +45,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const [zone, setZone] = useState<DeliveryZone>("inside_dhaka");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
   const [status, setStatus] = useState<CheckoutStatus>({ type: "idle" });
+  const refusalRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (status.type === "error") refusalRef.current?.focus();
+  }, [status]);
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [removedNotice, setRemovedNotice] = useState<string | null>(null);
@@ -251,7 +256,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   // escalated to partial_prepay server-side, and the payment provider will
   // not accept a charge without a real email.
   const normalizedEmail = useMemo(() => normalizeEmail(email), [email]);
-  const shippingPaisa = (freeDeliveryThreshold > 0 && cart.subtotalPaisa >= freeDeliveryThreshold ? 0 : shippingCosts[zone]) as Paisa;
+  // The selection is only an estimate until an address is entered. Match the
+  // server's address rule; a selected area must not promise a different total.
+  const resolvedZone = address.trim() ? resolveShippingZone(address) : zone;
+  const shippingPaisa = (freeDeliveryThreshold > 0 && cart.subtotalPaisa >= freeDeliveryThreshold ? 0 : shippingCosts[resolvedZone]) as Paisa;
   // Server parity: /api/checkout computes VAT on the discounted consideration
   // (Math.max(0, subtotal - discount)) with the same canonical function, so
   // the displayed total matches the authoritative charge even with coupons.
@@ -342,7 +350,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               },
               coupon_code: couponCode || undefined,
               payment_method: method,
-              shipping_zone: zone,
+              shipping_zone: resolvedZone,
               turnstile,
             }),
           });
@@ -354,6 +362,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           code?: string;
           message?: string;
           order_number?: string;
+          total_paisa?: number;
           checkout_url?: string;
           failed_cart_index?: number;
           available_quantity?: number;
@@ -394,7 +403,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         cart.clear();
         localStorage.removeItem('zb-coupon');
         trackFunnel('purchase', totalPaisa / 100);
-        setStatus({ type: "success", orderNumber: payload.order_number || "Pending", redirectUrl: payload.checkout_url });
+        setStatus({ type: "success", orderNumber: payload.order_number || "Pending", totalPaisa: payload.total_paisa, redirectUrl: payload.checkout_url });
         if (payload.checkout_url) {
           window.setTimeout(() => { window.location.href = payload.checkout_url as string; }, 1500);
         }
@@ -412,6 +421,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
         <h1 className="mt-4 font-heading text-[clamp(2.75rem,5.2vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight text-[var(--ink)]">Order placed!</h1>
         <p className="mt-4 text-base font-semibold text-[var(--ink-secondary)]">Your order number</p>
         <p className="mt-1 font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{status.orderNumber}</p>
+        {Number.isSafeInteger(status.totalPaisa) && status.totalPaisa! >= 0 ? (
+          <p className="mt-4 text-xl font-semibold tabular text-[var(--ink)]">Order total <span>{formatPaisa(status.totalPaisa as Paisa)}</span></p>
+        ) : null}
         <p className="mt-4 max-w-md text-xl leading-relaxed text-[var(--ink)]">Your cart has been cleared. Your receipt is on its way to your email.</p>
     {/* The shop's own practice, confirmed by the owner: each order is confirmed by phone or WhatsApp. */}
     <p className="mt-2 max-w-md text-base leading-relaxed text-[var(--ink-secondary)]">We may call or message you on WhatsApp to confirm your order.</p>
@@ -465,7 +477,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
 
   const insideLabel = "Inside Dhaka city";
   const outsideLabel = "Outside Dhaka city";
-  const zoneLabel = zone === "inside_dhaka" ? insideLabel : outsideLabel;
+  const zoneLabel = resolvedZone === "inside_dhaka" ? insideLabel : outsideLabel;
   const paymentLabel = paymentMethod === "cod" ? "Cash on delivery" : "Online payment (UddoktaPay)";
 
   // The storefront draws its own round fields; the shared .control class has its own corners.
@@ -643,9 +655,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               </label>
 
               <fieldset>
-                {/* The chosen zone gives an estimated charge; the server confirms it from the address. */}
                 <legend className={LABEL}>Delivery area</legend>
-                <p className="mb-3 text-[13px] text-[var(--ink-secondary)]">The final delivery charge is confirmed from your address when you order.</p>
+                <p aria-live="polite" className="mb-3 text-[13px] text-[var(--ink-secondary)]">
+                  {address.trim() ? `Delivery area is based on your address: ${zoneLabel}. The total below includes this charge.` : "Enter your address to calculate the delivery charge."}
+                </p>
                 <div className="grid grid-cols-2 gap-3">
                   {([
                     ["inside_dhaka", insideLabel],
@@ -655,8 +668,9 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                       key={String(value)}
                       type="button"
                       onClick={() => setZone(value as DeliveryZone)}
-                      aria-pressed={zone === value}
-                      className={`tap-44 flex min-h-11 cursor-pointer flex-col items-center rounded-full px-3 py-3 text-center transition ${zone === value ? PICKED : OPEN}`}
+                      disabled={!!address.trim()}
+                      aria-pressed={resolvedZone === value}
+                      className={`tap-44 flex min-h-11 cursor-pointer disabled:cursor-default flex-col items-center rounded-full px-3 py-3 text-center transition ${resolvedZone === value ? PICKED : OPEN}`}
                     >
                       <span className="text-[13px] font-semibold">{label}</span>
                       <span className="mt-1 text-xl font-extrabold tabular">{formatPaisa(price as Paisa)}</span>
@@ -736,7 +750,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               {turnstileSiteKey ? <div ref={turnstileRef} className="mb-3"></div> : null}
 
               {status.type === "error" ? (
-                <div role="alert" className="flex gap-3 bg-[var(--danger)]/10 px-5 py-4 text-base font-semibold text-[var(--danger)]">
+                <div ref={refusalRef} tabIndex={-1} role="alert" className="flex gap-3 bg-[var(--danger)]/10 px-5 py-4 text-base font-semibold text-[var(--danger)]">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{status.message}</span>
                 </div>
