@@ -51,7 +51,7 @@ describe('a control a person can see', () => {
 
   it('draws a choice that is not picked, and a quiet button, with the same border', () => {
     expect(read('src/islands/VariantSelector.tsx')).toMatch(/const open = 'border-\[var\(--line-strong\)\]/);
-    expect(read('src/islands/AddToCartButton.tsx')).toMatch(/: "border border-\[var\(--line-strong\)\] bg-\[var\(--surface\)\]/);
+    expect(read('src/islands/AddToCartButton.tsx')).toMatch(/: "border border-\[var\(--line-strong\)\] bg-\[var\(--primary\)\]/);
     expect(read('src/components/product/SizeGuide.astro')).toMatch(/\[data-size-guide-tab\] \{\s*border-color: var\(--line-strong\)/);
   });
 });

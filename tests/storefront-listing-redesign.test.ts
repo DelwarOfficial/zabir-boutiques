@@ -186,7 +186,7 @@ describe('listing pages', () => {
   it('give the page a title at display size with a sentence that says what it is, and an action on the first screen', () => {
     const intro = read('src/components/product/CollectionIntro.astro');
     expect(intro).toContain('text-[clamp(');
-    expect(intro).toContain('rounded-full bg-[var(--ink)]');
+    expect(intro).toContain('rounded-lg bg-[var(--primary)]');
     expect(category).toMatch(/lead=\{[\s\S]*?Order online/);
     expect(collection).toContain('album');
   });

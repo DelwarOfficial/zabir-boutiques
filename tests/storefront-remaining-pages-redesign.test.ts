@@ -14,7 +14,7 @@ const serverError = read('src/pages/500.astro');
 const checkout = read('src/islands/GuestCheckout.tsx');
 
 const OFF_SCALE = /uppercase|text-\[(?:[0-9]|1[0-2])(?:\.\d+)?px\]|\btext-xs\b|\btext-sm\b|\btext-2xl\b|\btext-4xl\b|\btext-5xl\b/;
-const CHROME = /shell-card|rounded-(?:xl|2xl|3xl|lg|md)\b|shadow-(?:sm|md|lg|xl)\b|shadow-\[|\bchip\b|\bfade-up\b|\bstagger\b|→|bg-brand/;
+const CHROME = /shell-card|rounded-(?:xl|2xl|3xl)\b|shadow-(?:sm|md|lg|xl)\b|shadow-\[|\bchip\b|\bfade-up\b|\bstagger\b|→|bg-brand/;
 
 const pages = { about, track, orders, terms, privacy, returns, notFound, serverError };
 

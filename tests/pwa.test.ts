@@ -13,7 +13,7 @@ describe('PWA manifest', () => {
     expect(manifest.short_name).toBeTruthy();
     expect(manifest.start_url).toBe('/');
     expect(manifest.display).toBe('standalone');
-    expect(manifest.theme_color).toBe('#171717');
+    expect(manifest.theme_color).toBe('#050505');
     expect(manifest.icons.some((i: { src: string }) => i.src.includes('/icons/icon-512.png'))).toBe(true);
     expect(manifest.icons.some((i: { purpose: string }) => i.purpose === 'maskable')).toBe(true);
   });

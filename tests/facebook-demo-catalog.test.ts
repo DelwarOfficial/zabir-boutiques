@@ -159,14 +159,15 @@ describe('Facebook album demo products (category fill)', () => {
 });
 
 describe('hero product image', () => {
-  it('uses a checked-in Facebook photo as the homepage hero', () => {
-    expect(existsSync('public/assets/hero/fb-1501311758845597.jpg'), 'hero asset missing').toBe(true);
+  it('uses a checked-in dress-form Facebook photo as the homepage hero', () => {
+    expect(existsSync('public/assets/demo/fb-556413466668769.jpg'), 'hero asset missing').toBe(true);
     const home = readFileSync('src/pages/index.astro', 'utf8');
-    expect(home).toContain('/assets/hero/fb-1501311758845597.jpg');
-    // Portrait photo in a 4:5 frame, biased toward the top so the garment
-    // stays in frame (photos are ~9:16; the old 4:3 frame cropped ~58%).
-    expect(home).toContain('aspect-[4/5]');
-    expect(home).toContain('object-[center_20%]');
+    expect(home).toContain('/assets/demo/fb-556413466668769.jpg');
+    // The portrait photo is cropped to a 500px desktop editorial frame,
+    // biased toward the top so the garment stays in frame.
+    expect(home).toContain('md:h-[500px]');
+    expect(home).toContain('object-[center_18%]');
+    expect(home).not.toContain('/assets/hero/fb-1501311758845597.jpg');
     expect(home).not.toContain('/assets/zb-hero.svg');
   });
 });

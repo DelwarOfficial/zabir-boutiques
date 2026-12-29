@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 describe('money-path copy is English', () => {
   it('homepage promise and action are English', () => {
     const home = readFileSync('src/pages/index.astro', 'utf8');
-    expect(home).toContain('Browse collections');
+    expect(home).toContain('Explore Collection');
     expect(home).toContain('Cash on delivery');
   });
 

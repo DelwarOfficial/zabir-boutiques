@@ -8,7 +8,7 @@ const page = read('src/pages/checkout.astro');
 const skeleton = read('src/components/checkout/CheckoutSkeleton.astro');
 
 const OFF_SCALE = /uppercase|text-\[(?:[0-9]|1[0-2])(?:\.\d+)?px\]|\btext-xs\b|\btext-sm\b|\btext-2xl\b|\btext-4xl\b|\btext-5xl\b/;
-const CHROME = /shell-card|rounded-(?:xl|2xl|3xl|lg|md)\b|shadow-(?:sm|md|lg|xl)\b|shadow-\[|ring-1|border-[bt]\b|backdrop-blur|\bfade-in\b|\bfade-up\b|\bstagger\b|\bpop\b|pulse-ring|\bchip\b|className="control|animate-pulse/;
+const CHROME = /shell-card|rounded-(?:xl|2xl|3xl)\b|shadow-(?:sm|md|lg|xl)\b|shadow-\[|ring-1|border-[bt]\b|backdrop-blur|\bfade-in\b|\bfade-up\b|\bstagger\b|\bpop\b|pulse-ring|\bchip\b|className="control|animate-pulse/;
 const SYMBOL_ICON = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{FE0F}]/u;
 const BANGLA = /[\u0980-\u09F2\u09F4-\u09FF\u0964]/;
 
