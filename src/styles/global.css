@@ -384,6 +384,15 @@ img {
   transform: scale(0.97);
 }
 
+/* Mobile sticky header: once scrolled (data-compact, set in Header.astro),
+   the search row collapses so the stuck bar is one row tall. Desktop never
+   compacts. Focusing the search field clears compact again. */
+@media (max-width: 767px) {
+  #sticky-header-bar[data-compact="true"] #header-search {
+    display: none;
+  }
+}
+
 /* Category rail: the active link takes the brand colour. The marker is an
    attribute so prerendered pages and the browser-applied filter share it. */
 .rail-link[aria-current="page"] {

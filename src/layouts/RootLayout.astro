@@ -74,14 +74,14 @@ const pageBottom = bottomNav ? "pb-[calc(5.5rem_+_env(safe-area-inset-bottom))] 
     <div class:list={["min-h-dvh", pageBottom]}>
       <Header />
       <CategoryRail activeSlug={activeCategory} />
-      <main class="mx-auto max-w-7xl px-5 md:px-8 lg:px-12 py-6 md:py-10">
+      <main class="mx-auto max-w-7xl px-4 md:px-8 lg:px-12 py-6 md:py-10">
         <slot />
       </main>
 
       <!-- PWA install hint (PwaInstallHint): native HTML/JS, in the page flow so it never covers content -->
       <div id="pwa-install-hint" class="hidden" role="region" aria-label="Add to home screen">
         <div lang="en" data-reveal class="bg-[var(--surface-soft)]">
-          <div class="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-12">
+          <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between md:px-8 lg:px-12">
             <div>
               <p class="text-base font-bold text-[var(--ink)]">Add to home screen</p>
               <p class="mt-1 text-base text-[var(--ink-secondary)]">Add the shop to your home screen and open it in one tap.</p>

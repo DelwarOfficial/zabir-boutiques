@@ -626,6 +626,49 @@ this pass began) and, appearing during the pass, the deleted 8.9MB `Zabir Boutiq
 beside a new compressed normalized copy. Those are separate asset work, not part of these commits.
 Nothing was pushed or deployed.
 
+## 17. Mobile e-commerce optimization follow-up
+
+The owner supplied `Zabir_Boutiques_Mobile_Ecommerce_Optimization_Prompt.md`. It takes precedence
+for mobile layout only; the desktop V2 design, routes, APIs and business rules are unchanged.
+
+- The `<header>` element itself is now the sticky bar on phones (`#sticky-header-bar`, `md:static`
+  on desktop). Nesting the sticky element inside a short header trapped it, which the first browser
+  check caught (`barTop` far above 0); as a direct child of the page it sticks, and a scroll script
+  sets `data-compact` past 160px to hide the search row under 768px so the stuck bar is one row
+  tall. Focusing the search field clears compact again. The announcement strip scrolls away.
+- The monogram shows on phones too (it was `sm`-only); the store name steps aside under 360px and
+  the header theme button under `sm`, because the drawer now carries the theme control (the brief's
+  menu-drawer requirement) with the same stored preference. Light-theme logo stays fully black per
+  the owner's later instruction, which overrides the brief's no-recolour line for the header mark.
+- Page gutters are 16px below `md` (the mobile brief takes precedence over the V2 20px), section
+  spacing is `py-8` on phones, and section headings are 24px on phones. The mobile hero image is
+  capped at 300px (360px from `sm`) instead of 420px so products arrive sooner; desktop heights
+  are unchanged.
+- Collections are a snap-scroll row on phones with a partial next tile; Bags, which has no album
+  photo, is a tile with a bag glyph on phones and keeps the plain "See all Bags" link on larger
+  screens, so the desktop four-column row is unchanged.
+- Category pages gain phone-only subcategory chips using the same filed-only rule as the rail and
+  the existing `?filter=` mechanism. No current product is filed under a sub-category, so the chip
+  row renders nothing today; it appears when the catalog uses sub-categories.
+- Search now says "No products found" instead of closing silently, offers a clear button, and
+  ignores stale responses when typing quickly. The product gallery shows a polite `1 / n` counter.
+  Product-card names are 15px on phones and card actions align across a row.
+
+Verification on 29 December 2026:
+
+- The ten new mobile tests failed before implementation, then passed. Final full suite:
+  193 files / 1,379 tests passed; TypeScript check and production build passed.
+- Before/after browser passes at 390px (home, category, product, cart, checkout) plus dark home
+  and a 1440px desktop regression: no horizontal overflow, no console errors. After scrolling on a
+  phone the sticky bar sits at `top: 0` with the search collapsed; at desktop it stays static with
+  the search and theme button visible.
+- Homepage inspect at 390/1440px: 0 FAIL. Retained warnings: the brief's ivory palette, the
+  intentionally scrollable phone rows (category rail and collections), and no autoplay video.
+  Static lint of the changed surfaces: 0 FAIL. Screenshots were opened.
+- No order was placed. The brief's referenced `.webp` logo authorities do not exist in the
+  repository (the actual files are the transparent PNG and the owner's compressed HD PNG, the
+  latter still uncommitted separate work from section 16); existing derivatives were kept.
+
 ## Assumptions and omissions
 
 - Import counts come from static `import` and dynamic `import()` statements in `src/`; re-exports through `src/db/schema/index.ts` are not followed.

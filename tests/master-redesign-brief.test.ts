@@ -40,7 +40,7 @@ describe('master redesign brief: tokens, type and geometry', () => {
     ]) {
       const source = read(file);
       expect(source, file).toContain('max-w-7xl');
-      expect(source, file).toContain('px-5');
+      expect(source, file).toContain('px-4');
       expect(source, file).toContain('md:px-8');
       expect(source, file).toContain('lg:px-12');
       expect(source, file).not.toContain('lg:px-16');
@@ -63,7 +63,7 @@ describe('master redesign brief: tokens, type and geometry', () => {
     const logo = read('src/components/BrandLogo.astro');
     expect(logo).toContain('viewBox="266 162 453 302"');
     expect(logo).not.toContain('viewBox="266 162 453 617"');
-    expect(read('src/components/shell/Header.astro')).toContain('BrandLogo class="hidden h-10 w-auto shrink-0 sm:block"');
+    expect(read('src/components/shell/Header.astro')).toContain('BrandLogo class="h-9 w-auto shrink-0"');
     // Light theme: the whole monogram, ornament included, is black. Dark keeps gold.
     // The style must be global: a scoped [data-theme] ancestor never matches <html>.
     expect(logo).toContain('<style is:global>');

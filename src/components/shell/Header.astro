@@ -7,10 +7,10 @@ import { PUBLIC_SETTINGS_DEFAULTS } from "@/lib/public-settings";
 const store = PUBLIC_SETTINGS_DEFAULTS;
 ---
 
-<header class="safe-top bg-[var(--bg)]">
+<div class="safe-top bg-[var(--bg)]">
   <!-- Announcement bar (L3): settings-driven, hidden when empty -->
   <div id="announcement-bar" class="hidden bg-[var(--ink)] text-[var(--bg)]">
-    <div class="mx-auto flex min-h-9 max-w-7xl items-center justify-center gap-2 px-5 py-1.5 text-center text-[13px] font-semibold md:px-8 lg:px-12">
+    <div class="mx-auto flex min-h-9 max-w-7xl items-center justify-center gap-2 px-4 py-1.5 text-center text-[13px] font-semibold md:px-8 lg:px-12">
       <a id="announcement-link" href="/" class="inline-flex min-h-9 items-center gap-1.5 no-underline">
         <span id="announcement-text"></span>
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
@@ -18,7 +18,15 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
     </div>
   </div>
 
-  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-5 py-3 md:flex-nowrap md:px-8 lg:px-12">
+  </div>
+
+  <!-- Compact bar: sticky on phones only (desktop keeps the static V2 header).
+       The header element itself sticks, so its parent is the whole page;
+       nesting it inside a short <header> would trap it. Once scrolled,
+       data-compact hides the search row (see global.css) so the stuck bar
+       stays one row tall; focusing search brings it back. -->
+  <header id="sticky-header-bar" data-compact="false" class="sticky top-0 z-40 bg-[var(--bg)] md:static">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-3 md:flex-nowrap md:px-8 lg:px-12">
     <div class="order-1 flex min-w-0 shrink-0 items-center gap-1 sm:gap-2">
       <button
         type="button"
@@ -30,8 +38,8 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
       </button>
 
       <a href="/" class="press flex min-w-0 items-center gap-3 no-underline" aria-label="Zabir Boutiques home">
-        <BrandLogo class="hidden h-10 w-auto shrink-0 sm:block" />
-        <span class="min-w-0 leading-tight">
+        <BrandLogo class="h-9 w-auto shrink-0" />
+        <span class="hidden min-w-0 leading-tight min-[360px]:block">
           <strong id="header-store-name" class="block truncate text-base font-extrabold tracking-tight text-[var(--ink)]">{store['store.name']}</strong>
           {/* From 768px to 1399px the bar is one row with the collections and three actions, so the
               tagline steps aside; the search field had been left 51px of room. It returns at 640px,
@@ -60,7 +68,7 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
       <button
         id="theme-toggle-btn"
         type="button"
-        class="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-lg text-[var(--ink)] hover:bg-[var(--surface-soft)] active:scale-95"
+        class="tap-44 hidden h-11 w-11 cursor-pointer place-items-center rounded-lg text-[var(--ink)] hover:bg-[var(--surface-soft)] active:scale-95 sm:grid"
         aria-label="Switch to dark mode"
       >
         <svg id="theme-sun-icon" class="hidden h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -131,7 +139,23 @@ const store = PUBLIC_SETTINGS_DEFAULTS;
       </button>
     </div>
   </div>
-</header>
+  </header>
+
+<script is:inline>
+  (function () {
+    var bar = document.getElementById('sticky-header-bar');
+    if (!bar) return;
+    function update() {
+      var search = document.getElementById('header-search');
+      var focused = !!search && search.contains(document.activeElement);
+      bar.dataset.compact = (!focused && window.scrollY > 160) ? 'true' : 'false';
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', update);
+    update();
+  })();
+</script>
 
 <!-- Shell events (menu, cart, search buttons): external module so strict CSP allows it -->
 <script>

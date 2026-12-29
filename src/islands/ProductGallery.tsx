@@ -64,6 +64,16 @@ export function ProductGallery({ imageUrls, title }: Props) {
           className="h-full w-full object-cover transition-opacity duration-300 select-none pointer-events-none"
         />
 
+        {imageUrls.length > 1 && (
+          <span
+            aria-live="polite"
+            aria-label={`Image ${index + 1} of ${imageUrls.length}`}
+            className="absolute bottom-3 right-3 rounded-lg bg-[var(--ink)]/70 px-2.5 py-1 text-[13px] font-semibold tabular text-[var(--bg)]"
+          >
+            {index + 1} / {imageUrls.length}
+          </span>
+        )}
+
         {/* Carousel buttons */}
         {imageUrls.length > 1 && (
           <>

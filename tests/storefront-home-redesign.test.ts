@@ -144,8 +144,11 @@ describe('shared chrome is plain and readable', () => {
     expect(rail).toMatch(/hidden md:inline-flex/);
   });
 
-  it('the header never covers page content: no sticky bars in the storefront chrome', () => {
-    expect(shell('Header.astro')).not.toMatch(/\bsticky\b/);
+  it('only the compact header bar sticks on mobile; the category rail never sticks', () => {
+    // Mobile brief: a 56-64px sticky bar (menu, logo, bag) with the search
+    // collapsing away once scrolled; desktop stays static as before.
+    expect(shell('Header.astro')).toContain('sticky top-0 z-40');
+    expect(shell('Header.astro')).toContain('md:static');
     expect(shell('CategoryRail.astro')).not.toMatch(/\bsticky\b/);
   });
 

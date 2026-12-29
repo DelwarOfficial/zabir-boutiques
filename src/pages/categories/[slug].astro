@@ -25,6 +25,9 @@ const visible = products.slice(0, MAX_CARDS);
 // catalog snapshot carries no sub-category rows). They describe the collection;
 // they are offered as filters only when something is filed under them.
 const subcategories = FLAT_CATEGORY_FILTERS.filter((item) => item.parent === category.slug);
+// Chips offered on phones, only for sub-categories something is filed under.
+const filedSubcategories = new Set(products.map((product) => product.subcategorySlug));
+const chipFilters = subcategories.filter((item) => filedSubcategories.has(item.slug));
 const filterNames = JSON.stringify(Object.fromEntries(subcategories.map((item) => [item.slug, item.name])));
 const countText = products.length === 1
   ? '1 product'
@@ -102,6 +105,15 @@ const breadcrumbSchema = {
           </select>
         </div>
       </div>
+
+      {chipFilters.length > 0 && (
+        <nav aria-label="Filters" class="scrollbar-none mt-4 flex gap-2 overflow-x-auto whitespace-nowrap pb-1 md:hidden">
+          <a href={`/categories/${category.slug}`} data-rail-link class="rail-link tap-44 inline-flex items-center rounded-lg bg-[var(--surface-soft)] px-4 text-base font-semibold text-[var(--ink)] no-underline">All</a>
+          {chipFilters.map((item) => (
+            <a href={`/categories/${category.slug}?filter=${item.slug}`} data-rail-link data-filter-link={item.slug} class="rail-link tap-44 inline-flex items-center rounded-lg bg-[var(--surface-soft)] px-4 text-base font-semibold text-[var(--ink)] no-underline">{item.name}</a>
+          ))}
+        </nav>
+      )}
 
       <div data-catalog-grid data-filter-names={filterNames} data-reveal-group class="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
         {visible.map((product) => <ProductCard product={product} data-product-category={product.subcategorySlug} />)}

@@ -21,10 +21,10 @@ const collectionPhoto = collectionPhotoForSeed(product.imageUrl);
 const soldOut = product.availableQuantity <= 0;
 ---
 
-<article class="group" data-reveal data-featured-price-paisa={product.pricePaisa} data-product-category={Astro.props['data-product-category']}>
+<article class="group flex h-full flex-col" data-reveal data-featured-price-paisa={product.pricePaisa} data-product-category={Astro.props['data-product-category']}>
   <a
     href={`/products/${product.slug}`}
-    class="block no-underline"
+    class="block flex-1 no-underline"
     aria-label={`${product.title}`}
   >
     <div class="relative aspect-[4/5] overflow-hidden rounded-lg bg-[var(--surface-soft)]" data-product-media>
@@ -42,7 +42,7 @@ const soldOut = product.availableQuantity <= 0;
 
     <div class="pt-3">
       {collectionPhoto && <p lang="en" class="text-[13px] text-[var(--muted)]">Collection photo</p>}
-      <h3 lang="en" class="mt-1 text-base font-semibold leading-snug text-[var(--ink)]">{product.title}</h3>
+      <h3 lang="en" class="mt-1 text-[15px] font-semibold leading-snug text-[var(--ink)] md:text-base">{product.title}</h3>
       <div class="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <PriceDisplay pricePaisa={product.pricePaisa} size="sm" />
         <p class="text-[13px] text-[var(--muted)]">{product.variantLabel}</p>
@@ -51,7 +51,7 @@ const soldOut = product.availableQuantity <= 0;
     </div>
   </a>
 
-  <div class="pt-3">
+  <div class="mt-auto pt-3">
     {product.isDemo ? (
       <span lang="en" class="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--surface-soft)] text-base font-semibold text-[var(--ink)]">
         Demo. View only.
