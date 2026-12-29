@@ -1,5 +1,5 @@
 ---
-import { PUBLIC_SETTINGS_DEFAULTS as defaults, deliveryNote } from "@/lib/public-settings";
+import { PUBLIC_SETTINGS_DEFAULTS as defaults, deliveryNote, type PublicSettings } from "@/lib/public-settings";
 
 // The delivery charge for both zones, in one place so home, the product page
 // and the order page cannot drift. Prerendered pages render the shared
@@ -8,7 +8,7 @@ import { PUBLIC_SETTINGS_DEFAULTS as defaults, deliveryNote } from "@/lib/public
 // live settings. When both zones say the same thing (both unset, or one flat
 // fee), the second one is hidden here and again after refresh.
 interface Props {
-  settings?: Record<string, string>;
+  settings?: PublicSettings;
 }
 
 const store = Astro.props.settings ?? defaults;

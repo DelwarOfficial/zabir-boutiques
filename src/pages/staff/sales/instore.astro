@@ -145,7 +145,8 @@ const rows = variants.results ?? [];
       try { return sessionStorage.getItem('zb-csrf') || ''; } catch (_) { return ''; }
     }
 
-    let pendingKey: string | null = null;
+    /** @type {string | null} */
+    let pendingKey = null;
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const items = [];
