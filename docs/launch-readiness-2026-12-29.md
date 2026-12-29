@@ -132,3 +132,41 @@ loop for manual review.
 The same reconciliation is queued for production D1 via the owner's
 MCP-connected agent: payments columns (0062–0066), ledger backfill, and
 site_settings verification — exact statements handed over in chat.
+
+## 2026-12-29 addendum 3 — production reconciled and deployed
+
+Executed by the owner's MCP-connected agent on Md's work order:
+
+- **CF_D1_READ_TOKEN** created (D1 Read-only, account-scoped) and set as a
+  secret build variable on the production trigger. Snapshot builds now
+  generate from live D1 (5 categories, 4 published products).
+- **payments** — 0062–0066 applied remotely: 15 columns verified.
+- **ledger** — backfilled to 80 rows (drift names preserved).
+- **site_settings** — delivery charges were LIVE-BROKEN at 70/150 paisa
+  (old 0037 seed; checkout was charging ৳0.70/৳1.50). Guarded 0079 upsert
+  applied → 7000/12000. All store/commerce settings present.
+- **deploy command** — Workers Builds was running `wrangler deploy`, which
+  correctly refused over `.cloudflare/output` (Astro Cloudflare Adapter 15
+  output). Changed to `npx cf deploy` (the repo's own pipeline) → build
+  3a9479a1 deployed, Version 48f5f5d1, live checks 200/404 all correct.
+- **Secrets inventory** — present: TURNSTILE_SECRET_KEY, SESSION_SECRET,
+  RESEND_API_KEY, BACKUP_ENCRYPTION_KEY, AUDIT_LEDGER_SECRET,
+  PASSWORD_PEPPER, TOTP_CIPHER_KEY. Missing: UDDOKTAPAY_API_KEY,
+  UDDOKTAPAY_WEBHOOK_SECRET, RESEND_FROM_EMAIL, SMS_API_KEY
+  (SMS_API_URL exists empty). TURNSTILE_HOSTNAMES exists as a plain var
+  (value unverified).
+- **⚠️ exposed credentials**: two secret NAMES on the worker contain
+  credential VALUES (one Resend-format `re_…`, one 36-char random) —
+  names are visible in listings, so both are treated as exposed and
+  must be rotated and re-created under correct names.
+
+### Remaining launch gates after this pass
+
+1. Rotate the two exposed credentials (urgent).
+2. Verify `TURNSTILE_HOSTNAMES` (plain var) includes `zabirboutiques.com` —
+   N-23 binds tokens to hostnames.
+3. `RESEND_FROM_EMAIL` missing → transactional emails cannot send until set.
+4. SMS provider unconfigured → phone-OTP endpoint fails closed (503) by
+   design; acceptable at launch if OTP is not used.
+5. UddoktaPay keys missing → online payments off; COD-first flow works.
+6. Real catalog: 4 published products in production.
