@@ -27,7 +27,9 @@ export async function POST(context: APIContext): Promise<Response> {
   // Validate password policy
   const policy = validatePasswordPolicy(password);
   if (!policy.ok) {
-    return Response.json({ error: policy.error }, { status: 400 });
+    // 422 + code so the page can tell a weak password (keep the form,
+    // token still valid) apart from a bad/expired token (400 below).
+    return Response.json({ error: policy.error, code: 'password_policy' }, { status: 422 });
   }
 
   // Hash the token and look it up
@@ -58,8 +60,8 @@ export async function POST(context: APIContext): Promise<Response> {
   const newHash = await hashPassword(password, newSalt, env.PASSWORD_PEPPER);
 
   await env.DB.prepare(
-    `UPDATE staff_users SET password_hash = ?2, password_salt = ?3 WHERE id = ?1`,
-  ).bind(token.staff_id, newHash, newSalt).run();
+    `UPDATE staff_users SET password_hash = ?2, password_salt = ?3, updated_at = ?4 WHERE id = ?1`,
+  ).bind(token.staff_id, newHash, newSalt, now).run();
 
   // Mark token as used
   await env.DB.prepare(
