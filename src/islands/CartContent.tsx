@@ -41,7 +41,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
         <p className="mt-3 max-w-md text-xl leading-relaxed text-[var(--ink)]">You haven't added anything yet. Browse the collections and pick something you like.</p>
         <a
           href="/#collections"
-          className="press tap-44 mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90"
+          className="press tap-44 mt-6 inline-flex h-12 items-center gap-2 rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)]"
         >
           Browse collections <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </a>
@@ -66,7 +66,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
           type="button"
           onClick={() => cart.clear()}
           lang="en"
-          className="tap-44 inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[var(--surface-soft)] px-5 text-base font-bold text-[var(--danger)] hover:opacity-90"
+          className="tap-44 inline-flex h-12 cursor-pointer items-center gap-2 rounded-lg bg-[var(--surface-soft)] px-5 text-base font-bold text-[var(--danger)] hover:opacity-90"
         >
           <Trash2 className="h-4 w-4" aria-hidden="true" /> Clear cart
         </button>
@@ -89,7 +89,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
                   type="button"
                   onClick={() => cart.updateQuantity(item.variantId, item.quantity - 1)}
                   aria-label={item.quantity > 1 ? 'Decrease quantity' : 'Remove item'}
-                  className="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
+                  className="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-lg bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                 >
                   {item.quantity > 1 ? <Minus className="h-4 w-4" aria-hidden="true" /> : <Trash2 className="h-4 w-4" aria-hidden="true" />}
                 </button>
@@ -98,7 +98,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
                   type="button"
                   onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
                   aria-label="Increase quantity"
-                  className="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
+                  className="tap-44 grid h-11 w-11 cursor-pointer place-items-center rounded-lg bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -123,8 +123,8 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
               <p className="text-base text-[var(--ink)]">
                 Add {formatPaisa(remainingForFree)} more to your order to get free delivery (on orders of {formatPaisa(freeDeliveryThreshold)} or more).
               </p>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--line)]" role="progressbar" aria-label="Progress towards free delivery" aria-valuemin={0} aria-valuemax={freeDeliveryThreshold} aria-valuenow={Math.min(subtotal, freeDeliveryThreshold)}>
-                <div className="h-full rounded-full bg-[var(--ink)]" style={{ width: `${Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100))}%` }}></div>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-lg bg-[var(--line)]" role="progressbar" aria-label="Progress towards free delivery" aria-valuemin={0} aria-valuemax={freeDeliveryThreshold} aria-valuenow={Math.min(subtotal, freeDeliveryThreshold)}>
+                <div className="h-full rounded-lg bg-[var(--ink)]" style={{ width: `${Math.min(100, Math.round((subtotal / freeDeliveryThreshold) * 100))}%` }}></div>
               </div>
             </div>
           )}
@@ -138,7 +138,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
         <div className="grid gap-3">
           <a
             href="/checkout"
-            className="press tap-44 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90"
+            className="press tap-44 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)]"
           >
             <Package className="h-4 w-4" aria-hidden="true" /> Checkout
           </a>
@@ -147,7 +147,7 @@ export function CartContent({ shippingCost: propShippingCost, freeDeliveryThresh
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="press tap-44 flex h-12 w-full items-center justify-center rounded-full bg-[var(--bg)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:opacity-90"
+              className="press tap-44 flex h-12 w-full items-center justify-center rounded-lg bg-[var(--bg)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:opacity-90"
             >
               Send this order on WhatsApp
             </a>

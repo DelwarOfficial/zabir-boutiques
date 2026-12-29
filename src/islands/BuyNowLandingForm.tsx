@@ -34,11 +34,11 @@ type Props = {
 
 // The storefront draws its own round fields; the shared .control class has its own corners.
 const FIELD =
-  "h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
+  "h-12 w-full rounded-lg border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
 const LABEL = "mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]";
 const HELP = "mt-1 block text-[13px] font-semibold";
-const CHIP = "tap-44 flex h-11 min-w-[3.5rem] cursor-pointer items-center justify-center rounded-full px-4 text-base font-semibold transition";
-const PICKED = "bg-[var(--ink)] text-[var(--bg)]";
+const CHIP = "tap-44 flex h-11 min-w-[3.5rem] cursor-pointer items-center justify-center rounded-lg px-4 text-base font-semibold transition";
+const PICKED = "bg-[var(--primary)] text-[var(--primary-text)]";
 const OPEN = "bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]";
 
 export function BuyNowLandingForm({
@@ -319,7 +319,7 @@ export function BuyNowLandingForm({
             aria-label="Decrease quantity"
             onClick={() => setQty(q => Math.max(1, q - 1))}
             disabled={qty <= 1}
-            className={`tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-base font-bold disabled:cursor-not-allowed disabled:opacity-40 ${qty <= 1 ? "bg-[var(--surface-soft)] text-[var(--muted)]" : OPEN}`}
+            className={`tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-base font-bold disabled:cursor-not-allowed disabled:opacity-40 ${qty <= 1 ? "bg-[var(--surface-soft)] text-[var(--muted)]" : OPEN}`}
           >
             <span aria-hidden="true">-</span>
           </button>
@@ -328,7 +328,7 @@ export function BuyNowLandingForm({
             type="button"
             aria-label="Increase quantity"
             onClick={() => setQty(q => q + 1)}
-            className={`tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-base font-bold ${OPEN}`}
+            className={`tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-base font-bold ${OPEN}`}
           >
             <span aria-hidden="true">+</span>
           </button>
@@ -348,7 +348,7 @@ export function BuyNowLandingForm({
               type="button"
               onClick={() => setZone(value)}
               aria-pressed={zone === value}
-              className={`tap-44 flex min-h-11 cursor-pointer flex-col items-center rounded-full px-3 py-3 text-center transition ${zone === value ? PICKED : OPEN}`}
+              className={`tap-44 flex min-h-11 cursor-pointer flex-col items-center rounded-lg px-3 py-3 text-center transition ${zone === value ? PICKED : OPEN}`}
             >
               <span className="text-[13px] font-semibold">{label}</span>
               <span className="mt-1 text-xl font-extrabold tabular">{formatPaisa(price)}</span>
@@ -383,7 +383,7 @@ export function BuyNowLandingForm({
         type="submit"
         lang="en"
         disabled={!canSubmit}
-        className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
       >
         {isPending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
         {isPending ? "Placing your order…" : `Confirm order · ${formatPaisa(totalPaisa)}`}

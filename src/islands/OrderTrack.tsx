@@ -5,7 +5,7 @@ import { formatOrderDate, orderStatusLabel } from "../lib/order-status-text";
 
 type Found = { order_number: string; status: string; total_paisa: number; created_at: string };
 
-const FIELD = "h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
+const FIELD = "h-12 w-full rounded-lg border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
 const LABEL = "mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]";
 
 // The order number the Track order link brings: /order-track?order_number=…
@@ -97,7 +97,7 @@ export function OrderTrack({ helpId }: { helpId: string }) {
         <button
           type="submit"
           disabled={busy}
-          className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
+          className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] hover:bg-[var(--primary-hover)] disabled:cursor-wait disabled:opacity-60"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
           {busy ? "Looking it up" : "Find my order"}

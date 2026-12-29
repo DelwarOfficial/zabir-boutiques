@@ -202,7 +202,7 @@ export function CartDrawer() {
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="tap-44 -mr-2 cursor-pointer rounded-full p-2 text-[var(--ink)] hover:bg-[var(--surface-soft)]"
+            className="tap-44 -mr-2 cursor-pointer rounded-lg p-2 text-[var(--ink)] hover:bg-[var(--surface-soft)]"
             aria-label="Close cart"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
@@ -218,7 +218,7 @@ export function CartDrawer() {
               </svg>
               <h3 lang="en" className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-[var(--ink)]">Your cart is empty</h3>
               <p lang="en" className="mt-2 max-w-[16rem] text-base leading-relaxed text-[var(--ink-secondary)]">Browse the collections to add something.</p>
-              <a href="/#collections" className="tap-44 mt-5 inline-flex h-12 items-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">Browse collections</a>
+              <a href="/#collections" className="tap-44 mt-5 inline-flex h-12 items-center rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)]">Browse collections</a>
             </div>
           ) : (
             <ul className="grid gap-6">
@@ -238,7 +238,7 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => cart.updateQuantity(item.variantId, item.quantity - 1)}
                         aria-label={item.quantity > 1 ? 'Decrease quantity' : 'Remove item'}
-                        className="tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
+                        className="tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                       >
                         {item.quantity > 1 ? (
                           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M20 12H4"/></svg>
@@ -251,7 +251,7 @@ export function CartDrawer() {
                         type="button"
                         onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
                         aria-label="Increase quantity"
-                        className="tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
+                        className="tap-44 flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                       >
                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                       </button>
@@ -276,13 +276,13 @@ export function CartDrawer() {
                 disabled={coupon.code !== '' || coupon.loading}
                 value={coupon.code || couponCodeInput}
                 onChange={(e) => setCouponCodeInput(e.target.value)}
-                className={`tap-44 h-12 min-w-0 flex-1 rounded-full border px-5 text-base outline-none transition ${coupon.code ? 'border-[var(--success)] bg-[var(--bg)] font-bold text-[var(--success)]' : 'border-[var(--line-strong)] bg-[var(--bg)] text-[var(--ink)] focus:border-[var(--brand)]'}`}
+                className={`tap-44 h-12 min-w-0 flex-1 rounded-lg border px-5 text-base outline-none transition ${coupon.code ? 'border-[var(--success)] bg-[var(--bg)] font-bold text-[var(--success)]' : 'border-[var(--line-strong)] bg-[var(--bg)] text-[var(--ink)] focus:border-[var(--brand)]'}`}
               />
               {coupon.code ? (
                 <button
                   type="button"
                   onClick={handleRemoveCoupon}
-                  className="tap-44 h-12 cursor-pointer rounded-full bg-[var(--bg)] px-5 text-base font-bold text-[var(--danger)] hover:opacity-90"
+                  className="tap-44 h-12 cursor-pointer rounded-lg bg-[var(--bg)] px-5 text-base font-bold text-[var(--danger)] hover:opacity-90"
                 >
                   Remove
                 </button>
@@ -290,7 +290,7 @@ export function CartDrawer() {
                 <button
                   type="submit"
                   disabled={coupon.loading || !couponCodeInput.trim()}
-                  className="tap-44 h-12 cursor-pointer rounded-full bg-[var(--ink)] px-5 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="tap-44 h-12 cursor-pointer rounded-lg bg-[var(--ink)] px-5 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {coupon.loading ? 'Checking' : 'Apply'}
                 </button>
@@ -325,7 +325,7 @@ export function CartDrawer() {
             {/* Checkout CTA */}
             <a
               href="/checkout"
-              className="press tap-44 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[var(--ink)] text-base font-bold text-[var(--bg)] no-underline hover:opacity-90"
+              className="press tap-44 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--primary)] text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)]"
             >
               Checkout
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>

@@ -117,7 +117,7 @@ export function Search() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => query.length >= 2 && results.length > 0 && setIsOpen(true)}
-          className="tap-44 h-12 w-full rounded-full bg-[var(--surface-soft)] pl-11 pr-4 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)] focus:bg-[var(--surface)]"
+          className="tap-44 h-12 w-full rounded-lg bg-[var(--surface-soft)] pl-11 pr-4 text-base text-[var(--ink)] outline-none transition-colors placeholder:text-[var(--muted)] focus:bg-[var(--surface)]"
           autoComplete="off"
         />
       </label>

@@ -452,7 +452,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   setConsentSaving(false);
                 }
               }}
-              className="press tap-44 mt-4 inline-flex h-12 cursor-pointer items-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] disabled:cursor-not-allowed disabled:opacity-40"
+              className="press tap-44 mt-4 inline-flex h-12 cursor-pointer items-center rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {consentSaving ? "Saving…" : "Yes, save my number"}
             </button>
@@ -461,10 +461,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
           <p role="status" className="mt-4 text-base font-semibold text-[var(--success)]">Saved.</p>
         )}
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href={`/order-track?order_number=${status.orderNumber}`} className="press tap-44 inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] no-underline hover:opacity-90">
+          <a href={`/order-track?order_number=${status.orderNumber}`} className="press tap-44 inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)]">
             Track order <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </a>
-          <a href="/" className="press tap-44 inline-flex h-12 items-center justify-center rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">
+          <a href="/" className="press tap-44 inline-flex h-12 items-center justify-center rounded-lg bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">
             Continue shopping
           </a>
         </div>
@@ -481,10 +481,10 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
   const paymentLabel = paymentMethod === "cod" ? "Cash on delivery" : "Online payment (UddoktaPay)";
 
   // The storefront draws its own round fields; the shared .control class has its own corners.
-  const FIELD = "h-12 w-full rounded-full border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
+  const FIELD = "h-12 w-full rounded-lg border border-[var(--line-strong)] bg-[var(--bg)] px-5 text-base text-[var(--ink)] outline-none placeholder:text-[var(--muted)] focus:border-[var(--brand)]";
   const LABEL = "mb-1 block text-[13px] font-semibold text-[var(--ink-secondary)]";
   const HELP = "mt-1 block text-base font-semibold";
-  const PICKED = "bg-[var(--ink)] text-[var(--bg)]";
+  const PICKED = "bg-[var(--primary)] text-[var(--primary-text)]";
   const OPEN = "bg-[var(--surface-soft)] text-[var(--ink)] hover:bg-[var(--brand-light)]";
 
   return (
@@ -554,7 +554,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               className={`${FIELD} sm:max-w-xs`}
               aria-label="Phone number from a previous order"
             />
-            <button type="button" onClick={startExpress} disabled={expressPending} className="press tap-44 inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-[var(--bg)] px-6 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={startExpress} disabled={expressPending} className="press tap-44 inline-flex h-12 cursor-pointer items-center justify-center rounded-lg bg-[var(--bg)] px-6 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-50">
               {expressPending ? "Sending…" : "Send code"}
             </button>
           </div>
@@ -569,7 +569,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
               className={`${FIELD} sm:max-w-[12rem]`}
               aria-label="Verification code"
             />
-            <button type="button" onClick={verifyExpress} disabled={expressPending} className="press tap-44 inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={verifyExpress} disabled={expressPending} className="press tap-44 inline-flex h-12 cursor-pointer items-center justify-center rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50">
               {expressPending ? "Verifying…" : "Fill in my details"}
             </button>
           </div>
@@ -670,7 +670,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                       onClick={() => setZone(value as DeliveryZone)}
                       disabled={!!address.trim()}
                       aria-pressed={resolvedZone === value}
-                      className={`tap-44 flex min-h-11 cursor-pointer disabled:cursor-default flex-col items-center rounded-full px-3 py-3 text-center transition ${resolvedZone === value ? PICKED : OPEN}`}
+                      className={`tap-44 flex min-h-11 cursor-pointer disabled:cursor-default flex-col items-center rounded-lg px-3 py-3 text-center transition ${resolvedZone === value ? PICKED : OPEN}`}
                     >
                       <span className="text-[13px] font-semibold">{label}</span>
                       <span className="mt-1 text-xl font-extrabold tabular">{formatPaisa(price as Paisa)}</span>
@@ -694,7 +694,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                       type="button"
                       onClick={() => setPaymentMethod(value as PaymentMethod)}
                       aria-pressed={paymentMethod === value}
-                      className={`tap-44 flex min-h-12 cursor-pointer items-center justify-center rounded-full px-4 py-3 text-center text-base font-bold leading-snug transition ${paymentMethod === value ? PICKED : OPEN}`}
+                      className={`tap-44 flex min-h-12 cursor-pointer items-center justify-center rounded-lg px-4 py-3 text-center text-base font-bold leading-snug transition ${paymentMethod === value ? PICKED : OPEN}`}
                     >
                       {label}
                     </button>
@@ -767,7 +767,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   type="submit"
                   lang="en"
                   disabled={cart.items.length === 0 || isPending}
-                  className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--ink)] px-6 text-base font-bold text-[var(--bg)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="press tap-44 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-6 text-base font-bold text-[var(--primary-text)] hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isPending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
                   {isPending ? "Placing your order…" : `Place order · ${formatPaisa(totalPaisa)}`}
@@ -797,7 +797,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                   <div className="flex flex-col items-center gap-1">
                     <button
                       type="button"
-                      className="tap-44 grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
+                      className="tap-44 grid h-10 w-10 cursor-pointer place-items-center rounded-lg bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
                       onClick={() => cart.updateQuantity(item.variantId, item.quantity + 1)}
                       disabled={typeof item.availableQuantity === "number" && item.availableQuantity > 0 && item.quantity >= item.availableQuantity}
                       aria-label={typeof item.availableQuantity === "number" && item.quantity >= item.availableQuantity ? "No more available" : "Increase quantity"}
@@ -807,7 +807,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
                     <span className="font-heading text-3xl font-extrabold tabular text-[var(--ink)]">{item.quantity}</span>
                     <button
                       type="button"
-                      className="tap-44 grid h-10 w-10 cursor-pointer place-items-center rounded-full bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
+                      className="tap-44 grid h-10 w-10 cursor-pointer place-items-center rounded-lg bg-[var(--bg)] text-[var(--ink)] hover:bg-[var(--brand-light)]"
                       onClick={() => cart.updateQuantity(item.variantId, item.quantity - 1)}
                       aria-label={item.quantity > 1 ? "Decrease quantity" : "Remove item"}
                     >
@@ -839,7 +839,7 @@ export function GuestCheckout({ turnstileSiteKey, insideDhakaPaisa, outsideDhaka
       {(() => {
         const wa = buildWhatsAppOrderUrl({ items: cart.items.map((i) => ({ title: i.title, quantity: i.quantity, variantLabel: i.variantLabel, unitPricePaisa: i.unitPricePaisa })), subtotalPaisa: cart.subtotalPaisa, waNumber: waNumber ?? '' });
         return wa ? (
-          <a href={wa} target="_blank" rel="noopener noreferrer" lang="en" className="press tap-44 flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">
+          <a href={wa} target="_blank" rel="noopener noreferrer" lang="en" className="press tap-44 flex h-12 items-center justify-center gap-2 rounded-lg bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] no-underline hover:bg-[var(--brand-light)]">
             Send this order on WhatsApp
           </a>
         ) : null;

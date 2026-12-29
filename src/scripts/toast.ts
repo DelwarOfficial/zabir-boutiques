@@ -15,7 +15,7 @@ const TOAST_CLASS =
   'toast pop pointer-events-auto flex items-start gap-3 bg-[var(--surface)] p-4 text-[13px] font-semibold leading-normal text-[var(--ink)] shadow-lg';
 
 const DISMISS_CLASS =
-  'tap-44 -mr-1.5 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-[var(--surface-soft)] focus-visible:ring-2 focus-visible:ring-[var(--brand)]';
+  'tap-44 -mr-1.5 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg hover:bg-[var(--surface-soft)] focus-visible:ring-2 focus-visible:ring-[var(--brand)]';
 
 window.showToast = function showToast(message: string, variant: 'success' | 'error' | 'info' = 'success', duration = 3000) {
   const container = document.getElementById('toast-container');

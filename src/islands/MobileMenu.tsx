@@ -106,7 +106,7 @@ export function MobileMenu({ categories }: Props) {
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="tap-44 -mr-2 cursor-pointer rounded-full p-2 text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
+            className="tap-44 -mr-2 cursor-pointer rounded-lg p-2 text-[var(--muted)] transition hover:bg-[var(--surface-soft)] hover:text-[var(--ink)]"
             aria-label="Close menu"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
