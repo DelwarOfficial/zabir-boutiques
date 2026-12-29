@@ -177,8 +177,6 @@ flowchart TD
   SLOT --> CI2["components/product/CollectionIntro.astro"]
   SLOT --> SZG["components/product/SizeGuide.astro"]
   SLOT --> PE["components/blog/PostEntry.astro"]
-
-  UNUSED["In src/islands but hydrated by no file:<br/>BottomNav.tsx, ThemeToggle.tsx,<br/>PwaInstallHint.tsx, BuyNowButton.tsx"]
 ```
 
 ## 7. Request lifecycle: placing an order (`src/pages/api/checkout.ts`)
@@ -415,17 +413,27 @@ field and choice classes, `RootLayout.astro` (a `scroll-padding-bottom` equal to
 text and border pair from the real tokens in both themes, and
 `tests/storefront-accessibility.test.ts` holds the component rules.
 
-Found and not changed, in order of weight:
+Found in the same review and fixed in the commits that followed:
 
-- Four islands are hydrated by no page: `islands/BottomNav.tsx`, `ThemeToggle.tsx`,
-  `PwaInstallHint.tsx`, `BuyNowButton.tsx`, and the `variant="sticky"` branch of
-  `AddToCartButton.tsx`. They were brought under the same colour rules but could be deleted.
-- Prerendered pages carry a canonical that ends in a slash, while the sitemap lists the same
-  URLs without one. True of every prerendered route, and older than this work.
-- At 768px the header's search placeholder is clipped ("Search collect").
-- The checkout's Place order button is disabled until the form is valid, so there is no error
-  state to announce. A reasonable choice, but a shopper is not told what is missing.
-- Toast colours were not measured.
+- Four islands were hydrated by no page: `islands/BottomNav.tsx`, `ThemeToggle.tsx`,
+  `PwaInstallHint.tsx` and `BuyNowButton.tsx`, and the `variant="sticky"` branch of
+  `AddToCartButton.tsx`. They are deleted, and `tests/storefront-islands.test.ts` now fails
+  for any island that nothing reaches.
+- Prerendered pages carried a canonical ending in a slash, while every link and both
+  sitemaps wrote the address without one. `src/lib/canonical-url.ts` writes the one
+  address, and a test holds the layout and the sitemaps to it.
+- From 768px to 1399px the header left the search field 51px of room. The tagline and the
+  "Call us" words now step aside over that range and return from 1400px, and the placeholder
+  says "Search products". Measured at eleven widths.
+- The checkout's Place order button was disabled until the form was valid, so a shopper was
+  not told what was missing. It is offered from the start; pressed on an empty form it shows
+  one list of what is missing, which takes focus and links to each field.
+- The toast used the framework's `dark:` palette, 12px text and a close button with no focus
+  ring, and put the message in as markup. It now takes the shop's tokens and smallest size,
+  the close button shows a ring, and the message goes in as text. Measured in both themes.
+
+Not changed: both `/blog/<slug>` and `/blog/<slug>/` still answer 200. The canonical names
+one of them; a redirect would be a routing change and was not asked for.
 
 One lesson for whoever measures next: the site scrolls smoothly, so a focus reading taken right
 after a Tab press shows the element mid-flight. The first pass reported focus hidden on the new
@@ -437,5 +445,5 @@ build too; waiting for the scroll to settle was what made the number true.
 - Graph 7 shows the main path of `POST /api/checkout`. Rollback branches (`releaseClaim`, `releaseCouponUsageAtomic`, `releaseReservedVariants`) and lines 168 to 275 (price snapshots, delivery, address parsing) are summarised as "read prices from D1".
 - The staff panel (26 page groups, 58 API routes, `StaffLayout.astro`, 22 components, 7 islands) is drawn as one cluster; its internals are not graphed.
 - `src/lib/integrations/` (80 files), `src/lib/contracts/` (11) and `src/lib/maintenance/` (10) are named but not expanded.
-- Islands with no hydration site (`BottomNav.tsx`, `ThemeToggle.tsx`, `PwaInstallHint.tsx`, `BuyNowButton.tsx`) may be unused; this was not confirmed.
+- Islands are reached: every file under `src/islands` is hydrated by a page or a component, or imported by another island (`tests/storefront-islands.test.ts`).
 - `~/.claude/skills` holds 445 folders; the ECC skills drawn are the ones this project used. The rest are not enumerated.
