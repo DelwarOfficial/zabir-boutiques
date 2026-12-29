@@ -76,3 +76,6 @@ worker-configuration.d.ts
 !.dev.vars.example
 !.env.example
 .cloudflare/
+
+# design-taste-frontend inspector working files
+.taste-skill/

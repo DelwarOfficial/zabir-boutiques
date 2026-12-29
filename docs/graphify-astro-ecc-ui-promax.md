@@ -699,6 +699,31 @@ Verified locally on 29 December 2026:
 - Full suite: 193 files / 1,379 tests passed. Typecheck and production build
   (`build:skip-snapshots`) passed.
 
+## 19. Staff login redesign
+
+`/staff/login` rebuilt in the storefront's language: tokens imported from
+`global.css` + `tokens.css` (ivory ground, ink text, deep-gold accents,
+bright-gold action with black text, Playfair Display heading, Manrope
+everywhere else, 8px control radius) instead of the page's former
+white/system-ui overrides. Composition: a two-panel shell — brand panel
+(monogram + wordmark + "Staff portal · Wari, Dhaka") beside the sign-in
+card — collapsing on phones to a compact brand header over the card with
+16px gutters. Behaviour unchanged byte-for-byte: Turnstile explicit render
+(`action: 'staff-login'`), the two-step TOTP flow, idempotency of every
+element id/class the scripts bind to, theme pre-apply, and the CSP nonce.
+Accessibility: real `h1`, labels bound with `for`/`id`, 16px input text (no
+iOS zoom), `aria-live` error regions, visible focus rings, `aria-label`s on
+the six digit boxes, `noindex`.
+
+Measured (Edge headless DOM harness, temporary script, removed): at 1440
+the card is centered with equal 288px margins beside a 440px brand panel;
+at 492 the card keeps equal 46px gutters; inspector `--app`: 0 FAIL at
+1440/768/390. Three WARNs, each defended: the cream ground is the brand
+token (not a default), the "unused canvas" is the deliberate two-panel
+composition, and the 101px "blank band" is the reserved Turnstile widget
+slot that fills in production. The full login test files (10 tests) and
+`astro check` pass.
+
 ## Assumptions and omissions
 
 - Import counts come from static `import` and dynamic `import()` statements in `src/`; re-exports through `src/db/schema/index.ts` are not followed.
