@@ -217,6 +217,7 @@ export async function handleOrderEmailBatch(
         .all<{ product_name: string; variant_label: string; quantity: number; total_price_paisa: number }>();
 
       const orderLike = {
+        id: order.id,
         order_number: order.order_number,
         name: order.name,
         phone: order.phone,

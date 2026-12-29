@@ -12,6 +12,8 @@
 import { getEmailProvider } from './integrations/email';
 
 type OrderLike = {
+  // orders.id. email_log.order_id refers to it, so the order number cannot stand in.
+  id?: string;
   order_number: string;
   name: string;
   phone: string;
@@ -106,7 +108,7 @@ export async function sendTransactionalEmail(
         `INSERT INTO email_log (id, order_id, email_type, recipient, status, sent_at, error_message, created_at, provider)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)`,
       )
-      .bind(messageId, order.order_number, type, to, result.status, result.status === 'sent' ? now : null, result.error_code ?? null, now, result.provider)
+      .bind(messageId, order.id ?? null, type, to, result.status, result.status === 'sent' ? now : null, result.error_code ?? null, now, result.provider)
       .run();
     return { ok: result.accepted, id: result.provider_message_id, error: result.error_code };
   } catch (err) {
@@ -116,7 +118,7 @@ export async function sendTransactionalEmail(
         `INSERT INTO email_log (id, order_id, email_type, recipient, status, sent_at, error_message, created_at, provider)
          VALUES (?1, ?2, ?3, ?4, 'failed', NULL, ?5, ?6, NULL)`,
       )
-      .bind(messageId, order.order_number, type, to, error, now)
+      .bind(messageId, order.id ?? null, type, to, error, now)
       .run();
     return { ok: false, error };
   }
