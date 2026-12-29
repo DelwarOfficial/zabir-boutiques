@@ -1,33 +1,52 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-@theme default {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: Georgia, "Times New Roman", serif;
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-variable.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
 
-  /* Brand — Black/Gold/White theme (deep gold, AA on white) */
-  --color-brand: #8a5a12;
-  --color-brand-strong: #7c4a12;
-  --color-brand-light: #faf3e3;
-  --color-accent: #8a5a12; /* alias for legacy admin pages */
-  --color-text: #171717; /* alias */
+@font-face {
+  font-family: "Playfair Display";
+  src: url("/fonts/playfair-display-variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme default {
+  --font-sans: "Manrope", "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  /* Brand — black, gold and white. The deep gold is for light-theme text;
+     the bright gold is a fill with black text, never small light text. */
+  --color-brand: #765019;
+  --color-brand-strong: #5f4214;
+  --color-brand-light: #f3ead3;
+  --color-primary: #D4AF37;
+  --color-primary-hover: #E9D49A;
+  --color-accent: #765019; /* alias for legacy admin pages */
+  --color-text: #141414; /* alias */
 
   /* Semantic design tokens (light) — now usable as Tailwind classes: bg-surface, text-ink, border-line, etc. */
-  --color-bg: #ffffff;
-  --color-bg-subtle: #f7f7f7;
+  --color-bg: #FAF8F3;
+  --color-bg-subtle: #F0ECE4;
   --color-surface: #ffffff;
-  --color-surface-soft: #f4f4f5;
+  --color-surface-soft: #F0ECE4;
   --color-surface-raised: #ffffff;
-  --color-ink: #171717;
-  --color-ink-secondary: #404040;
-  --color-muted: #737373;
-  --color-muted-soft: #a3a3a3;
-  --color-line: #e5e5e5;
-  --color-line-soft: #f0f0f0;
+  --color-ink: #141414;
+  --color-ink-secondary: #3f3f3f;
+  --color-muted: #595959;
+  --color-muted-soft: #85806f;
+  --color-line: #d9d2c5;
+  --color-line-soft: #e7e0d2;
   /* Semantic text tokens: darkened so small text on the token's own 10%
-     tint passes WCAG AA (4.5:1) — e.g. #16a34a on its tint was only 2.96:1. */
-  --color-danger: #b91c1c;
-  --color-success: #166534;
+     tint passes WCAG AA (4.5:1) on the ivory ground. */
+  --color-danger: #a52424;
+  --color-success: #276449;
   --color-warning: #92400e;
   --color-overlay: rgba(0, 0, 0, 0.4);
 
@@ -61,26 +80,29 @@
 
 /* ─── Semantic Design Tokens (Light) ─── */
 :root {
-  --bg: #ffffff;
-  --bg-subtle: #f7f7f7;
+  --bg: #FAF8F3;
+  --bg-subtle: #F0ECE4;
   --surface: #ffffff;
-  --surface-soft: #f4f4f5;
+  --surface-soft: #F0ECE4;
   --surface-raised: #ffffff;
-  --ink: #171717;
-  --ink-secondary: #404040;
-  --muted: #6e6e6e;
-  --muted-soft: #a3a3a3;
-  --brand: #8a5a12;
-  --brand-strong: #7c4a12;
-  --brand-light: #faf3e3;
-  --brand-glow: rgba(138, 90, 18, 0.08);
-  --line: #e5e5e5;
-  --line-soft: #f0f0f0;
+  --ink: #141414;
+  --ink-secondary: #3f3f3f;
+  --muted: #595959;
+  --muted-soft: #85806f;
+  --brand: #765019;
+  --brand-strong: #5f4214;
+  --brand-light: #f3ead3;
+  --brand-glow: rgba(118, 80, 25, 0.12);
+  --primary: #D4AF37;
+  --primary-text: #050505;
+  --primary-hover: #E9D49A;
+  --line: #d9d2c5;
+  --line-soft: #e7e0d2;
   /* The boundary of a field or an unpicked choice: at least 3:1 on every surface. */
-  --line-strong: #8a8a8a;
+  --line-strong: #8a8375;
   /* Status colours double as text, so each clears 4.5:1 on the surfaces it sits on. */
-  --danger: #b91c1c;
-  --success: #166534;
+  --danger: #a52424;
+  --success: #276449;
   --overlay: rgba(0, 0, 0, 0.4);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.07);
@@ -90,26 +112,29 @@
 
 /* ─── Semantic Design Tokens (Dark) ─── */
 [data-theme="dark"] {
-  --bg: #171717;
-  --bg-subtle: #1f1f1f;
-  --surface: #262626;
-  --surface-soft: #2e2e2e;
-  --surface-raised: #333333;
-  --ink: #f5f5f5;
-  --ink-secondary: #d4d4d4;
-  --muted: #a3a3a3;
-  --muted-soft: #737373;
-  --brand: #d9b26a;
-  --brand-strong: #e3c07f;
-  --brand-light: rgba(217, 178, 106, 0.12);
-  --accent: #d9b26a;
-  --text: #f5f5f5;
-  --brand-glow: rgba(217, 178, 106, 0.1);
-  --line: #3a3a3a;
-  --line-soft: #2c2c2c;
-  --line-strong: #7a7a7a;
-  --danger: #f87171;
-  --success: #22c55e;
+  --bg: #050505;
+  --bg-subtle: #141414;
+  --surface: #141414;
+  --surface-soft: #202020;
+  --surface-raised: #262626;
+  --ink: #ffffff;
+  --ink-secondary: #d8d8d8;
+  --muted: #bebebe;
+  --muted-soft: #9a9a9a;
+  --brand: #E9D49A;
+  --brand-strong: #f3e5b8;
+  --brand-light: rgba(233, 212, 154, 0.12);
+  --accent: #E9D49A;
+  --text: #ffffff;
+  --primary: #D4AF37;
+  --primary-text: #050505;
+  --primary-hover: #E9D49A;
+  --brand-glow: rgba(233, 212, 154, 0.14);
+  --line: #393939;
+  --line-soft: #2a2a2a;
+  --line-strong: #8a8a8a;
+  --danger: #ff9b9b;
+  --success: #8bd4aa;
   --overlay: rgba(0, 0, 0, 0.6);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
   --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.3);
@@ -117,25 +142,25 @@
   color-scheme: dark;
 
   /* Also register dark tokens in theme for class usage */
-  --color-bg: #171717;
-  --color-bg-subtle: #1f1f1f;
-  --color-surface: #262626;
-  --color-surface-soft: #2e2e2e;
-  --color-surface-raised: #333333;
-  --color-ink: #f5f5f5;
-  --color-ink-secondary: #d4d4d4;
-  --color-muted: #a3a3a3;
-  --color-muted-soft: #737373;
-  --color-line: #3a3a3a;
-  --color-line-soft: #2c2c2c;
-  --color-brand: #d9b26a;
-  --color-brand-strong: #e3c07f;
-  --color-brand-light: rgba(217, 178, 106, 0.12);
-  --color-accent: #d9b26a;
+  --color-bg: #050505;
+  --color-bg-subtle: #141414;
+  --color-surface: #141414;
+  --color-surface-soft: #202020;
+  --color-surface-raised: #262626;
+  --color-ink: #ffffff;
+  --color-ink-secondary: #d8d8d8;
+  --color-muted: #bebebe;
+  --color-muted-soft: #9a9a9a;
+  --color-line: #393939;
+  --color-line-soft: #2a2a2a;
+  --color-brand: #E9D49A;
+  --color-brand-strong: #f3e5b8;
+  --color-brand-light: rgba(233, 212, 154, 0.12);
+  --color-accent: #E9D49A;
   /* Dark-mode counterparts: lightened so small text on a 10% tint over the
-     dark surface still passes 4.5:1 (#ef4444/#ea580c on tint were ~3.8-3.9:1). */
-  --color-danger: #f87171;
-  --color-success: #22c55e;
+     dark surface still passes 4.5:1 on the signature-black ground. */
+  --color-danger: #ff9b9b;
+  --color-success: #8bd4aa;
   --color-warning: #fbbf24;
   --color-overlay: rgba(0, 0, 0, 0.6);
 }
@@ -168,7 +193,11 @@ h1, h2, h3, h4, h5, h6 { text-wrap: balance; }
 p, li { text-wrap: pretty; }
 
 .font-heading {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+
+[lang="bn"] {
+  font-family: "Noto Sans Bengali", "Manrope", sans-serif;
 }
 
 button, input, textarea, select {
@@ -287,7 +316,7 @@ img {
 
 .shell-card {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   transition: box-shadow 0.3s ease, background-color 0.2s ease;
@@ -299,8 +328,8 @@ img {
 .control {
   min-height: 48px;
   width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
   background: var(--surface);
   color: var(--ink);
   padding: 0 0.875rem;
