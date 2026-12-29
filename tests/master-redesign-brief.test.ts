@@ -64,6 +64,12 @@ describe('master redesign brief: tokens, type and geometry', () => {
     expect(logo).toContain('viewBox="266 162 453 302"');
     expect(logo).not.toContain('viewBox="266 162 453 617"');
     expect(read('src/components/shell/Header.astro')).toContain('BrandLogo class="hidden h-10 w-auto shrink-0 sm:block"');
+    // Light theme: the whole monogram, ornament included, is black. Dark keeps gold.
+    // The style must be global: a scoped [data-theme] ancestor never matches <html>.
+    expect(logo).toContain('<style is:global>');
+    expect(logo).toContain('.zb-accent { fill: var(--zb-accent, var(--ink)); }');
+    expect(logo).toContain('[data-theme="dark"] .zb-accent { fill: var(--zb-accent, var(--brand-storefront)); }');
+    expect(read('src/components/shell/Footer.astro')).toContain('[--zb-accent:#E9D49A]');
   });
 
   it('uses an optimized dark social logo instead of the deleted glowing JPG', () => {
