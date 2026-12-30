@@ -29,6 +29,9 @@ function escapeHtml(value: string): string {
 
 export async function GET(context: APIContext): Promise<Response> {
   const env = getEnv(context);
+  // Per-request CSP nonce (set by middleware) for this document's
+  // <style nonce="${cspNonce}">/<script> — generated HTML can't be hash-listed.
+  const cspNonce = (context.locals as { cspNonce?: string }).cspNonce ?? '';
 
   let user;
   try {
@@ -98,7 +101,11 @@ export async function GET(context: APIContext): Promise<Response> {
       // contents so the labels stack inside this single print document.
       const rendered = renderLabel(provider, labelData, false).html;
       const body = rendered.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-      return `<div class="label">${body ? body[1] : rendered}</div>`;
+      // The single-label document carries its own auto-print script; the
+      // batch page prints once via its own nonce script, so strip any
+      // script tags out of the extracted body.
+      const inner = (body ? body[1] : rendered).replace(/<script[\s\S]*?<\/script>/gi, '');
+      return `<div class="label">${inner}</div>`;
     }
 
     let paymentLabel = 'COD';
@@ -130,7 +137,7 @@ export async function GET(context: APIContext): Promise<Response> {
 <head>
 <meta charset="utf-8"/>
 <title>Labels (${ordered.length})</title>
-<style>
+<style nonce="${cspNonce}">
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
@@ -155,8 +162,9 @@ export async function GET(context: APIContext): Promise<Response> {
   @media screen { body { background: #eee; } .label { background: #fff; margin: 4mm auto; } }
 </style>
 </head>
-<body onload="window.print()">
+<body>
 ${sections.join('\n')}
+<script nonce="${cspNonce}">window.addEventListener('load', function () { window.print(); });</script>
 </body>
 </html>`;
 

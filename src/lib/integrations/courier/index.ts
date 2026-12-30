@@ -6,7 +6,7 @@ import { renderPathaoLabel } from './pathao.ts';
 import { renderSteadfastLabel } from './steadfast.ts';
 import { renderRedxLabel } from './redx.ts';
 
-const renderers: Record<CourierProvider, (data: LabelData, thermal: boolean) => LabelResult> = {
+const renderers: Record<CourierProvider, (data: LabelData, thermal: boolean, nonce?: string) => LabelResult> = {
   pathao: renderPathaoLabel,
   steadfast: renderSteadfastLabel,
   redx: renderRedxLabel,
@@ -31,8 +31,8 @@ export function createCourierClient(
   }
 }
 
-export function renderLabel(provider: CourierProvider, data: LabelData, thermal = false): LabelResult {
-  return renderers[provider](data, thermal);
+export function renderLabel(provider: CourierProvider, data: LabelData, thermal = false, nonce = ''): LabelResult {
+  return renderers[provider](data, thermal, nonce);
 }
 
 export function validateProvider(provider: string): CourierProvider | null {

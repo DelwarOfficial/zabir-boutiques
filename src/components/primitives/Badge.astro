@@ -5,15 +5,16 @@ interface Props {
   variant?: BadgeVariant;
   class?: string;
   dismissible?: boolean;
-  onclose?: string; // Inline script/action string for onclick, e.g. "this.parentElement.remove()"
 }
 
 const {
   variant = 'neutral',
   class: className = '',
   dismissible = false,
-  onclose = 'this.parentElement.remove()'
 } = Astro.props;
+
+// N-15: hoisted nonce for the dismiss delegation script below.
+const cspNonce = Astro.locals.cspNonce;
 
 const styles: Record<BadgeVariant, string> = {
   primary: 'bg-[var(--brand-storefront-light)] text-[var(--brand-storefront-hover)] border-transparent',
@@ -32,7 +33,7 @@ const base = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibo
   {dismissible && (
     <button
       type="button"
-      onclick={onclose}
+      data-badge-dismiss
       class="tap-44 -mr-1 ml-0.5 inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-lg hover:bg-black/10 hover:text-current focus-visible:outline-none"
       aria-label="Remove filter/badge"
     >
@@ -40,3 +41,17 @@ const base = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibo
     </button>
   )}
 </span>
+{dismissible && (
+  <script is:inline nonce={cspNonce}>
+    // Delegated dismiss: inline onclick attributes are CSP-blocked
+    // (script-src has no 'unsafe-hashes'), so one guarded listener
+    // handles every dismissible badge on the page.
+    if (!window.__zbBadgeDismissBound) {
+      window.__zbBadgeDismissBound = true;
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-badge-dismiss]');
+        if (btn) btn.parentElement?.remove();
+      });
+    }
+  </script>
+)}

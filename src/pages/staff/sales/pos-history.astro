@@ -8,6 +8,8 @@ import { isInvoicesSchemaMissingError, listPosInvoiceHistory } from '../../../li
 const user = await getCurrentStaffUser(Astro);
 if (!user) return Astro.redirect('/staff/login');
 if (!can(user.role, 'orders.view')) return new Response('Forbidden', { status: 403 });
+// N-15: hoisted nonce for the is:inline behaviour script below.
+const cspNonce = Astro.locals.cspNonce;
 
 const env = getEnv(Astro);
 const days = Number(Astro.url.searchParams.get('days') ?? '7');
@@ -31,8 +33,8 @@ const totalRevenue = rows.filter(r => r.status === 'paid').reduce((s, r) => s + 
   <PageHeader title="POS Invoices" subtitle={`Last ${safeDays} days · ${rows.length} invoice${rows.length === 1 ? '' : 's'}`}>
     <form method="get" class="flex items-center gap-2 text-xs">
       <label for="days" class="text-muted">Range:</label>
-      <select id="days" name="days" onchange="this.form.submit()"
-        class="px-2 py-1 border border-line rounded bg-bg text-ink">
+      <select id="days" name="days"
+        class="min-h-10 px-2 py-1 border border-line rounded bg-bg text-ink">
         <option value="1" selected={safeDays === 1}>Today</option>
         <option value="7" selected={safeDays === 7}>7 days</option>
         <option value="30" selected={safeDays === 30}>30 days</option>
@@ -102,4 +104,12 @@ const totalRevenue = rows.filter(r => r.status === 'paid').reduce((s, r) => s + 
       </table>
     </div>
   )}
+
+  <script is:inline nonce={cspNonce}>
+    // Inline event-handler attributes (onchange=) are CSP-blocked on staff
+    // pages (script-src has no 'unsafe-hashes'); bind instead.
+    document.getElementById('days')?.addEventListener('change', (e) => {
+      e.target.form?.submit();
+    });
+  </script>
 </StaffLayout>

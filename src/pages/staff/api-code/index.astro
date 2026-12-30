@@ -15,7 +15,7 @@ const cspNonce = Astro.locals.cspNonce;
 
   <div class="apicode-head">
     <h1>API Keys</h1>
-    {canMintKeys && <button id="createKeyBtn" class="apicode-btn apicode-btn-primary" onclick="showCreateForm()">+ New Key</button>}
+    {canMintKeys && <button id="createKeyBtn" class="apicode-btn apicode-btn-primary">+ New Key</button>}
   </div>
 
   <div id="createForm" class="apicode-form">
@@ -29,8 +29,8 @@ const cspNonce = Astro.locals.cspNonce;
       <div id="scopeList" class="apicode-scopes"></div>
     </div>
     <div class="apicode-actions">
-      <button class="apicode-btn apicode-btn-primary" onclick="createKey()">Create</button>
-      <button class="apicode-btn apicode-btn-ghost" onclick="hideCreateForm()">Cancel</button>
+      <button id="createKeySubmitBtn" class="apicode-btn apicode-btn-primary">Create</button>
+      <button id="createKeyCancelBtn" class="apicode-btn apicode-btn-ghost">Cancel</button>
     </div>
   </div>
 
@@ -91,7 +91,7 @@ async function loadKeys() {
       <td data-label="Status"><span class="apicode-badge ${k.is_revoked ? 'apicode-badge-revoked' : 'apicode-badge-active'}">${k.is_revoked ? 'Revoked' : 'Active'}</span></td>
       <td class="apicode-muted" data-label="Last used">${k.last_used_at ? k.last_used_at.split(' ')[0] : '—'}</td>
       <td class="apicode-muted" data-label="Created">${k.created_at ? k.created_at.split(' ')[0] : '—'}</td>
-      <td data-label="Actions">${k.is_revoked ? '' : `<button class="apicode-revoke" onclick="revokeKey('${k.id}')">Revoke</button>`}</td>
+      <td data-label="Actions">${k.is_revoked ? '' : `<button class="apicode-revoke" data-revoke-id="${k.id}">Revoke</button>`}</td>
     </tr>`).join('');
   } catch { /* tbody stays as-is */ }
 }
@@ -143,5 +143,14 @@ document.getElementById('scopeList').innerHTML = ALLOWED_SCOPES.map(scope => `
     <span>${esc(scope)}</span>
   </label>
 `).join('');
+// Inline event-handler attributes (onclick=) are blocked by the staff CSP
+// (script-src has no 'unsafe-hashes'), so all clicks bind here instead.
+document.getElementById('createKeyBtn')?.addEventListener('click', showCreateForm);
+document.getElementById('createKeySubmitBtn')?.addEventListener('click', createKey);
+document.getElementById('createKeyCancelBtn')?.addEventListener('click', hideCreateForm);
+document.getElementById('keysTableBody')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-revoke-id]');
+  if (btn) revokeKey(btn.dataset.revokeId);
+});
 loadKeys();
 </script>

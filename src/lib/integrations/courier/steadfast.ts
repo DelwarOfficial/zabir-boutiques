@@ -1,7 +1,7 @@
 import type { LabelData, LabelResult } from './types';
 import { escapeHtml, qrSvg, paymentLabel } from './shared';
 
-export function renderSteadfastLabel(data: LabelData, thermal: boolean): LabelResult {
+export function renderSteadfastLabel(data: LabelData, thermal: boolean, nonce = ''): LabelResult {
   const w = thermal ? '101.6mm' : '210mm';
   const h = thermal ? '152.4mm' : '99mm';
   const totalTaka = `৳${Math.floor(data.totalPaisa / 100)}`;
@@ -9,7 +9,7 @@ export function renderSteadfastLabel(data: LabelData, thermal: boolean): LabelRe
 
   const html = `<!DOCTYPE html>
 <html><head><meta charset="utf-8"/><title>Steadfast - ${escapeHtml(data.orderNumber)}</title>
-<style>
+<style nonce="${nonce}">
   @page { size: ${w} ${h}; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Courier New', monospace; }
@@ -57,7 +57,7 @@ export function renderSteadfastLabel(data: LabelData, thermal: boolean): LabelRe
     <span>${escapeHtml(data.orderNumber)}</span>
   </div>
 </div>
-<script>window.print();</script>
+<script nonce="${nonce}">window.print();</script>
 </body></html>`;
 
   return { html, filename: `steadfast-${data.orderNumber}.html` };

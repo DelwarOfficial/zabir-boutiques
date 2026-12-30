@@ -45,6 +45,9 @@ function methodLabel(m: string): string {
 
 export async function GET(context: APIContext): Promise<Response> {
   const env = getEnv(context);
+  // Per-request CSP nonce (set by middleware) for this document's
+  // <style>/<script> — generated HTML can't be hash-listed.
+  const cspNonce = (context.locals as { cspNonce?: string }).cspNonce ?? '';
   const id = context.params.id;
   if (!id) return Response.json({ ok: false, code: "MISSING_ID" }, { status: 400 });
 
@@ -130,7 +133,7 @@ export async function GET(context: APIContext): Promise<Response> {
 <head>
 <meta charset="utf-8"/>
 <title>Receipt ${escapeHtml(invoice.receipt_no)}</title>
-<style>
+<style nonce="${cspNonce}">
   @page { size: 80mm auto; margin: 4mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -206,10 +209,12 @@ export async function GET(context: APIContext): Promise<Response> {
   <div class="center meta" style="margin-top:6px;">Thank you for shopping with us.</div>
   <div class="center meta">Keep this receipt for any return or exchange.</div>
   <div class="actions">
-    <button onclick="window.print()">Print</button>
-    <button onclick="window.close()">Close</button>
+    <button id="print-btn" type="button">Print</button>
+    <button id="close-btn" type="button">Close</button>
   </div>
-  <script>
+  <script nonce="${cspNonce}">
+    document.getElementById('print-btn')?.addEventListener('click', function () { window.print(); });
+    document.getElementById('close-btn')?.addEventListener('click', function () { window.close(); });
     // Auto-print once the page is fully loaded. The cashier can
     // re-trigger via the "Print" button if the first attempt is
     // cancelled (printer out of paper, dialog dismissed, etc.).

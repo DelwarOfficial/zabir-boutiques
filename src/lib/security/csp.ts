@@ -5,9 +5,14 @@
 // style={} sites were converted to Tailwind classes (compiled into the
 // bundled external stylesheet, already covered by style-src 'self') — none
 // of them ever needed a hash to begin with.
-function buildStyleSrc(localDev: boolean, styleHashes: string[]): string {
+function buildStyleSrc(localDev: boolean, styleHashes: string[], nonce?: string): string {
   if (localDev) return "style-src 'self' 'unsafe-inline'";
-  return ["style-src 'self'", "'unsafe-hashes'", ...styleHashes].join(' ');
+  // Nonce (when the response has one) lets server-generated HTML such as
+  // print labels/receipts carry a working <style> block; hashes still
+  // cover static inline styles, and 'unsafe-hashes' style attributes.
+  const parts = ["style-src 'self'", "'unsafe-hashes'", ...styleHashes];
+  if (nonce) parts.splice(1, 0, `'nonce-${nonce}'`);
+  return parts.join(' ');
 }
 
 export function generatePublicCSP(nonce: string, localDev: boolean, scriptHashes: string[], styleHashes: string[] = []): string {
@@ -18,7 +23,7 @@ export function generatePublicCSP(nonce: string, localDev: boolean, scriptHashes
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
-    buildStyleSrc(localDev, styleHashes),
+    buildStyleSrc(localDev, styleHashes, nonce),
     "img-src 'self' https://cdn.zabirboutiques.com https://*.r2.dev data: blob:",
     "connect-src 'self' https://api.uddoktapay.com https://uddoktapay.com https://securepay.sslcommerz.com https://api.fraudbd.com https://api.resend.com https://api.deepseek.com https://*.imagify.com https://api.pathao.com https://portal.packzy.com https://api.redx.com.bd https://*.r2.cloudflarestorage.com https://static.cloudflareinsights.com",
     "frame-src 'self' https://challenges.cloudflare.com https://securepay.sslcommerz.com https://uddoktapay.com",
@@ -75,7 +80,7 @@ export function generateStaffCSP(nonce: string, localDev: boolean, scriptHashes:
   const directives = [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
-    buildStyleSrc(localDev, styleHashes),
+    buildStyleSrc(localDev, styleHashes, nonce),
     "img-src 'self' https://cdn.zabirboutiques.com https://*.r2.dev data: blob:",
     "connect-src 'self'",
     `frame-src 'self' https://challenges.cloudflare.com`,

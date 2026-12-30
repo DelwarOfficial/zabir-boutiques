@@ -19,6 +19,9 @@ import type { LabelData } from '../../../../../lib/integrations/courier/types';
 
 export async function GET(context: APIContext): Promise<Response> {
   const env = getEnv(context);
+  // Per-request CSP nonce (set by middleware) for this document's
+  // <style>/<script> — generated HTML can't be hash-listed.
+  const cspNonce = (context.locals as { cspNonce?: string }).cspNonce ?? '';
   const orderId = context.params.id;
   if (!orderId) return Response.json({ error: 'Missing order ID' }, { status: 400 });
 
@@ -65,7 +68,7 @@ export async function GET(context: APIContext): Promise<Response> {
   };
 
   if (provider) {
-    const result = renderLabel(provider, labelData, thermal);
+    const result = renderLabel(provider, labelData, thermal, cspNonce);
     return new Response(result.html, {
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
@@ -90,7 +93,7 @@ export async function GET(context: APIContext): Promise<Response> {
 <head>
 <meta charset="utf-8"/>
 <title>Label - ${escapeHtml(order.order_number)}</title>
-<style>
+<style nonce="${cspNonce}">
   @page { size: ${w} ${h}; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: system-ui, -apple-system, sans-serif; }
@@ -129,7 +132,7 @@ export async function GET(context: APIContext): Promise<Response> {
   </div>
   <div class="footer">Zabir Boutiques — Wari, Dhaka — +880 1968-551989</div>
 </div>
-<script>window.print();</script>
+<script nonce="${cspNonce}">window.print();</script>
 </body>
 </html>`;
 

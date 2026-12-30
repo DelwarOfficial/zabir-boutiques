@@ -110,7 +110,9 @@ describe('N-13 phase 2 cutover: style-src drops unsafe-inline in production, kee
   it('an empty style hash list still produces a well-formed style-src', () => {
     const csp = generatePublicCSP('nonce123', false, []);
     const styleSrc = csp.split('; ').find((directive) => directive.startsWith('style-src'));
-    expect(styleSrc).toBe("style-src 'self' 'unsafe-hashes'");
+    // Nonce included so server-generated print/label HTML can carry a
+    // working <style> block (see buildStyleSrc).
+    expect(styleSrc).toBe("style-src 'self' 'nonce-nonce123' 'unsafe-hashes'");
   });
 
   it('middleware.ts wires getCspStyleHashes() into both generatePublicCSP and generateStaffCSP calls', () => {
