@@ -96,7 +96,7 @@ const cspNonce = Astro.locals.cspNonce;
         </div>
 
         <button type="submit" id="submit-btn" disabled
-          class="mt-1 py-2.5 bg-brand text-white rounded-lg font-semibold text-sm border-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+          class="mt-1 py-2.5 bg-primary text-black rounded-lg font-semibold text-sm border-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
           Issue Receipt
         </button>
         <p id="form-msg" class="text-xs text-center m-0 hidden"></p>
@@ -130,7 +130,7 @@ const cspNonce = Astro.locals.cspNonce;
                   <td class="px-2 py-1.5 text-right">৳{Math.floor((v.price_paisa ?? 0) / 100)}</td>
                   <td class="px-2 py-1.5 text-center text-muted">{v.available}</td>
                   <td class="px-2 py-1.5 text-center">
-                    <button type="button" class="add-btn inline-flex min-h-10 items-center px-3 py-1.5 bg-brand text-white rounded text-xs border-0 cursor-pointer"
+                    <button type="button" class="add-btn inline-flex min-h-10 items-center px-3 py-1.5 bg-primary text-black rounded text-xs border-0 cursor-pointer"
                       data-variant-id={v.id}
                       data-name={v.product_name}
                       data-label={[v.size, v.color].filter(Boolean).join(' / ') || v.sku}

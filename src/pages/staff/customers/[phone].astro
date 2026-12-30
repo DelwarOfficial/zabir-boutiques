@@ -86,7 +86,7 @@ const cspNonce = Astro.locals.cspNonce;
         <h2 class="text-sm font-extrabold">Internal notes</h2>
         <form id="notes-form" class="mt-2 space-y-2" data-phone={phone}>
             <textarea name="notes" class="w-full rounded-md border border-[var(--line)] p-2 text-sm" rows="4" readonly={!canManage}>{customer.notes}</textarea>
-            {canManage && <button type="submit" class="tap-44 rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white cursor-pointer">Save notes</button>}
+            {canManage && <button type="submit" class="tap-44 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-black cursor-pointer">Save notes</button>}
             <p id="notes-status" class="hidden text-xs font-bold"></p>
           </form>
       </div>

@@ -86,7 +86,7 @@ const products = await env.DB.prepare(
       </div>
     </div>
     <div class="flex flex-wrap gap-2">
-      <button id="aiGenerateBtn" class="px-4 py-2 bg-brand text-white rounded-md text-sm font-semibold border-0 cursor-pointer disabled:opacity-50">Generate with AI</button>
+      <button id="aiGenerateBtn" class="px-4 py-2 bg-primary text-black rounded-md text-sm font-semibold border-0 cursor-pointer disabled:opacity-50">Generate with AI</button>
       <button id="aiCompareBtn" class="px-4 py-2 bg-surface-soft text-ink rounded-md text-sm font-semibold border border-line cursor-pointer disabled:opacity-50">Compare A/B (blind)</button>
     </div>
     <p class="text-xs text-muted mt-2 mb-0">Compare runs both AI providers on the same product and hides which is which until you pick. Costs two generations.</p>
@@ -160,7 +160,7 @@ function slotCard(label, slot) {
   return '<div class="border border-line rounded-lg p-4 bg-surface-soft">' +
     '<div class="flex items-center justify-between mb-2">' +
       '<strong class="text-sm">Option ' + label.toUpperCase() + '</strong>' +
-      '<button class="inline-flex min-h-10 items-center px-3 py-1 bg-brand text-white rounded-md text-xs font-semibold border-0 cursor-pointer" data-choice="' + label + '">Prefer this</button>' +
+      '<button class="inline-flex min-h-10 items-center px-3 py-1 bg-primary text-black rounded-md text-xs font-semibold border-0 cursor-pointer" data-choice="' + label + '">Prefer this</button>' +
     '</div>' +
     '<div class="text-sm whitespace-pre-wrap mb-3">' + esc(slot.content.description) + '</div>' +
     '<div class="text-xs text-muted">' +

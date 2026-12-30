@@ -568,6 +568,17 @@ img {
 /* Touch-friendly tap target (44px min) */
 .tap-44 { min-height: 44px; min-width: 44px; }
 
+/* Staff keyboard focus: one visible indicator for every button/link.
+   Unlayered on purpose — beats layered Tailwind focus utilities
+   (incl. focus:outline-none) so keyboard focus is never invisible.
+   --brand is theme-reactive (deep gold on light, pale gold on dark). */
+.staff-shell button:focus-visible,
+.staff-shell a:focus-visible,
+.staff-shell [role="button"]:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
 /* Sticky purchase bar on a phone (product page). Plain and opaque, like the
    rest of the chrome, and set apart by tone rather than a line. On that page
    it takes the place of the bottom navigation, so it sits flush at the bottom. */

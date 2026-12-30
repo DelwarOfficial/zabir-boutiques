@@ -312,7 +312,7 @@ export const SettingsTabs: React.FC<SettingsTabsProps> = ({ role }) => {
                 type="button"
                 onClick={handlePurgeCache}
                 disabled={saving === 'cache.purge'}
-                className="min-h-11 rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                className="min-h-11 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
               >
                 {saving === 'cache.purge' ? 'Purging...' : 'Purge CDN Edge Cache'}
               </button>

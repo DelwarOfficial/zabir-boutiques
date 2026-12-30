@@ -48,7 +48,7 @@ const ownerTypes = ['product', 'staff_upload', 'integration', 'client_private', 
         {ownerTypes.map(t => <option value={t} selected={t === typeFilter}>{t}</option>)}
       </select>
     </div>
-    <button type="submit" class="inline-flex min-h-10 items-center px-3 py-1.5 bg-brand text-white rounded-md text-xs font-semibold border-0 cursor-pointer">Filter</button>
+    <button type="submit" class="inline-flex min-h-10 items-center px-3 py-1.5 bg-primary text-black rounded-md text-xs font-semibold border-0 cursor-pointer">Filter</button>
     {typeFilter && <a href="/staff/media-admin" class="text-xs text-muted no-underline hover:underline">Clear</a>}
   </form>
 

@@ -107,7 +107,7 @@ const images = await env.DB.prepare(
         <textarea name="description" rows="4" class="w-full px-3 py-2 border border-line rounded-md text-sm bg-bg text-ink box-border">{product.description ?? ''}</textarea>
       </div>
       <div class="md:col-span-2 flex flex-wrap items-center gap-2">
-        <button type="submit" class="px-4 py-2 bg-brand text-white rounded-md text-sm font-semibold border-0 cursor-pointer">Save Changes</button>
+        <button type="submit" class="px-4 py-2 bg-primary text-black rounded-md text-sm font-semibold border-0 cursor-pointer">Save Changes</button>
         <button id="archiveProductBtn" type="button" class="px-4 py-2 bg-red-700 text-white rounded-md text-sm font-semibold border-0 cursor-pointer">Archive Product</button>
         <span id="productActionMsg" class="text-sm text-muted"></span>
       </div>

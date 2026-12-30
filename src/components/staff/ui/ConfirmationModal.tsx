@@ -38,7 +38,7 @@ export const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className="rounded-lg bg-danger px-4 py-2 text-sm font-bold text-white hover:opacity-90"
+            className="rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white hover:opacity-90"
           >
             {isLoading ? 'Processing...' : 'Confirm action'}
           </button>

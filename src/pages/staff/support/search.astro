@@ -30,7 +30,7 @@ if (q) {
   <form method="get" class="flex gap-2 mb-5">
     <input type="text" name="q" value={q} placeholder="Search by order#, name, or phone..."
       class="flex-1 px-3 py-2 border border-line rounded-md text-sm bg-bg text-ink box-border" />
-    <button type="submit" class="px-4 py-2 bg-brand text-white rounded-md text-sm font-semibold border-0 cursor-pointer">Search</button>
+    <button type="submit" class="px-4 py-2 bg-primary text-black rounded-md text-sm font-semibold border-0 cursor-pointer">Search</button>
   </form>
   {errors.length > 0 && <div class="bg-red-100 text-red-800 px-3 py-2 rounded-md text-sm mb-4">{errors.join(", ")}</div>}
   {q && <p class="text-sm text-muted mb-3">{results.length} result(s) for "{q}"</p>}

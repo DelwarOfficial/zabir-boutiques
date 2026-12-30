@@ -302,7 +302,7 @@ export function AuditLogViewer({ initialEntries, total: initialTotal, page: init
           />
         </div>
         <div className="flex gap-1">
-          <button type="submit" className="px-3 py-1.5 bg-brand text-white rounded-md text-xs font-semibold border-0 cursor-pointer hover:brightness-110">
+          <button type="submit" className="px-3 py-1.5 bg-primary text-black rounded-md text-xs font-semibold border-0 cursor-pointer hover:brightness-110">
             Filter
           </button>
           {(filterAction || filterEntityType || filterEntityId || filterDateFrom || filterDateTo) && (
