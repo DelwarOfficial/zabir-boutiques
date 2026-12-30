@@ -50,6 +50,7 @@ for (const path of PATHS) {
     const r = await fetchOnce(path);
     const m = metricsOf(r);
     const failures = [];
+    if (r.status !== 200) failures.push(`HTTP ${r.status}; expected 200`);
     if (m.size > CONFIG.maxHtmlBytes) failures.push(`html size ${m.size} > ${CONFIG.maxHtmlBytes}`);
     if (m.inlineScripts > CONFIG.maxInlineScripts) failures.push(`inline scripts ${m.inlineScripts} > ${CONFIG.maxInlineScripts}`);
     if (m.renderBlockingLinks > CONFIG.maxRenderBlockingLinks) failures.push(`render-blocking ${m.renderBlockingLinks} > ${CONFIG.maxRenderBlockingLinks}`);

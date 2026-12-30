@@ -46,6 +46,7 @@ const small = photos.slice(1, 3);
         width="480"
         height="600"
         loading="eager"
+        fetchpriority="high"
         decoding="async"
         class:list={["aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top", small.length && "col-span-2 row-span-2"]}
       />

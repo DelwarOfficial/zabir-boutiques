@@ -60,6 +60,8 @@ export function ProductGallery({ imageUrls, title }: Props) {
       >
         <img
           src={imageUrls[index]}
+          fetchPriority={index === 0 ? "high" : "auto"}
+          loading="eager"
           alt={`${title} - view ${index + 1}`}
           className="h-full w-full object-cover transition-opacity duration-300 select-none pointer-events-none"
         />
