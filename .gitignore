@@ -79,3 +79,10 @@ worker-configuration.d.ts
 
 # design-taste-frontend inspector working files
 .taste-skill/
+
+# AI agent tool state (local only, not project code)
+.opencode/
+.superpowers/
+ownership-map-out/
+ownership-sensitivity.csv
+
