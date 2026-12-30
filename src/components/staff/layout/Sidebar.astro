@@ -1,28 +1,73 @@
 ---
-import type { MenuItem } from "@/lib/staff-menu";
+import Icon from "@/components/staff/ui/Icon.astro";
+import type { MenuItem, MenuGroupId } from "@/lib/staff-menu";
 
-interface Props {
-  menu: (MenuItem & { active: boolean })[];
-  currentPath: string;
+interface BadgeInfo {
+  count: number;
+  tone: 'brand' | 'warning' | 'danger';
 }
 
-const { menu } = Astro.props;
+type SidebarItem = Omit<MenuItem, 'badge'> & { active: boolean; badge?: BadgeInfo | null };
+
+interface Props {
+  groups: Array<{ id: MenuGroupId; label: string; items: SidebarItem[] }>;
+}
+
+const { groups } = Astro.props;
 ---
 
 <div id="sidebar-backdrop" class="staff-backdrop md:hidden" aria-hidden="true"></div>
 <nav id="sidebar" class="staff-sidebar md:sticky md:top-[60px] md:self-start md:h-[calc(100dvh-60px)]" aria-label="Staff navigation">
   <div class="flex items-center justify-between gap-2 px-4 pb-2 md:hidden">
     <span class="font-bold">Staff navigation</span>
-    <button id="sidebar-close" type="button" class="press tap-44 rounded-full border border-line bg-surface text-xl" aria-label="Close navigation">×</button>
+    <button id="sidebar-close" type="button" class="press tap-44 rounded-full border border-line bg-surface" aria-label="Close navigation">
+      <Icon name="close" size={20} />
+    </button>
   </div>
-  <ul class="m-0 list-none p-0">
-    {menu.map((item) => (
-      <li>
-        <a href={item.href} aria-current={item.active ? "page" : undefined} class={item.active ? "active" : ""}>
-          <span class={`staff-sidebar-indicator h-1.5 w-1.5 rounded-full${item.active ? " is-active" : ""}`} aria-hidden="true"></span>
-          {item.label}
-        </a>
-      </li>
-    ))}
-  </ul>
+
+  {groups.map((group) => (
+    <div class="staff-group" data-group={group.id}>
+      <button
+        type="button"
+        class="staff-group-toggle"
+        data-group-toggle={group.id}
+        aria-expanded="true"
+        aria-controls={`group-${group.id}-items`}
+      >
+        <span class="staff-group-label">{group.label}</span>
+        <Icon name="chevronDown" size={14} class="staff-group-chevron" />
+      </button>
+      <ul id={`group-${group.id}-items`} class="staff-group-items m-0 list-none p-0">
+        {group.items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              title={item.label}
+              aria-current={item.active ? "page" : undefined}
+              class={item.active ? "active" : ""}
+            >
+              <Icon name={item.icon} size={18} strokeWidth={item.active ? 2.25 : 2} class="staff-nav-icon" />
+              <span class="staff-nav-label">{item.label}</span>
+              {item.badge && item.badge.count > 0 && (
+                <span class={`staff-nav-badge tone-${item.badge.tone}`} aria-label={`${item.badge.count} needs attention`}>
+                  {item.badge.count > 999 ? '999+' : item.badge.count}
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+
+  <button
+    id="rail-toggle"
+    type="button"
+    class="staff-rail-toggle"
+    aria-label="Collapse sidebar"
+    title="Collapse sidebar"
+  >
+    <Icon name="panelToggle" size={18} class="staff-nav-icon" />
+    <span class="staff-nav-label">Collapse</span>
+  </button>
 </nav>

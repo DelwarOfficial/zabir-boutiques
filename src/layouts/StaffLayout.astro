@@ -1,8 +1,10 @@
 ---
 import "@/styles/global.css";
 import type { StaffUser } from "@/lib/rbac";
-import { menuForRole } from "@/lib/staff-menu";
+import { groupedMenuForRole, menuForRole, type MenuBadgeKey } from "@/lib/staff-menu";
 import { readCsrfCookie } from "@/lib/csrf";
+import { getEnv } from "@/lib/env";
+import Icon from "@/components/staff/ui/Icon.astro";
 import Navbar from "@/components/staff/layout/Navbar.astro";
 import Sidebar from "@/components/staff/layout/Sidebar.astro";
 import Toast from "@/components/primitives/Toast.astro";
@@ -15,10 +17,70 @@ type Props = {
 const { title, user } = Astro.props;
 const csrfToken = readCsrfCookie(Astro.request) ?? "";
 const currentPath = Astro.url.pathname;
-const menu = menuForRole(user.role).map((item) => ({
-  ...item,
-  active: item.href === currentPath || (item.href !== "/staff" && currentPath.startsWith(item.href)),
+
+// Live sidebar badge counts (one round-trip, decorative — a failure must
+// never break the page). Escalations have no data source yet (placeholder
+// page), so no badge is bound to that item.
+type BadgeTone = 'brand' | 'warning' | 'danger';
+const counts: Record<MenuBadgeKey, number> = { pendingReview: 0, packingQueue: 0, lowStock: 0, fraudFlagged: 0 };
+let pendingOldestAt: string | null = null;
+try {
+  const env = getEnv(Astro) as { DB?: D1Database };
+  if (env.DB) {
+    const row = await env.DB.prepare(
+      `SELECT
+        (SELECT COUNT(*) FROM orders WHERE status = 'pending_review') AS pending,
+        (SELECT COUNT(*) FROM orders WHERE status IN ('staff_confirmed','packing')) AS packing,
+        (SELECT COUNT(*) FROM low_stock_alerts WHERE is_acknowledged = 0) AS low_stock,
+        (SELECT COUNT(*) FROM orders WHERE fraud_decision IN ('review','blocked')) AS fraud,
+        (SELECT MIN(created_at) FROM orders WHERE status = 'pending_review') AS pending_oldest`
+    ).first<{ pending: number; packing: number; low_stock: number; fraud: number; pending_oldest: string | null }>();
+    if (row) {
+      counts.pendingReview = row.pending ?? 0;
+      counts.packingQueue = row.packing ?? 0;
+      counts.lowStock = row.low_stock ?? 0;
+      counts.fraudFlagged = row.fraud ?? 0;
+      pendingOldestAt = row.pending_oldest;
+    }
+  }
+} catch { /* badges are decorative */ }
+
+const pendingIsUrgent =
+  pendingOldestAt !== null &&
+  Number.isFinite(Date.parse(pendingOldestAt.replace(' ', 'T') + 'Z')) &&
+  Date.now() - Date.parse(pendingOldestAt.replace(' ', 'T') + 'Z') > 2 * 60 * 60 * 1000;
+
+const badgeFor = (key?: MenuBadgeKey): { count: number; tone: BadgeTone } | null => {
+  if (!key || !counts[key]) return null;
+  const tone: BadgeTone =
+    key === 'fraudFlagged' ? 'danger' :
+    key === 'lowStock' ? 'warning' :
+    key === 'pendingReview' && pendingIsUrgent ? 'warning' :
+    'brand';
+  return { count: counts[key], tone };
+};
+
+const groups = groupedMenuForRole(user.role).map((group) => ({
+  ...group,
+  items: group.items.map((item) => ({
+    ...item,
+    active: item.href === currentPath || (item.href !== "/staff" && currentPath.startsWith(item.href)),
+    badge: badgeFor(item.badge),
+  })),
 }));
+
+const menuHrefs = new Set(menuForRole(user.role).map((item) => item.href));
+const bottomItems = [
+  { label: 'Dashboard', href: '/staff', icon: 'home' as const },
+  { label: 'Orders', href: '/staff/orders', icon: 'ordersTab' as const },
+  { label: 'POS', href: '/staff/sales/pos', icon: 'pos' as const },
+  { label: 'Packing', href: '/staff/packing', icon: 'packing' as const },
+]
+  .filter((item) => menuHrefs.has(item.href))
+  .map((item) => ({
+    ...item,
+    active: item.href === currentPath || (item.href !== '/staff' && currentPath.startsWith(item.href)),
+  }));
 
 const roleLabel: Record<string, string> = {
   super_admin: "Super Admin",
@@ -64,12 +126,25 @@ const roleColor: Record<string, string> = {
       <Navbar user={user} roleLabel={roleLabel[user.role] ?? user.role} roleColorClass={roleColor[user.role] || ""} />
 
       <div class="flex">
-        <Sidebar menu={menu} currentPath={currentPath} />
+        <Sidebar groups={groups} />
 
-        <main class="min-w-0 flex-1 p-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] sm:p-6">
+        <main class="min-w-0 flex-1 p-4 pb-[calc(5.25rem_+_env(safe-area-inset-bottom))] md:p-6 md:pb-[calc(1.5rem_+_env(safe-area-inset-bottom))]">
           <slot />
         </main>
       </div>
+
+      <nav class="staff-bottombar md:hidden" aria-label="Quick navigation">
+        {bottomItems.map((item) => (
+          <a href={item.href} class={item.active ? 'active' : undefined} aria-current={item.active ? 'page' : undefined}>
+            <Icon name={item.icon} size={20} />
+            <span>{item.label}</span>
+          </a>
+        ))}
+        <button type="button" id="bottombar-more" aria-label="Open navigation menu">
+          <Icon name="more" size={20} />
+          <span>More</span>
+        </button>
+      </nav>
     </div>
 
     <script>

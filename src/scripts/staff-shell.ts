@@ -207,8 +207,62 @@ function setupStaffForms(): void {
   );
 }
 
+/**
+ * Sidebar chrome: desktop icon-rail collapse, collapsible nav groups, and
+ * the mobile bottom bar's "More" action. State persists in localStorage.
+ * All listeners (CSP blocks inline handlers); no reloads, no polling.
+ */
+function setupSidebarChrome(): void {
+  const shell = document.querySelector('.staff-shell');
+  const railToggle = document.getElementById('rail-toggle');
+
+  try {
+    if (shell && localStorage.getItem('zb-staff-rail') === '1' && window.innerWidth >= 768) {
+      shell.classList.add('rail');
+      railToggle?.setAttribute('aria-label', 'Expand sidebar');
+      railToggle?.setAttribute('title', 'Expand sidebar');
+    }
+  } catch { /* private mode: rail toggle still works for the session */ }
+
+  railToggle?.addEventListener('click', () => {
+    if (!shell) return;
+    const on = shell.classList.toggle('rail');
+    railToggle.setAttribute('aria-label', on ? 'Expand sidebar' : 'Collapse sidebar');
+    railToggle.setAttribute('title', on ? 'Expand sidebar' : 'Collapse sidebar');
+    try { localStorage.setItem('zb-staff-rail', on ? '1' : '0'); } catch { /* ignore */ }
+  });
+
+  let collapsedGroups: Record<string, boolean> = {};
+  try {
+    collapsedGroups = JSON.parse(localStorage.getItem('zb-staff-groups') || '{}') as Record<string, boolean>;
+  } catch { collapsedGroups = {}; }
+
+  document.querySelectorAll<HTMLElement>('[data-group]').forEach((groupEl) => {
+    const groupId = groupEl.dataset.group;
+    if (!groupId) return;
+    const btn = groupEl.querySelector<HTMLElement>('[data-group-toggle]');
+    const apply = (isCollapsed: boolean) => {
+      groupEl.classList.toggle('collapsed', isCollapsed);
+      btn?.setAttribute('aria-expanded', String(!isCollapsed));
+    };
+    if (collapsedGroups[groupId]) apply(true);
+    btn?.addEventListener('click', () => {
+      const nowCollapsed = !groupEl.classList.contains('collapsed');
+      apply(nowCollapsed);
+      collapsedGroups[groupId] = nowCollapsed;
+      try { localStorage.setItem('zb-staff-groups', JSON.stringify(collapsedGroups)); } catch { /* ignore */ }
+    });
+  });
+
+  // Bottom-bar "More" opens the drawer via the navbar toggle's own handler.
+  document.getElementById('bottombar-more')?.addEventListener('click', () => {
+    document.getElementById('sidebar-toggle')?.click();
+  });
+}
+
 syncCsrfToken();
 applyStoredTheme();
 setupSidebar();
+setupSidebarChrome();
 setupLogout();
 setupStaffForms();
