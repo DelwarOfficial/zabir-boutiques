@@ -1,0 +1,8 @@
+# These filenames are not content hashes. Cache for one day, then
+# revalidate so replacements at the same URL can reach returning visitors.
+/fonts/*
+  Cache-Control: public, max-age=86400, must-revalidate
+/assets/demo/*
+  Cache-Control: public, max-age=86400, must-revalidate
+/assets/hero/*
+  Cache-Control: public, max-age=86400, must-revalidate
