@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { productImageAttrs, PRODUCT_DETAIL_SIZES } from '../lib/image-resizing';
 
 type Props = {
   imageUrls: string[];
@@ -49,6 +50,7 @@ export function ProductGallery({ imageUrls, title }: Props) {
   }, [imageUrls]);
 
   if (!imageUrls || imageUrls.length === 0) return null;
+  const image = productImageAttrs(imageUrls[index], 'detail', { sizes: PRODUCT_DETAIL_SIZES });
 
   return (
     <div className="flex flex-col gap-4">
@@ -59,7 +61,11 @@ export function ProductGallery({ imageUrls, title }: Props) {
         onTouchEnd={handleTouchEnd}
       >
         <img
-          src={imageUrls[index]}
+          src={image.src}
+          srcSet={image.srcset}
+          sizes={image.sizes}
+          width={image.width}
+          height={image.height}
           fetchPriority={index === 0 ? "high" : "auto"}
           loading="eager"
           alt={`${title} - view ${index + 1}`}

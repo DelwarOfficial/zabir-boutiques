@@ -25,3 +25,12 @@
 Earlier session measurements showed production Lighthouse mobile 98 / desktop 100; local preview mobile 90 / desktop 99. Different environments cannot establish a score improvement. Earlier browser resource inspection showed desktop hero selection falling from approximately 134KB to 65KB; mobile retained the 720w candidate.
 
 Next: reduce inline scripts with interaction/CSP regression verification, add real responsive product-photo variants, then repeat identical production measurements after an approved deployment. No production changes or push were performed in this follow-up.
+
+## Product-photo srcset follow-up
+
+- Added 57 WebP variants for the 20 checked-in shop photos (400/720/1200px capped at original width), without cropping or enlarging.
+- `npx tsx scripts/generate-product-photo-variants.ts` regenerates the files and dimension manifest.
+- Product detail collection photos use the shared image component; the React gallery uses the shared responsive image helper for local and R2 photos. Detail `sizes` follows the actual 6:5 grid and capped container.
+- Tests verify every file's dimensions/aspect ratio and pre-hydration gallery markup. All 1412 tests and full typecheck passed; local snapshot build passed.
+- Live preview CWV now reports `hasSrcset: true` for all three routes. Only the existing inline-script budget violations remain.
+- Browser verification: the product photo decoded successfully and selected the real 720w WebP at a 938px viewport.

@@ -4,10 +4,11 @@ import RootLayout from "@/layouts/RootLayout.astro";
 import { ProductGallery } from "@/islands/ProductGallery";
 import { VariantSelector } from "@/islands/VariantSelector";
 import PhotoCredit from "@/components/product/PhotoCredit.astro";
+import ProductImage from "@/components/product/ProductImage.astro";
 import PurchaseInfo from "@/components/product/PurchaseInfo.astro";
 import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from "@/data/catalog";
 import { formatPaisa } from "@/lib/money";
-import { ogImageFromProduct } from "@/lib/image-resizing";
+import { ogImageFromProduct, PRODUCT_DETAIL_SIZES } from "@/lib/image-resizing";
 import { collectionPhotoForSeed, photosForCollection } from "@/data/storefront-photos";
 import { IN_STOCK, stockLabel } from "@/lib/stock-text";
 
@@ -111,11 +112,12 @@ const breadcrumbJsonLd = JSON.stringify({
     <figure data-reveal class="md:col-start-1 md:row-span-2 md:row-start-1">
       {collectionPhoto ? (
         <>
-          <img
-            src={collectionPhoto.src}
+          <ProductImage
+            imageUrl={collectionPhoto.src}
             alt={collectionPhoto.alt}
-            width="600"
-            height="750"
+            layout="detail"
+            sizes={PRODUCT_DETAIL_SIZES}
+            loading="eager"
             fetchpriority="high"
             decoding="async"
             class="aspect-[4/5] w-full bg-[var(--surface-soft)] object-cover object-top"

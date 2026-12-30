@@ -17,7 +17,10 @@
  * zone.
  */
 
+import productPhotoVariants from "../data/product-photo-variants.json";
+
 export const CDN_ORIGIN = "https://cdn.zabirboutiques.com";
+export const PRODUCT_DETAIL_SIZES = "(min-width: 1280px) 624px, (min-width: 1024px) calc((100vw - 136px) * 6 / 11), (min-width: 768px) calc((100vw - 104px) * 6 / 11), calc(100vw - 32px)";
 
 export const IMAGE_VARIANTS = {
   thumbnail: { width: 150, quality: 75, fit: "cover" as const },
@@ -117,6 +120,18 @@ export function productImageAttrs(
   opts: { siteOrigin?: string; sizes?: string } = {},
 ): ProductImageAttrs {
   const dims = VARIANT_DIMS[layout];
+  const localVariants = (productPhotoVariants as Record<string, { src: string; width: number; height: number }[]>)[productImageUrl];
+  if (localVariants?.length) {
+    const largest = localVariants[localVariants.length - 1];
+    return {
+      src: productImageUrl,
+      srcset: localVariants.map((image) => `${image.src} ${image.width}w`).join(", "),
+      sizes: opts.sizes ?? dims.sizes,
+      width: largest.width,
+      height: largest.height,
+      resizable: false,
+    };
+  }
   const r2Key = extractR2KeyFromImageUrl(productImageUrl);
   const cdnOrigin = resolveCdnOrigin(opts.siteOrigin);
 
