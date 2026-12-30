@@ -7,6 +7,8 @@ import { getEnv } from "../../../lib/env";
 const user = await getCurrentStaffUser(Astro);
 if (!user) return Astro.redirect("/staff/login");
 if (!can(user.role, "products.manage")) return new Response("Forbidden", { status: 403 });
+// N-15: hoisted nonce for the is:inline behaviour script below.
+const cspNonce = Astro.locals.cspNonce;
 
 const env = getEnv(Astro);
 const { id } = Astro.params;
@@ -73,7 +75,7 @@ const images = await env.DB.prepare(
 
   <div class="bg-surface border border-line rounded-lg p-4 mb-6">
     <h2 class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Super Admin / Product Controls</h2>
-    <form id="productEditForm" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <form id="productEditForm" data-product-id={product.id} class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <div>
         <label class="block text-xs text-ink-secondary mb-1">Name</label>
         <input name="name" type="text" value={product.name} class="w-full px-3 py-2 border border-line rounded-md text-sm bg-bg text-ink box-border" />
@@ -155,7 +157,7 @@ const images = await env.DB.prepare(
   </div>
 </StaffLayout>
 
-<script define:vars={{ productId: product.id }}>
+<script is:inline nonce={cspNonce}>
 // @ts-nocheck
 function getCsrf() {
   if (typeof window.__ZB_CSRF__ === 'string' && window.__ZB_CSRF__) return window.__ZB_CSRF__;
@@ -163,6 +165,7 @@ function getCsrf() {
 }
 
 const form = document.getElementById('productEditForm');
+const productId = form?.dataset.productId ?? '';
 const archiveBtn = document.getElementById('archiveProductBtn');
 const msg = document.getElementById('productActionMsg');
 

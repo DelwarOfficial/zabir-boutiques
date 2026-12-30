@@ -7,6 +7,8 @@ import { getEnv } from '../../../lib/env';
 const user = await getCurrentStaffUser(Astro);
 if (!user) return Astro.redirect('/staff/login');
 if (!can(user.role, 'orders.pack')) return new Response('Forbidden', { status: 403 });
+// N-15: hoisted nonce for the is:inline behaviour script below.
+const cspNonce = Astro.locals.cspNonce;
 
 const env = getEnv(Astro);
 
@@ -96,13 +98,13 @@ const rows = result.results ?? [];
     </div>
   )}
 
-  <script>
-    const picks = () => Array.from(document.querySelectorAll<HTMLInputElement>('.slip-pick'));
+  <script is:inline nonce={cspNonce}>
+    const picks = () => Array.from(document.querySelectorAll('.slip-pick'));
     const countEl = document.getElementById('count');
-    const printBtn = document.getElementById('print') as HTMLButtonElement | null;
-    const courierEl = document.getElementById('courier') as HTMLSelectElement | null;
+    const printBtn = document.getElementById('print');
+    const courierEl = document.getElementById('courier');
 
-    function selected(): string[] {
+    function selected() {
       return picks().filter((p) => p.checked).map((p) => p.value);
     }
 

@@ -724,6 +724,23 @@ composition, and the 101px "blank band" is the reserved Turnstile widget
 slot that fills in production. The full login test files (10 tests) and
 `astro check` pass.
 
+## 20. CSP inline delivery rule (staff SSR pages)
+
+Production CSP is hash/nonce-only. Two mechanisms covered inline content:
+served-byte hashes (collected from prerendered HTML) and source-scanned
+hashes (scripts/csp-hashes-plugin). Middleware preferred served lists
+whenever non-empty, which silently dropped the source list — so inline
+blocks unique to SSR staff pages were CSP-blocked in production while
+looking perfect in dev (e.g. /staff/api-code rendered completely
+unstyled, its script dead). Fixes: (1) middleware now unions both lists,
+deduped; (2) pages must not rely on it alone — page-level `<style>` goes
+to global.css (external), behaviour scripts are `<script is:inline
+nonce={cspNonce}>` (verbatim + nonce, the login pattern). Astro-
+processed page scripts are inlined transformed, so TS in them must be
+stripped by hand before nonce-inlining (packing/slips, packing/courier,
+sales/new), and `define:vars` is replaced by a data attribute the script
+reads. Component/layout import-scripts are fine (external assets).
+
 ## Assumptions and omissions
 
 - Import counts come from static `import` and dynamic `import()` statements in `src/`; re-exports through `src/db/schema/index.ts` are not followed.

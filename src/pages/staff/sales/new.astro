@@ -6,6 +6,8 @@ import { getEnv } from "../../../lib/env";
 const user = await getCurrentStaffUser(Astro);
 if (!user) return Astro.redirect("/staff/login");
 if (!can(user.role, "orders.create")) return new Response("Forbidden", { status: 403 });
+// N-15: hoisted nonce for the is:inline behaviour script below.
+const cspNonce = Astro.locals.cspNonce;
 
 const env = getEnv(Astro);
 const variants = await env.DB.prepare(
@@ -63,50 +65,50 @@ const variants = await env.DB.prepare(
       <p class="text-[10px] text-muted mt-2 m-0">Set quantities above. They will be included when you submit the order on the left.</p>
     </div>
   </div>
-<script>
-  // Enhance create order form: collect variant qtys + send as proper JSON + CSRF header
-  const customerForm = document.querySelector('form[action="/api/staff/orders/create"]');
-  if (customerForm) {
-    let pendingKey: string | null = null;
-    customerForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const submitBtn = customerForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
-      if (submitBtn?.disabled) return;
-      if (submitBtn) submitBtn.disabled = true;
-      if (!pendingKey) pendingKey = crypto.randomUUID();
-      const formData = new FormData(customerForm as HTMLFormElement);
-      const items: Array<{variantId: string; qty: number}> = [];
-      document.querySelectorAll('.variant-qty').forEach((inp: any) => {
-        const qty = parseInt(inp.value || '0', 10);
-        if (qty > 0 && inp.dataset?.variantId) {
-          items.push({ variantId: inp.dataset.variantId, qty });
+  <script is:inline nonce={cspNonce}>
+    // Enhance create order form: collect variant qtys + send as proper JSON + CSRF header
+    const customerForm = document.querySelector('form[action="/api/staff/orders/create"]');
+    if (customerForm) {
+      let pendingKey = null;
+      customerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = customerForm.querySelector('button[type="submit"]');
+        if (submitBtn?.disabled) return;
+        if (submitBtn) submitBtn.disabled = true;
+        if (!pendingKey) pendingKey = crypto.randomUUID();
+        const formData = new FormData(customerForm);
+        const items = [];
+        document.querySelectorAll('.variant-qty').forEach((inp) => {
+          const qty = parseInt(inp.value || '0', 10);
+          if (qty > 0 && inp.dataset?.variantId) {
+            items.push({ variantId: inp.dataset.variantId, qty });
+          }
+        });
+        const body = {
+          channel: formData.get('channel'),
+          phone: formData.get('phone'),
+          name: formData.get('name'),
+          address: formData.get('address'),
+          items
+        };
+        const csrf = (typeof window.__ZB_CSRF__ === 'string' && window.__ZB_CSRF__)
+          ? window.__ZB_CSRF__
+          : (function () { try { return sessionStorage.getItem('zb-csrf') || ''; } catch (_) { return ''; } })();
+        const res = await fetch('/api/staff/orders/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Idempotency-Key': pendingKey },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json().catch(() => ({}));
+        if (submitBtn) submitBtn.disabled = false;
+        if (res.ok && json.ok) {
+          pendingKey = null;
+          alert('Order created: ' + json.order_number);
+          window.location.href = '/staff/sales/orders';
+        } else {
+          alert(json.message || json.error || 'Failed to create order');
         }
       });
-      const body = {
-        channel: formData.get('channel'),
-        phone: formData.get('phone'),
-        name: formData.get('name'),
-        address: formData.get('address'),
-        items
-      };
-      const csrf = (typeof window.__ZB_CSRF__ === 'string' && window.__ZB_CSRF__)
-        ? window.__ZB_CSRF__
-        : (function () { try { return sessionStorage.getItem('zb-csrf') || ''; } catch (_) { return ''; } })();
-      const res = await fetch('/api/staff/orders/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, 'Idempotency-Key': pendingKey },
-        body: JSON.stringify(body)
-      });
-      const json: any = await res.json().catch(() => ({}));
-      if (submitBtn) submitBtn.disabled = false;
-      if (res.ok && json.ok) {
-        pendingKey = null;
-        alert('Order created: ' + json.order_number);
-        window.location.href = '/staff/sales/orders';
-      } else {
-        alert(json.message || json.error || 'Failed to create order');
-      }
-    });
-  }
-</script>
+    }
+  </script>
 </StaffLayout>

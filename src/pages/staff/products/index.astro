@@ -7,6 +7,8 @@ import { getEnv } from "../../../lib/env";
 const user = await getCurrentStaffUser(Astro);
 if (!user) return Astro.redirect("/staff/login");
 if (!can(user.role, "products.manage")) return new Response("Forbidden", { status: 403 });
+// N-15: hoisted nonce for the is:inline behaviour script below.
+const cspNonce = Astro.locals.cspNonce;
 
 const env = getEnv(Astro);
 const products = await env.DB.prepare(
@@ -94,7 +96,7 @@ const products = await env.DB.prepare(
   </div>
 </StaffLayout>
 
-<script>
+<script is:inline nonce={cspNonce}>
 // @ts-nocheck
 function getCsrf() {
   if (typeof window.__ZB_CSRF__ === 'string' && window.__ZB_CSRF__) return window.__ZB_CSRF__;
