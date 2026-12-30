@@ -607,6 +607,76 @@ img {
   .staff-sidebar.open {
     transform: translateX(0);
   }
+
+  /* Staff panel phone safety net (dashboard-design layout.md → Phones).
+   * Fixes whole classes of issues once, for every staff page:
+   * - 16px form controls: iOS zooms the page when a field under 16px
+   *   takes focus (26 text-sm/text-xs inputs across 8 pages).
+   * - Tables without their own scroll wrapper scroll inside themselves
+   *   instead of pushing the page wide — no horizontal page scroll.
+   * - Media and preformatted text never exceed their column. */
+  .staff-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  .staff-shell select,
+  .staff-shell textarea {
+    font-size: 16px;
+  }
+  .staff-shell table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .staff-shell img,
+  .staff-shell video,
+  .staff-shell canvas,
+  .staff-shell pre {
+    max-width: 100%;
+  }
+  .staff-shell pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  /* Tighter cells so five short columns fit without scrolling. */
+  .staff-shell table th,
+  .staff-shell table td {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+  /* Opt-in card fold for tables without colspan rows: add class "st-fold"
+   * and a data-label on each <td>; the header row is hidden on phones. */
+  .staff-shell table.st-fold thead {
+    display: none;
+  }
+  .staff-shell table.st-fold,
+  .staff-shell table.st-fold tbody {
+    display: block;
+    overflow: visible;
+  }
+  .staff-shell table.st-fold tr {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.6rem;
+    background: var(--surface);
+  }
+  .staff-shell table.st-fold td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.3rem 0;
+  }
+  .staff-shell table.st-fold td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--muted);
+    flex: none;
+  }
+  .staff-shell table.st-fold td > * {
+    margin-left: auto;
+    text-align: right;
+  }
 }
 
 /* Number-format tabular for money columns */

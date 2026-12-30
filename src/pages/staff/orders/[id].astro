@@ -128,7 +128,7 @@ const statusColors: Record<string, string> = {
   {payments.results?.length > 0 && (
     <div class="bg-surface border border-line rounded-lg p-4 mb-6">
       <h2 class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Payments</h2>
-      <table class="w-full border-collapse text-sm">
+      <table class="st-fold w-full border-collapse text-sm">
         <thead><tr class="border-b border-line text-left">
           <th class="py-2 px-3">Invoice</th>
           <th class="py-2 px-3">Amount</th>
@@ -136,10 +136,10 @@ const statusColors: Record<string, string> = {
           <th class="py-2 px-3">Date</th>
         </tr></thead>
         <tbody>{payments.results.map(p => <tr class="border-b border-line-soft">
-          <td class="py-2 px-3">{p.invoice_id || "—"}</td>
-          <td class="py-2 px-3">{paisa(p.amount_paisa)}</td>
-          <td class="py-2 px-3"><span class={`inline-block px-1.5 py-0.5 rounded text-[10px] ${p.status === 'paid' ? 'bg-green-100 text-green-800' : p.status === 'failed' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>{p.status}</span></td>
-          <td class="py-2 px-3 text-muted text-xs">{p.created_at}</td>
+          <td class="py-2 px-3" data-label="Invoice">{p.invoice_id || "—"}</td>
+          <td class="py-2 px-3" data-label="Amount">{paisa(p.amount_paisa)}</td>
+          <td class="py-2 px-3" data-label="Status"><span class={`inline-block px-1.5 py-0.5 rounded text-[10px] ${p.status === 'paid' ? 'bg-green-100 text-green-800' : p.status === 'failed' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>{p.status}</span></td>
+          <td class="py-2 px-3 text-muted text-xs" data-label="Date">{p.created_at}</td>
         </tr>)}</tbody>
       </table>
     </div>
@@ -201,7 +201,7 @@ const statusColors: Record<string, string> = {
 
   <div class="bg-surface border border-line rounded-lg p-4">
     <h2 class="text-xs font-semibold text-muted uppercase tracking-wider mb-3">Status History</h2>
-    {history.results?.length ? <table class="w-full border-collapse text-sm">
+    {history.results?.length ? <table class="st-fold w-full border-collapse text-sm">
       <thead><tr class="border-b border-line text-left">
         <th class="py-2 px-3">From</th>
         <th class="py-2 px-3">To</th>
@@ -210,11 +210,11 @@ const statusColors: Record<string, string> = {
         <th class="py-2 px-3">Date</th>
       </tr></thead>
       <tbody>{history.results.map(h => <tr class="border-b border-line-soft">
-        <td class="py-2 px-3">{h.from_status || "—"}</td>
-        <td class="py-2 px-3 font-semibold">{h.to_status}</td>
-        <td class="py-2 px-3">{h.changed_by_name || "System"}</td>
-        <td class="py-2 px-3 text-muted">{h.note || "—"}</td>
-        <td class="py-2 px-3 text-muted text-xs">{h.created_at}</td>
+        <td class="py-2 px-3" data-label="From">{h.from_status || "—"}</td>
+        <td class="py-2 px-3 font-semibold" data-label="To">{h.to_status}</td>
+        <td class="py-2 px-3" data-label="Changed by">{h.changed_by_name || "System"}</td>
+        <td class="py-2 px-3 text-muted" data-label="Note">{h.note || "—"}</td>
+        <td class="py-2 px-3 text-muted text-xs" data-label="Date">{h.created_at}</td>
       </tr>)}</tbody>
     </table> : <p class="text-muted text-sm">No status history recorded.</p>}
   </div>
