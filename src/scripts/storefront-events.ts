@@ -99,10 +99,12 @@ function bindShellEvents(): void {
   document.addEventListener('click', (event) => {
     const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-add-to-cart]') : null;
     if (!target) return;
+    if (target instanceof HTMLButtonElement && target.disabled) return;
     const payload = target.dataset.addToCart;
     if (!payload) return;
     try {
       const item = JSON.parse(payload) as Parameters<NonNullable<typeof window.addItemToLocalCart>>[0];
+      if (!item.variantId) return;
       window.addItemToLocalCart?.(item);
     } catch {
       // Malformed payload: ignore rather than break the click.

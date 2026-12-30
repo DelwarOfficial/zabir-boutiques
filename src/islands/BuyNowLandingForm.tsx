@@ -15,6 +15,7 @@ type Variant = {
   size: string | null;
   color: string | null;
   pricePaisa: Paisa;
+  availableQuantity?: number;
 };
 
 type Props = {
@@ -117,7 +118,8 @@ export function BuyNowLandingForm({
 
   const contactValid = name.trim().length >= 2 && normalizedPhone.ok && normalizedEmail.ok;
   const deliveryValid = address.trim().length >= 8;
-  const canSubmit = contactValid && deliveryValid && !isPending;
+  const stockAvailable = selectedVariant?.availableQuantity === undefined || selectedVariant.availableQuantity >= qty;
+  const canSubmit = contactValid && deliveryValid && stockAvailable && !isPending;
 
   function submitOrder() {
     if (!canSubmit || !normalizedPhone.ok) return;
@@ -250,9 +252,10 @@ export function BuyNowLandingForm({
               <button
                 key={v.id}
                 type="button"
+                disabled={v.availableQuantity !== undefined && v.availableQuantity < 1}
                 onClick={() => setSelectedVariantId(v.id)}
                 aria-pressed={v.id === selectedVariantId}
-                className={`${CHIP} ${v.id === selectedVariantId ? PICKED : OPEN}`}
+                className={`${CHIP} ${v.id === selectedVariantId ? PICKED : OPEN} disabled:cursor-not-allowed disabled:opacity-40`}
               >
                 {variantName(v)}
               </button>

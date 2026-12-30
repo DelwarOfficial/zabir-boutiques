@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import type { Category, VariantInput, CreateProductResult } from '../../types/product';
+import { validateShoeVariants } from '../../lib/shoe-variants';
 
 interface FormData {
   name: string;
@@ -40,6 +41,7 @@ export default function ProductForm() {
     isFeatured: false, metaTitle: '', metaDescription: '',
   });
   const [categories, setCategories] = useState<Category[]>([]);
+  const isShoes = categories.find(category => category.id === form.categoryId)?.slug === 'shoes';
   const [variants, setVariants] = useState<VariantInput[]>([
     { sku: '', size: '', color: '', pricePaisa: null, stock: 0 },
   ]);
@@ -89,6 +91,10 @@ export default function ProductForm() {
   }
 
   function validate(): string | null {
+    if (isShoes) {
+      const error = validateShoeVariants(variants);
+      if (error) return error;
+    }
     if (!form.name.trim()) return 'Product name is required';
     if (!form.pricePaisa || parseInt(form.pricePaisa) < 0) return 'Valid price is required';
     const vSkus = variants.map(v => v.sku.trim().toUpperCase());
@@ -276,6 +282,9 @@ export default function ProductForm() {
             </button>
           </div>
 
+          {isShoes && <p className="mb-3 text-base text-[var(--ink)]">
+            Create one variant for each size and colour, with its own SKU and stock quantity. Enter the supplier's size label exactly; do not infer a sizing standard from the reference chart.
+          </p>}
           <div className="overflow-x-auto [border:1px_solid_#e5e7eb] [border-radius:8px]">
             <table className="[width:100%] border-collapse [font-size:0.8rem]">
               <thead>
@@ -304,7 +313,7 @@ export default function ProductForm() {
                     </td>
                     <td className="[padding:0.35rem_0.4rem]">
                       <input type="text" value={v.size ?? ''} onChange={e => updateVariant(i, 'size', e.target.value)} maxLength={50}
-                        placeholder="e.g. M" className="[width:60px] [padding:0.3rem_0.4rem] [font-size:0.75rem] [border:1px_solid_#d1d5db] [border-radius:4px] [outline:none]" />
+                        aria-label={`Variant ${i + 1} size`} placeholder={isShoes ? "e.g. 36" : "e.g. M"} className="[width:60px] [padding:0.3rem_0.4rem] [font-size:0.75rem] [border:1px_solid_#d1d5db] [border-radius:4px] [outline:none]" />
                     </td>
                     <td className="[padding:0.35rem_0.4rem]">
                       <input type="text" value={v.color ?? ''} onChange={e => updateVariant(i, 'color', e.target.value)} maxLength={50}

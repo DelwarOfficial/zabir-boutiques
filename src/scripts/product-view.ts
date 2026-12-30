@@ -43,7 +43,8 @@ function moveToVariant(button: HTMLElement, change: VariantChange): void {
 }
 
 export function applyVariant(root: Element | Document, change: VariantChange): void {
-  const soldOut = change.availableQuantity <= 0;
+  const needsSelection = !change.variantId;
+  const soldOut = needsSelection || change.availableQuantity <= 0;
 
   let price: string | null = null;
   try {
@@ -54,7 +55,7 @@ export function applyVariant(root: Element | Document, change: VariantChange): v
   if (price) for (const node of root.querySelectorAll<HTMLElement>('[data-pdp-price]')) node.textContent = price;
 
   for (const node of root.querySelectorAll<HTMLElement>('[data-pdp-variant]')) node.textContent = change.variantLabel;
-  for (const node of root.querySelectorAll<HTMLElement>('[data-pdp-stock]')) node.textContent = stockLabel(change.availableQuantity, IN_STOCK);
+  for (const node of root.querySelectorAll<HTMLElement>('[data-pdp-stock]')) node.textContent = needsSelection ? 'Choose a size' : stockLabel(change.availableQuantity, IN_STOCK);
 
   for (const button of root.querySelectorAll<HTMLButtonElement>('[data-add-to-cart]')) {
     moveToVariant(button, change);
@@ -62,7 +63,7 @@ export function applyVariant(root: Element | Document, change: VariantChange): v
     const label = button.querySelector<HTMLElement>('[data-add-label]');
     if (label) {
       if (label.dataset.rest === undefined) label.dataset.rest = label.textContent ?? '';
-      label.textContent = soldOut ? stockLabel(0) : label.dataset.rest;
+      label.textContent = needsSelection ? 'Choose a size' : soldOut ? stockLabel(0) : label.dataset.rest;
     }
   }
 

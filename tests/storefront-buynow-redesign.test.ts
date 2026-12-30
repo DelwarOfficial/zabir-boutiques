@@ -117,7 +117,7 @@ describe('buy-now page: layout and scale', () => {
   });
 
   it('asks for the shopper first, offers a size only when there is a choice, and does not repeat the product on a phone', () => {
-    expect(form.indexOf('autoComplete="name"')).toBeLessThan(form.indexOf('Quantity'));
+    expect(form.indexOf('autoComplete="name"')).toBeLessThan(form.indexOf('>Quantity</span>'));
     expect(form.indexOf('autoComplete="name"')).toBeLessThan(form.indexOf('Delivery area'));
     expect(form).toMatch(/variants && variants\.length > 1 && \(/);
     expect(form).toMatch(/hidden gap-4 sm:flex/);

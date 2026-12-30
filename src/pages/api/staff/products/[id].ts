@@ -3,6 +3,7 @@ import { getEnv } from '../../../../lib/env';
 import { requireAuth, requirePermission } from '../../../../lib/rbac';
 import { writeCriticalAuditLog, clientIp, userAgent } from '../../../../lib/audit';
 import { nowSql } from '../../../../lib/dates';
+import { validateShoeVariants } from '../../../../lib/shoe-variants';
 
 type ProductStatus = 'draft' | 'published' | 'archived';
 
@@ -68,9 +69,15 @@ export async function PATCH(context: APIContext): Promise<Response> {
   const categoryId = body.categoryId === undefined ? undefined : cleanNullable(body.categoryId, 64);
   if (categoryId) {
     const category = await env.DB.prepare(
-      `SELECT 1 FROM categories WHERE id = ?1 AND is_active = 1`
-    ).bind(categoryId).first();
+      `SELECT slug FROM categories WHERE id = ?1 AND is_active = 1`
+    ).bind(categoryId).first<{ slug: string }>();
     if (!category) return Response.json({ ok: false, error: 'Invalid category' }, { status: 400 });
+    if (category.slug === 'shoes') {
+      const variants = await env.DB.prepare('SELECT size, color FROM product_variants WHERE product_id = ?1 AND is_deleted = 0')
+        .bind(id).all<{ size: string | null; color: string | null }>();
+      const error = validateShoeVariants(variants.results ?? []);
+      if (error) return Response.json({ ok: false, error }, { status: 400 });
+    }
   }
 
   const status = body.status ?? existing.status;

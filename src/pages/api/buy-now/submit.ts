@@ -150,12 +150,14 @@ export async function POST(context: APIContext): Promise<Response> {
   const targetVariantId = variantIdInput || session.variantId;
   const targetQuantity = (quantityInput >= 1 && Number.isSafeInteger(quantityInput)) ? quantityInput : session.quantity;
 
-  // Validate that the variant actually belongs to the product in the session
+  // Validate that the variant actually belongs to the product in the session.
+  // A direct order always names a real variant; a product id in its place is
+  // refused, because no inventory row backs it.
   const variantResult = await env.DB.prepare(
     `SELECT v.id FROM product_variants v WHERE v.id = ?1 AND v.product_id = ?2 AND v.is_deleted = 0`
   ).bind(targetVariantId, session.productId).first();
 
-  if (!variantResult && targetVariantId !== session.productId) {
+  if (!variantResult) {
     return Response.json({ ok: false, code: 'VARIANT_UNAVAILABLE', message: 'Selected variant is not available.' }, { status: 409 });
   }
 

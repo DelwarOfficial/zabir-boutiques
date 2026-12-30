@@ -56,6 +56,10 @@ const soldOut = product.availableQuantity <= 0;
       <span lang="en" class="flex h-11 w-full items-center justify-center rounded-lg bg-[var(--surface-soft)] text-base font-semibold text-[var(--ink)]">
         Demo. View only.
       </span>
+    ) : product.categorySlug === 'shoes' ? (
+      <a href={`/products/${product.slug}#variant-selection`} lang="en" class="press tap-44 flex h-11 w-full items-center justify-center rounded-lg bg-[var(--primary)] text-base font-bold text-[var(--primary-text)] no-underline hover:bg-[var(--primary-hover)]">
+        Choose size
+      </a>
     ) : isIsland ? (
       <AddToCartButton
         client:idle

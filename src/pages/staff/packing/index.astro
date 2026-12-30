@@ -18,6 +18,11 @@ const queue = await env.DB.prepare(
    LIMIT 100`
 ).all<any>();
 const rows = queue.results ?? [];
+type PackingItem = { order_id: string; product_name: string; variant_label: string; quantity: number };
+const items = rows.length ? (await env.DB.prepare(
+  `SELECT order_id, product_name, variant_label, quantity FROM order_items
+   WHERE order_id IN (${rows.map((_, index) => `?${index + 1}`).join(', ')}) ORDER BY id`
+).bind(...rows.map(order => order.id)).all<PackingItem>()).results ?? [] : [];
 ---
 <StaffLayout title="Packing Queue" user={user}>
   <PageHeader icon="packing" title="Packing Queue" subtitle={`${rows.length} orders ready to pack or in progress.`}>
@@ -33,7 +38,8 @@ const rows = queue.results ?? [];
       <table class="w-full border-collapse text-sm">
         <thead>
           <tr class="bg-surface-soft text-left">
-            <th class="px-3 py-2.5 font-semibold">Order</th>
+             <th class="px-3 py-2.5 font-semibold">Order</th>
+             <th class="px-3 py-2.5 font-semibold">Items / size / colour</th>
             <th class="px-3 py-2.5 font-semibold">Customer</th>
             <th class="px-3 py-2.5 font-semibold">Address</th>
             <th class="px-3 py-2.5 font-semibold text-right">Total</th>
@@ -47,8 +53,15 @@ const rows = queue.results ?? [];
             <tr class="border-t border-line-soft">
               <td class="px-3 py-2">
                 <a href={`/staff/orders/${o.id}`} class="text-brand font-semibold no-underline">{o.order_number}</a>
-              </td>
-              <td class="px-3 py-2">
+               </td>
+               <td class="px-3 py-2">
+                 <ul class="space-y-2">
+                   {items.filter(item => item.order_id === o.id).map(item => (
+                     <li><span class="font-medium">{item.product_name}</span><br /><span>{item.variant_label} × {item.quantity}</span></li>
+                   ))}
+                 </ul>
+               </td>
+               <td class="px-3 py-2">
                 <div class="font-medium">{o.name}</div>
                 <div class="text-xs text-muted">{o.phone}</div>
               </td>

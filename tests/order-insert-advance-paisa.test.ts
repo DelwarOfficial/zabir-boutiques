@@ -49,6 +49,20 @@ function buildDb(): DatabaseSync {
 }
 
 describe('K-09: advance_paisa/balance_paisa are set atomically in the order INSERT, no post-insert UPDATE race window', () => {
+  it('persists a shoe size and colour from the selected variant for confirmation and packing', async () => {
+    const raw = buildDb();
+    raw.exec(`UPDATE product_variants SET size = '38', color = 'Black' WHERE id = 'v1'`);
+    const db = new D1Like(raw) as unknown as D1Database;
+    const { orderId } = await insertReservedOrderWithRetry(db, {
+      phone: '+8801700000000', name: 'N', address: 'A',
+      subtotal_paisa: 1000, delivery_paisa: 0, discount_paisa: 0, total_paisa: 1000,
+      payment_method: 'cod', fraud_decision: 'review',
+    }, [{ variantId: 'v1', quantity: 1, unitPricePaisa: 1000 }], '2026-01-01 00:00:00');
+    expect(raw.prepare('SELECT variant_id, variant_label FROM order_items WHERE order_id = ?').get(orderId))
+      .toMatchObject({ variant_id: 'v1', variant_label: '38 / Black' });
+    raw.close();
+  });
+
   it('order row has correct advance/balance immediately after insertReservedOrderWithRetry resolves', async () => {
     const raw = buildDb();
     const db = new D1Like(raw) as unknown as D1Database;
@@ -90,5 +104,12 @@ describe('K-09: advance_paisa/balance_paisa are set atomically in the order INSE
     const src = readFileSync(resolve('./src/pages/api/buy-now/submit.ts'), 'utf8');
     const beforeCatch = src.slice(0, src.indexOf('} catch (err) {'));
     expect(beforeCatch).not.toContain('UPDATE orders SET advance_paisa = ?2, balance_paisa = ?3, updated_at = ?4 WHERE id = ?1');
+  });
+
+  it('buy-now refuses a variant that does not belong to the session product, with no product-id escape hatch', () => {
+    const src = readFileSync(resolve('./src/pages/api/buy-now/submit.ts'), 'utf8');
+    const check = src.slice(src.indexOf('const variantResult'), src.indexOf('VARIANT_UNAVAILABLE'));
+    expect(check).toContain('v.product_id = ?2');
+    expect(check).not.toContain('!== session.productId');
   });
 });

@@ -203,6 +203,21 @@ describe('product view (a variant change updates the page without a reload)', ()
 
   beforeEach(mount);
 
+  it('clears a shoe selection, locks both actions, then restores the explicit buy path and labels', () => {
+    for (const link of buyLinks()) link.dataset.buyPath = '/buy-now/bin-sayed-three-piece';
+    applyVariant(document, { productId: 'p1', variantId: '', variantLabel: 'Choose a size', availableQuantity: 0, pricePaisa: 499900 });
+    for (const button of addButtons()) {
+      expect(button.disabled).toBe(true);
+      expect(button.querySelector('[data-add-label]')?.textContent).toBe('Choose a size');
+    }
+    expect(payloads().every(item => item.variantId === '')).toBe(true);
+    expect(buyLinks().every(link => !link.hasAttribute('href'))).toBe(true);
+    applyVariant(document, { productId: 'p1', variantId: 'shoe-38', variantLabel: '38 / Black', availableQuantity: 1, pricePaisa: 499900 });
+    expect(payloads().every(item => item.variantId === 'shoe-38' && item.variantLabel === '38 / Black')).toBe(true);
+    expect(buyLinks().every(link => link.getAttribute('href') === '/buy-now/bin-sayed-three-piece?variantId=shoe-38')).toBe(true);
+    expect(addButtons()[0].querySelector('[data-add-label]')?.textContent).toBe('Add to cart');
+  });
+
   it('moves price, size, stock, both add buttons and both buy links to the new variant', () => {
     bindProductView();
     change({ productId: 'p1', variantId: 'v2', variantLabel: 'L', availableQuantity: 2, pricePaisa: 549900 });

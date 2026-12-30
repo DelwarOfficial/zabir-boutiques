@@ -19,7 +19,8 @@ export function getStaticPaths() {
 const { product } = Astro.props;
 const cspNonce = Astro.locals.cspNonce;
 const isDemo = product.isDemo === true;
-const outOfStock = product.availableQuantity <= 0;
+const requiresSizeSelection = product.categorySlug === 'shoes';
+const outOfStock = requiresSizeSelection || product.availableQuantity <= 0;
 const SITE = Astro.site?.origin ?? "https://zabirboutiques.com";
 
 // Seed products carry no photo of their own: the first photo of their
@@ -40,7 +41,7 @@ const buyHref = `/buy-now/${product.slug}?variantId=${product.variantId}`;
 // so they work before any island hydrates and move with the chosen variant.
 const addToCartPayload = JSON.stringify({
   productId: product.id,
-  variantId: product.variantId,
+  variantId: requiresSizeSelection ? '' : product.variantId,
   title: product.title,
   imageUrl: product.imageUrl,
   variantLabel: product.variantLabel,
@@ -66,7 +67,7 @@ const productJsonLd = JSON.stringify({
     "@type": "Offer",
     "price": (product.pricePaisa / 100).toFixed(2),
     "priceCurrency": "BDT",
-    "availability": outOfStock ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+    "availability": product.availableQuantity <= 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
     "url": `${SITE}/products/${product.slug}`,
     "seller": { "@type": "Organization", "name": "Zabir Boutiques" },
   },
@@ -97,11 +98,15 @@ const breadcrumbJsonLd = JSON.stringify({
 
       <div class="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p data-pdp-price class="tabular font-heading text-3xl font-extrabold text-[var(--ink)]">{formatPaisa(product.pricePaisa)}</p>
-        {showVariant && <span data-pdp-variant lang="en" class="text-base font-semibold text-[var(--ink-secondary)]">{product.variantLabel}</span>}
+        {(showVariant || requiresSizeSelection) && <span data-pdp-variant lang="en" class="text-base font-semibold text-[var(--ink-secondary)]">{requiresSizeSelection ? 'Choose a size' : product.variantLabel}</span>}
       </div>
       <p data-pdp-stock lang="en" class="mt-2 text-[13px] font-semibold text-[var(--ink)]">{stockText}</p>
       <p class="mt-2 text-[13px]">
-        <a href="/size-guide" class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">Size guide</a>
+        {requiresSizeSelection ? (
+          <a href="/size-guide#shoes" class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">Shoe size guide</a>
+        ) : (
+          <a href="/size-guide" class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4 hover:text-[var(--brand-strong)]">Size guide</a>
+        )}
       </p>
 
       {isDemo && (
@@ -133,8 +138,9 @@ const breadcrumbJsonLd = JSON.stringify({
 
     <div data-reveal-group class="min-w-0 md:col-start-2 md:row-start-2">
       {!isDemo && <VariantSelector
-        client:idle
+        client:load
         productId={product.id}
+        requireSelection={requiresSizeSelection}
         baseVariantId={product.variantId}
         baseVariantLabel={product.variantLabel}
         basePricePaisa={product.pricePaisa}
@@ -145,6 +151,7 @@ const breadcrumbJsonLd = JSON.stringify({
         <div data-reveal class="mt-6 grid gap-3 xl:grid-cols-2">
           <a
             data-pdp-buy
+            data-buy-path={`/buy-now/${product.slug}`}
             href={outOfStock ? undefined : buyHref}
             aria-disabled={outOfStock || undefined}
             lang="en"
@@ -160,7 +167,7 @@ const breadcrumbJsonLd = JSON.stringify({
             class="press tap-44 flex h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--surface-soft)] px-6 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-            <span data-add-label>Add to cart</span>
+             <span data-add-label data-rest="Add to cart">{requiresSizeSelection ? 'Choose a size' : 'Add to cart'}</span>
           </button>
         </div>
       )}
@@ -326,10 +333,11 @@ const breadcrumbJsonLd = JSON.stringify({
           class="press tap-44 flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--bg)] px-4 text-base font-bold text-[var(--ink)] hover:bg-[var(--brand-light)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-          <span data-add-label>Add</span>
+           <span data-add-label data-rest="Add">{requiresSizeSelection ? 'Choose a size' : 'Add'}</span>
         </button>
         <a
           data-pdp-buy
+          data-buy-path={`/buy-now/${product.slug}`}
           href={outOfStock ? undefined : buyHref}
           aria-disabled={outOfStock || undefined}
           lang="en"

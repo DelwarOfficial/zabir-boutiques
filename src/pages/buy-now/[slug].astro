@@ -14,6 +14,7 @@ import PhotoCredit from "@/components/product/PhotoCredit.astro";
 import PurchaseInfo from "@/components/product/PurchaseInfo.astro";
 import { loadPublicSettings, deliveryPaisa, type PublicSettings } from "@/lib/server/public-settings-db";
 import { DELIVERY_CHARGE_PAISA } from "@/lib/delivery-charges";
+import { availableShoeVariant } from "@/lib/shoe-variants";
 import type { DirectCheckoutState } from "@/lib/do-client";
 import { buyObjectKey, resolveDirectCheckoutStub } from "@/lib/do-client";
 import { env } from "cloudflare:workers";
@@ -29,6 +30,20 @@ const { slug } = Astro.params;
 // A stale `?sid=` from a bookmarked/shared pre-V8 link is ignored, not honored.
 let sid = readBuyNowSessionCookie(Astro.request);
 let bindingSecret = readBuyNowBindingCookie(Astro.request);
+const shoeProduct = await env.DB.prepare(
+  `SELECT p.id FROM products p JOIN categories c ON c.id = p.category_id
+   WHERE p.slug = ?1 AND p.status = 'published' AND c.slug = 'shoes'`
+).bind(slug).first<{ id: string }>();
+if (shoeProduct) {
+  const requestedVariant = Astro.url.searchParams.get("variantId");
+  if (requestedVariant || !sid) {
+    if (!await availableShoeVariant(env.DB, shoeProduct.id, requestedVariant)) {
+      return Astro.redirect(`/products/${slug}#variant-selection`);
+    }
+    // A new explicit choice supersedes an older direct-checkout cookie.
+    sid = null;
+  }
+}
 
 // 1. Direct landing page access: generate session if sid is missing
 if (!sid) {
@@ -104,6 +119,7 @@ if (!sid) {
   // landing page's own use, but strip sid if a stale one was present.
   const newParams = new URLSearchParams(Astro.url.searchParams);
   newParams.delete("sid");
+  if (shoeProduct) newParams.delete("variantId");
   const query = newParams.toString();
   const headers = new Headers();
   appendBuyNowSessionCookies(headers, Astro.request, { sessionId, bindingSecret: newBindingSecret });
@@ -187,7 +203,7 @@ const images = await env.DB.prepare(
 ).bind(product.id).all<{ id: string; r2_key: string; alt_text: string | null; width: number | null; height: number | null; sort_order: number }>();
 
 type ProductImage = { id: string; r2_key: string; alt_text: string | null; width: number | null; height: number | null; sort_order: number };
-type ProductVariant = { id: string; size: string | null; color: string | null; sku: string; price_paisa: number };
+type ProductVariant = { id: string; size: string | null; color: string | null; sku: string; price_paisa: number; available: number };
 
 const storedImages: ProductImage[] = images.results ?? [];
 const imageList = storedImages.filter((image) => !collectionPhotoForSeed(image.r2_key));
@@ -197,15 +213,20 @@ const primaryAlt = imageList[0]?.alt_text ?? product.name;
 
 // Load ALL variants for size/color options
 const variants = await env.DB.prepare(
-  `SELECT v.id, v.size, v.color, v.sku, COALESCE(v.price_paisa, p.price_paisa) AS price_paisa
-   FROM product_variants v
-   JOIN products p ON p.id = v.product_id
+  `SELECT v.id, v.size, v.color, v.sku, COALESCE(v.price_paisa, p.price_paisa) AS price_paisa,
+          MAX(0, COALESCE(i.quantity, 0) - COALESCE(i.reserved_quantity, 0) - COALESCE(i.sold_quantity, 0)) AS available
+    FROM product_variants v
+    JOIN products p ON p.id = v.product_id
+    LEFT JOIN inventory_items i ON i.variant_id = v.id
    WHERE v.product_id = ?1 AND v.is_deleted = 0
    ORDER BY v.size, v.color`
 ).bind(product.id).all<ProductVariant>();
 
 const variantList: ProductVariant[] = variants.results ?? [];
-const selectedVariant = variantList.find(v => v.id === session.variantId) ?? variantList[0];
+const selectedVariant = variantList.find(v => v.id === session.variantId) ?? (shoeProduct ? undefined : variantList[0]);
+if (shoeProduct && (!selectedVariant || !await availableShoeVariant(env.DB, product.id, session.variantId))) {
+  return Astro.redirect(`/products/${slug}#variant-selection`);
+}
 
 // Store settings (phone, WhatsApp, delivery charges) come from the database through
 // the same loader the public settings API uses. The form shows what checkout will
@@ -268,7 +289,7 @@ const pageDescription = `${product.name} at Zabir Boutiques, Wari, Dhaka. Order 
           insideDhakaPaisa={INSIDE_DHAKA}
           outsideDhakaPaisa={OUTSIDE_DHAKA}
           initialDraft={session.formDraft}
-          variants={variantList.map(v => ({ id: v.id, size: v.size, color: v.color, pricePaisa: v.price_paisa }))}
+          variants={variantList.map(v => ({ id: v.id, size: v.size, color: v.color, pricePaisa: v.price_paisa, availableQuantity: v.available }))}
           selectedVariantId={selectedVariant?.id ?? ''}
           turnstileSiteKey={turnstileSiteKey}
         />
@@ -333,7 +354,9 @@ const pageDescription = `${product.name} at Zabir Boutiques, Wari, Dhaka. Order 
       </div>
       <div data-reveal>
         <dt class="text-base font-bold text-[var(--ink)]">What if the size is not right?</dt>
-        <dd class="mt-1 text-base leading-relaxed text-[var(--ink)]">We exchange it. Please keep the piece undamaged.</dd>
+        <dd class="mt-1 text-base leading-relaxed text-[var(--ink)]">{shoeProduct
+          ? 'Please contact us to confirm footwear size-exchange terms before ordering.'
+          : 'We exchange it. Please keep the piece undamaged.'}</dd>
       </div>
       <div data-reveal>
         <dt class="text-base font-bold text-[var(--ink)]">How is the order confirmed?</dt>

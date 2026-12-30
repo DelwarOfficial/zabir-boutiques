@@ -4,6 +4,7 @@ import { requireAuth, requirePermission } from '../../../../lib/rbac';
 import { writeCriticalAuditLog, clientIp, userAgent } from '../../../../lib/audit';
 import { nowSql } from '../../../../lib/dates';
 import type { CreateProductInput, CreateProductResult } from '../../../../types/product';
+import { validateShoeVariants } from '../../../../lib/shoe-variants';
 
 function slugify(name: string): string {
   return name.toLowerCase()
@@ -40,9 +41,11 @@ export async function POST(context: APIContext): Promise<Response> {
   if (description && description.length > 10000) return Response.json({ ok: false, error: 'Description too long (max 10000 chars)' }, { status: 400 });
 
   const categoryId = body.categoryId?.trim() || null;
+  let categorySlug: string | undefined;
   if (categoryId) {
-    const cat = await env.DB.prepare('SELECT 1 FROM categories WHERE id = ?1 AND is_active = 1').bind(categoryId).first();
+    const cat = await env.DB.prepare('SELECT slug FROM categories WHERE id = ?1 AND is_active = 1').bind(categoryId).first<{ slug: string }>();
     if (!cat) return Response.json({ ok: false, error: 'Invalid category' }, { status: 400 });
+    categorySlug = cat.slug;
   }
 
   let slug = slugify(body.slug ?? body.name);
@@ -68,6 +71,10 @@ export async function POST(context: APIContext): Promise<Response> {
 
   const variants = Array.isArray(body.variants) ? body.variants : [];
   if (variants.length === 0) return Response.json({ ok: false, error: 'At least one variant is required' }, { status: 400 });
+  if (categorySlug === 'shoes') {
+    const error = validateShoeVariants(variants);
+    if (error) return Response.json({ ok: false, error }, { status: 400 });
+  }
 
   for (const [i, v] of variants.entries()) {
     const sku = (v.sku ?? '').trim();
