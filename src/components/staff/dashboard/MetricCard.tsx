@@ -63,7 +63,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
       <div className="flex items-start justify-between gap-3">
         <p className="m-0 text-sm font-medium text-muted">{title}</p>
         {Icon && (
-          <span className="shrink-0 rounded-lg bg-surface-soft p-2 text-muted">
+          <span className="shrink-0 rounded-lg bg-brand-light p-2 text-brand">
             <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
           </span>
         )}

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Search as SearchIcon, Plus as PlusIcon, Minus as MinusIcon, X as XIcon, TriangleAlert as AlertIcon, Check } from 'lucide-react';
 import type { InventoryVariant, InventoryMovement, AdjustStockResult } from '../../types/inventory';
 import { ADJUSTMENT_REASONS } from '../../types/inventory';
 
@@ -52,11 +53,6 @@ function reasonLabel(reason: string): string {
   return ADJUSTMENT_REASONS.find(r => r.value === reason)?.label || reason;
 }
 
-function SearchIcon() { return <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>; }
-function PlusIcon() { return <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5v14"/></svg>; }
-function MinusIcon() { return <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14"/></svg>; }
-function XIcon() { return <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12"/></svg>; }
-function AlertIcon() { return <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 9v4M12 17h.01"/><path d="M3.09 21h17.82a1 1 0 0 0 .86-1.5L13.13 3.4a1 1 0 0 0-1.74 0L2.23 19.5a1 1 0 0 0 .86 1.5z"/></svg>; }
 
 export default function InventoryAdjustmentManager() {
   const [tab, setTab] = useState<'variants' | 'movements'>('variants');
@@ -514,7 +510,7 @@ export default function InventoryAdjustmentManager() {
           onClick={e => e.target === e.currentTarget && (closeAdjust())}>
           <div className="[background:#fff] [border-radius:12px] [width:380px] [max-width:90vw] [padding:1.5rem] text-center [box-shadow:0_20px_60px_rgba(0,0,0,0.2)]">
             <div className="[width:48px] [height:48px] [border-radius:50%] [background:#dcfce7] flex items-center justify-center [margin:0_auto_0.75rem]">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2"><path d="M20 6 9 17l-5-5"/></svg>
+              <Check size={24} className="text-green-600" />
             </div>
             <h3 className="[margin:0_0_0.25rem] [font-size:1rem] [font-weight:700]">Stock Adjusted</h3>
             <p className="[margin:0] [font-size:0.85rem] [color:var(--muted,_#6b7280)]">

@@ -20,7 +20,7 @@ const queue = await env.DB.prepare(
 const rows = queue.results ?? [];
 ---
 <StaffLayout title="Packing Queue" user={user}>
-  <PageHeader title="Packing Queue" subtitle={`${rows.length} orders ready to pack or in progress.`}>
+  <PageHeader icon="packing" title="Packing Queue" subtitle={`${rows.length} orders ready to pack or in progress.`}>
     <Fragment slot="actions">
       <a href="/staff/packing/packed" class="px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Packed</a>
       <a href="/staff/packing/courier" class="px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Courier</a>

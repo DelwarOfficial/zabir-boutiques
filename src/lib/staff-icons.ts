@@ -3,12 +3,11 @@
  * installed lucide-react v0.468.0 package). One entry per SEMANTIC name;
  * UI code never references glyph names. Rendered via
  * src/components/staff/ui/Icon.astro (inline SVG, currentColor, no fetch).
- * To refresh after a lucide-react upgrade: re-run the extraction (parse
- * each dist/esm/icons/<name>.js createLucideIcon array, strip key attrs),
- * keep semantic names stable, and swap glyph mappings only in this file.
+ * Regenerate with the extraction approach in docs/graphify-astro-ecc-ui-promax.md §21
+ * when lucide-react is upgraded: swap a mapping here, keep names stable.
  */
 export type StaffIconName =
-  | 'dashboard' | 'reports' | 'orders' | 'createOrder' | 'inStore' | 'pos' | 'posHistory' | 'myOrders' | 'productSearch' | 'customerNotes' | 'salesDashboard' | 'products' | 'newProduct' | 'inventory' | 'mediaUpload' | 'reviews' | 'packing' | 'packed' | 'courier' | 'printSlips' | 'support' | 'orderSearch' | 'escalations' | 'fraud' | 'coupons' | 'staffUsers' | 'roles' | 'settings' | 'security' | 'mediaR2' | 'apiCode' | 'backups' | 'audit' | 'guardrails' | 'menu' | 'close' | 'chevronDown' | 'chevronRight' | 'chevronUp' | 'panelToggle' | 'more' | 'home' | 'ordersTab' | 'arrowRight' | 'check' | 'checkCheck' | 'plus' | 'minus' | 'alert' | 'loader' | 'logout' | 'eye' | 'eyeOff' | 'clock' | 'searchX' | 'inbox' | 'trendingUp' | 'trendingDown' | 'info' | 'circleCheck';
+  | 'dashboard' | 'reports' | 'orders' | 'createOrder' | 'inStore' | 'pos' | 'posHistory' | 'myOrders' | 'productSearch' | 'customerNotes' | 'salesDashboard' | 'products' | 'newProduct' | 'inventory' | 'mediaUpload' | 'reviews' | 'packing' | 'packed' | 'courier' | 'printSlips' | 'support' | 'orderSearch' | 'escalations' | 'fraud' | 'coupons' | 'staffUsers' | 'roles' | 'settings' | 'security' | 'mediaR2' | 'apiCode' | 'backups' | 'audit' | 'guardrails' | 'menu' | 'close' | 'chevronDown' | 'chevronRight' | 'chevronUp' | 'panelToggle' | 'more' | 'home' | 'ordersTab' | 'arrowRight' | 'check' | 'checkCheck' | 'plus' | 'minus' | 'alert' | 'loader' | 'logout' | 'eye' | 'eyeOff' | 'clock' | 'searchX' | 'inbox' | 'trendingUp' | 'trendingDown' | 'info' | 'circleCheck' | 'shield' | 'search';
 
 export type IconNode = readonly (readonly [string, Record<string, string>])[];
 
@@ -73,6 +72,8 @@ export const STAFF_ICONS: Record<StaffIconName, IconNode> = {
   trendingDown: [["polyline",{"points":"22 17 13.5 8.5 8.5 13.5 2 7"}],["polyline",{"points":"16 17 22 17 22 11"}]],
   info: [["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 16v-4"}],["path",{"d":"M12 8h.01"}]],
   circleCheck: [["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m9 12 2 2 4-4"}]],
+  shield: [["path",{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}]],
+  search: [["circle",{"cx":"11","cy":"11","r":"8"}],["path",{"d":"m21 21-4.3-4.3"}]],
 };
 
 export function hasStaffIcon(name: string): name is StaffIconName {

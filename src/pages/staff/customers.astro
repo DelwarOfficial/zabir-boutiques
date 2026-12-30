@@ -25,7 +25,7 @@ const fmt = (paisa: number) => `৳${Math.floor(paisa / 100).toLocaleString('en-
 ---
 
 <StaffLayout title="Customers" user={user}>
-  <PageHeader title="Customers" subtitle="Every phone that ever ordered — aggregates refreshed per order.">
+  <PageHeader icon="staffUsers" title="Customers" subtitle="Every phone that ever ordered — aggregates refreshed per order.">
     <form slot="actions" method="get" role="search" class="flex w-full min-w-0 gap-2 sm:w-auto">
       <label for="customer-search" class="sr-only">Search customers by phone, name or email</label>
       <input id="customer-search" name="q" type="search" value={q} placeholder="Phone, name or email" class="control min-w-0 flex-1 sm:w-64" />

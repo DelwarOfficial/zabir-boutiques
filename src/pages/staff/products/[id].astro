@@ -38,7 +38,7 @@ const images = await env.DB.prepare(
 ).bind(id).all<any>();
 ---
 <StaffLayout title={product.name} user={user}>
-  <PageHeader title={product.name} subtitle={`${product.category_name || 'Uncategorized'} · ${product.status}`}>
+  <PageHeader icon="products" title={product.name} subtitle={`${product.category_name || 'Uncategorized'} · ${product.status}`}>
     <Fragment slot="actions">
       <span class={`px-2 py-1 rounded text-[10px] font-semibold ${product.status === 'published' ? 'bg-green-100 text-green-800' : product.status === 'archived' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>{product.status}</span>
     </Fragment>

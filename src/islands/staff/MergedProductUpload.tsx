@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { LoaderCircle, ArrowLeft, ArrowRight, Banknote, Check, CloudUpload, Expand, Grip, Image as ImageIcon, Plus, Trash2, TriangleAlert, UserPlus, X } from 'lucide-react';
 import type { Category, VariantInput } from '../../types/product';
 
 function getCsrf(): string {
@@ -219,7 +220,7 @@ export default function MergedProductUpload() {
     return (
       <div className="max-w-lg mx-auto text-center py-8 fade-up">
         <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-          <svg className="w-7 h-7 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M20 6 9 17l-5-5"/></svg>
+          <Check className="w-7 h-7 text-green-600" size={28} />
         </div>
         <h2 className="text-xl font-extrabold m-0">Product Created</h2>
         <p className="text-sm text-muted mt-1 mb-5">{result.name} &mdash; {result.variantCount} variant{result.variantCount > 1 ? 's' : ''}</p>
@@ -228,7 +229,7 @@ export default function MergedProductUpload() {
         )}
         <div className="flex gap-3 justify-center flex-wrap">
           <a href={`/staff/products/${result.productId}`} className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary text-black text-sm font-semibold rounded-lg no-underline hover:opacity-90 transition-all">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <UserPlus className="w-4 h-4" size={16} />
             View Product
           </a>
           <button onClick={() => window.location.reload()} className="px-4 py-2 text-sm font-semibold rounded-lg border border-line bg-surface cursor-pointer hover:bg-surface-soft transition-all">
@@ -255,7 +256,7 @@ export default function MergedProductUpload() {
     <div className="max-w-3xl">
       {error && (
         <div className="flex items-center gap-2 p-3 mb-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-          <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M12 9v4M12 17h.01"/><path d="M3.09 21h17.82a1 1 0 0 0 .86-1.5L13.13 3.4a1 1 0 0 0-1.74 0L2.23 19.5a1 1 0 0 0 .86 1.5z"/></svg>
+          <TriangleAlert className="w-4 h-4 shrink-0" size={16} />
           {error}
         </div>
       )}
@@ -284,7 +285,7 @@ export default function MergedProductUpload() {
       {step === 0 && (
         <div className="fade-up">
           <div className={SECTION_CLS}>
-            <svg className="w-4 h-4 inline mr-1.5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            <UserPlus className="w-4 h-4 inline mr-1.5 mb-0.5" size={16} />
             Basic Information
           </div>
           <div className={gridCols}>
@@ -318,7 +319,7 @@ export default function MergedProductUpload() {
           </div>
 
           <div className={SECTION_CLS}>
-            <svg className="w-4 h-4 inline mr-1.5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <Banknote className="w-4 h-4 inline mr-1.5 mb-0.5" size={16} />
             Pricing
           </div>
           <div className={gridCols}>
@@ -341,7 +342,7 @@ export default function MergedProductUpload() {
           </div>
 
           <div className={SECTION_CLS}>
-            <svg className="w-4 h-4 inline mr-1.5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <Expand className="w-4 h-4 inline mr-1.5 mb-0.5" size={16} />
             SEO
           </div>
           <div className={gridCols}>
@@ -360,7 +361,7 @@ export default function MergedProductUpload() {
           <div className="flex justify-end mt-6 pt-4 border-t border-line">
             <button onClick={() => { const err = validateBasic(); if (err) { setError(err); return; } setError(''); setStep(1); }} className={`${BTN_CLS} bg-primary text-black hover:opacity-90`}>
               Next: Variants
-              <svg className="w-4 h-4 inline ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <ArrowRight className="w-4 h-4 inline ml-1" size={16} />
             </button>
           </div>
         </div>
@@ -370,11 +371,10 @@ export default function MergedProductUpload() {
       {step === 1 && (
         <div className="fade-up">
           <div className={SECTION_CLS}>
-            <svg className="w-4 h-4 inline mr-1.5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M7 7h.01M7 3h.01M3 7h.01M3 3h.01M17 7h.01M17 3h.01M13 7h.01M13 3h.01M21 7h.01M21 3h.01"/>
-              <rect x="3" y="11" width="18" height="10" rx="2"/></svg>
+            <Grip className="w-4 h-4 inline mr-1.5 mb-0.5" size={16} />
             Variants ({variants.length})
             <button onClick={addVariant} className="ml-3 inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold rounded-md bg-primary text-black border-0 cursor-pointer hover:opacity-90">
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5v14"/></svg>
+              <Plus className="w-3 h-3" size={12} />
               Add
             </button>
           </div>
@@ -421,7 +421,7 @@ export default function MergedProductUpload() {
                     <td className="px-2.5 py-1.5">
                       <button onClick={() => removeVariant(i)} disabled={variants.length <= 1}
                         className={`p-1 border-0 bg-none cursor-pointer disabled:cursor-default ${variants.length > 1 ? 'text-[#ef4444]' : 'text-[#d1d5db]'}`}>
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        <Trash2 className="w-3.5 h-3.5" size={14} />
                       </button>
                     </td>
                   </tr>
@@ -432,12 +432,12 @@ export default function MergedProductUpload() {
 
           <div className="flex justify-between mt-6 pt-4 border-t border-line">
             <button onClick={() => { setError(''); setStep(0); }} className={`${BTN_CLS} border border-line bg-surface text-ink hover:bg-surface-soft`}>
-              <svg className="w-4 h-4 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <ArrowLeft className="w-4 h-4 inline mr-1" size={16} />
               Back
             </button>
             <button onClick={() => { const err = validateVariants(); if (err) { setError(err); return; } setError(''); setStep(2); }} className={`${BTN_CLS} bg-primary text-black hover:opacity-90`}>
               Next: Media
-              <svg className="w-4 h-4 inline ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <ArrowRight className="w-4 h-4 inline ml-1" size={16} />
             </button>
           </div>
         </div>
@@ -447,7 +447,7 @@ export default function MergedProductUpload() {
       {step === 2 && (
         <div className="fade-up">
           <div className={SECTION_CLS}>
-            <svg className="w-4 h-4 inline mr-1.5 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M4 16l4.5-4.5a2 2 0 0 1 2.83 0L16 16m-2-2l1.5-1.5a2 2 0 0 1 2.83 0L20 16"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+            <ImageIcon className="w-4 h-4 inline mr-1.5 mb-0.5" size={16} />
             Media â€” Images will upload after product creation
           </div>
 
@@ -459,7 +459,7 @@ export default function MergedProductUpload() {
             className="border-2 border-dashed border-line rounded-xl p-8 text-center cursor-pointer hover:border-brand/40 transition-all mb-4"
             onClick={() => fileInputRef.current?.click()}
           >
-            <svg className="w-8 h-8 mx-auto text-muted mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5"><path d="M7 16a4 4 0 0 1-.88-7.903A5 5 0 1 1 15.9 6L16 6a5 5 0 0 1 1 9.9M15 13l-3-3m0 0-3 3m3-3v12"/></svg>
+            <CloudUpload className="w-8 h-8 mx-auto text-muted mb-2" size={32} strokeWidth={1.5} />
             <p className="text-sm text-ink-secondary m-0">Drop images here or click to browse</p>
             <p className="text-[10px] text-muted mt-1 m-0">JPEG, PNG, WebP, GIF, AVIF â€” max 20MB each</p>
             <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple
@@ -475,15 +475,15 @@ export default function MergedProductUpload() {
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all flex items-center justify-center gap-2">
                     <button onClick={() => removeImage(i)}
                       className="opacity-0 group-hover:opacity-100 p-1.5 bg-red-600 text-white rounded-full border-0 cursor-pointer transition-all hover:bg-red-600">
-                      <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M6 18L18 6M6 6l12 12"/></svg>
+                      <X className="w-3.5 h-3.5" size={14} />
                     </button>
                   </div>
                   <div className="px-2 py-1">
                     <p className="text-[10px] text-muted truncate m-0">{img.file.name}</p>
                     <p className="text-[9px] text-muted m-0">{(img.file.size / 1024).toFixed(0)} KB</p>
                   </div>
-                  {img.uploaded && <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-green-500 flex items-center justify-center"><svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path d="M20 6 9 17l-5-5"/></svg></div>}
-                  {img.error && <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-600 flex items-center justify-center"><svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path d="M6 18L18 6M6 6l12 12"/></svg></div>}
+                  {img.uploaded && <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-green-500 flex items-center justify-center"><Check className="w-2.5 h-2.5 text-white" size={10} /></div>}
+                  {img.error && <div className="absolute top-1 right-1 w-4 h-4 rounded-full bg-red-600 flex items-center justify-center"><X className="w-2.5 h-2.5 text-white" size={10} /></div>}
                 </div>
               ))}
             </div>
@@ -491,12 +491,12 @@ export default function MergedProductUpload() {
 
           <div className="flex justify-between mt-6 pt-4 border-t border-line">
             <button onClick={() => { setError(''); setStep(1); }} className={`${BTN_CLS} border border-line bg-surface text-ink hover:bg-surface-soft`}>
-              <svg className="w-4 h-4 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <ArrowLeft className="w-4 h-4 inline mr-1" size={16} />
               Back
             </button>
             <button onClick={() => { setError(''); setStep(3); }} className={`${BTN_CLS} bg-primary text-black hover:opacity-90`}>
               Next: Review
-              <svg className="w-4 h-4 inline ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              <ArrowRight className="w-4 h-4 inline ml-1" size={16} />
             </button>
           </div>
         </div>
@@ -506,7 +506,7 @@ export default function MergedProductUpload() {
       {step === 3 && (
         <div className="fade-up">
           <div className="flex items-start gap-2 p-3 mb-5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
-            <svg className="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M12 9v4M12 17h.01"/><path d="M3.09 21h17.82a1 1 0 0 0 .86-1.5L13.13 3.4a1 1 0 0 0-1.74 0L2.23 19.5a1 1 0 0 0 .86 1.5z"/></svg>
+            <TriangleAlert className="w-4 h-4 shrink-0 mt-0.5" size={16} />
             <div>
               <strong className="block mb-0.5">Review before creating</strong>
               This will create the product, {variants.length} variant{variants.length > 1 ? 's' : ''}, initialize inventory, and upload {images.length} image{images.length !== 1 ? 's' : ''}. All changes are audit-logged.
@@ -566,19 +566,19 @@ export default function MergedProductUpload() {
           <div className="flex justify-between mt-6 pt-4 border-t border-line">
             <button onClick={() => { setError(''); setStep(2); }} disabled={submitting}
               className={`${BTN_CLS} border border-line bg-surface text-ink hover:bg-surface-soft`}>
-              <svg className="w-4 h-4 inline mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              <ArrowLeft className="w-4 h-4 inline mr-1" size={16} />
               Back
             </button>
             <button onClick={submit} disabled={submitting}
               className={`${BTN_CLS} ${submitting ? 'bg-muted' : 'bg-green-700 hover:bg-green-700'} text-white flex items-center gap-1.5`}>
               {submitting ? (
                 <>
-                  <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" className="opacity-30"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
+                  <LoaderCircle className="w-4 h-4 animate-spin" />
                   Creating...
                 </>
               ) : (
                 <>
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M5 13l4 4L19 7"/></svg>
+                  <Check className="w-4 h-4" size={16} />
                   Create Product &amp; Upload
                 </>
               )}

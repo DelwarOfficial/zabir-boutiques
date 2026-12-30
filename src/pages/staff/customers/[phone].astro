@@ -37,7 +37,7 @@ const cspNonce = Astro.locals.cspNonce;
 ---
 
 <StaffLayout title={`Customer ${customer.name}`} user={user}>
-  <PageHeader title={customer.name} subtitle={`${customer.phone} · customer since ${customer.first_order_at}`}>
+  <PageHeader icon="staffUsers" title={customer.name} subtitle={`${customer.phone} · customer since ${customer.first_order_at}`}>
     <a slot="actions" href="/staff/customers" class="inline-flex min-h-10 items-center rounded-md border border-[var(--line)] px-3 py-1.5 text-xs font-semibold no-underline">← All customers</a>
   </PageHeader>
 

@@ -8,7 +8,7 @@ if (!user) return Astro.redirect('/staff/login');
 if (!can(user.role, 'support.note')) return new Response('Forbidden', { status: 403 });
 ---
 <StaffLayout title="Customer Notes" user={user}>
-  <PageHeader title="Customer Notes" subtitle="View and add customer notes across orders." />
+  <PageHeader icon="customerNotes" title="Customer Notes" subtitle="View and add customer notes across orders." />
   <ComingSoon title="Customer notes are coming" description="A running log of notes per customer so the whole team shares the same context.">
     <ul class="list-disc pl-5 space-y-1">
       <li>Add timestamped notes against a phone number</li>

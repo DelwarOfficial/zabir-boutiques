@@ -25,7 +25,7 @@ const cspNonce = Astro.locals.cspNonce;
 ---
 
 <StaffLayout title="Review Moderation" user={user}>
-  <PageHeader title="Review Moderation" subtitle="Approve verified-purchase reviews or hide abusive ones.">
+  <PageHeader icon="reviews" title="Review Moderation" subtitle="Approve verified-purchase reviews or hide abusive ones.">
     <div slot="actions" class="flex gap-1.5">
       {["pending", "approved", "hidden"].map((s) => (
         <a href={`/staff/reviews?status=${s}`} class={`inline-flex min-h-10 items-center px-3 py-1.5 rounded-md text-xs font-semibold no-underline ${filter === s ? "bg-primary text-black" : "border border-[var(--line)] text-[var(--ink-secondary)]"}`}>{s}</a>

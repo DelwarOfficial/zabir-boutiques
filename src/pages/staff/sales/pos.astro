@@ -23,7 +23,7 @@ const rows = variants.results ?? [];
 const cspNonce = Astro.locals.cspNonce;
 ---
 <StaffLayout title="POS Invoice" user={user}>
-  <PageHeader title="POS Invoice" subtitle="In-store sale with thermal receipt." />
+  <PageHeader icon="pos" title="POS Invoice" subtitle="In-store sale with thermal receipt." />
 
   <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
     <!-- Cart + payments -->

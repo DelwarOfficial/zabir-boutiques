@@ -10,6 +10,6 @@ if (!can(user.role, 'inventory.manage')) return new Response('Forbidden', { stat
 ---
 
 <StaffLayout title="Stock Adjustments" user={user}>
-  <PageHeader title="Stock Adjustments" subtitle="Search variants, adjust stock levels, and view movement history" />
+  <PageHeader icon="inventory" title="Stock Adjustments" subtitle="Search variants, adjust stock levels, and view movement history" />
   <InventoryAdjustmentManager client:load />
 </StaffLayout>

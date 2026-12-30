@@ -1,11 +1,15 @@
 ---
+import Icon from "./Icon.astro";
+import type { StaffIconName } from "@/lib/staff-icons";
+
 export type BadgeVariant = 'default' | 'success' | 'danger' | 'warning' | 'brand';
 
 interface Props {
   variant?: BadgeVariant;
+  icon?: StaffIconName;
 }
 
-const { variant = 'default' } = Astro.props;
+const { variant = 'default', icon } = Astro.props;
 
 const styles: Record<BadgeVariant, string> = {
   default: 'bg-surface-soft text-ink-secondary',
@@ -16,6 +20,7 @@ const styles: Record<BadgeVariant, string> = {
 };
 ---
 
-<span class={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full ${styles[variant]}`}>
+<span class={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold rounded-full ${styles[variant]}`}>
+  {icon && <Icon name={icon} size={12} />}
   <slot />
 </span>

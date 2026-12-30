@@ -45,6 +45,6 @@ try {
 ---
 
 <StaffLayout title="Roles & Permissions" user={user}>
-  <PageHeader title="Roles & Permissions" subtitle="Create, edit, and manage roles and permissions" />
+  <PageHeader icon="roles" title="Roles & Permissions" subtitle="Create, edit, and manage roles and permissions" />
   <RbacManager client:load initialRoles={initialRoles} csrfToken={readCsrfCookie(Astro.request) ?? ''} />
 </StaffLayout>

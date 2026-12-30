@@ -10,6 +10,6 @@ if (!can(user.role, 'products.manage')) return new Response('Forbidden', { statu
 ---
 
 <StaffLayout title="New Product" user={user}>
-  <PageHeader title="New Product" subtitle="Create a new product with variants and inventory" />
+  <PageHeader icon="newProduct" title="New Product" subtitle="Create a new product with variants and inventory" />
   <MergedProductUpload client:load />
 </StaffLayout>

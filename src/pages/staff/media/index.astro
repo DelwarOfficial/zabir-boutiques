@@ -7,7 +7,7 @@ if (!user) return Astro.redirect("/staff/login");
 if (!can(user.role, "media.upload")) return new Response("Forbidden", { status: 403 });
 ---
 <StaffLayout title="Media Upload" user={user}>
-  <PageHeader title="Media Upload" subtitle="Upload product images. Automatically compressed with WebP thumbnails." />
+  <PageHeader icon="mediaUpload" title="Media Upload" subtitle="Upload product images. Automatically compressed with WebP thumbnails." />
   <div class="bg-surface border border-line rounded-lg p-8 text-center max-w-lg mx-auto">
     <p class="text-ink-secondary mb-4">Media upload is now integrated into the product creation flow.</p>
     <a href="/staff/products/new"

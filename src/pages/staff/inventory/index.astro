@@ -34,7 +34,7 @@ const alerts = await env.DB.prepare(
 ---
 
 <StaffLayout title="Inventory" user={user}>
-  <PageHeader title="Inventory" subtitle={`${inventory.results?.length || 0} items`} />
+  <PageHeader icon="inventory" title="Inventory" subtitle={`${inventory.results?.length || 0} items`} />
 
   {alerts.results?.length > 0 && (
     <div style="background:#fef3c7;border:1px solid #f59e0b;border-radius:8px;padding:0.75rem 1rem;margin-bottom:1rem;">

@@ -30,7 +30,7 @@ try {
 const totalRevenue = rows.filter(r => r.status === 'paid').reduce((s, r) => s + r.total_paisa, 0);
 ---
 <StaffLayout title="POS Invoices" user={user}>
-  <PageHeader title="POS Invoices" subtitle={`Last ${safeDays} days · ${rows.length} invoice${rows.length === 1 ? '' : 's'}`}>
+  <PageHeader icon="posHistory" title="POS Invoices" subtitle={`Last ${safeDays} days · ${rows.length} invoice${rows.length === 1 ? '' : 's'}`}>
     <form method="get" class="flex items-center gap-2 text-xs">
       <label for="days" class="text-muted">Range:</label>
       <select id="days" name="days"

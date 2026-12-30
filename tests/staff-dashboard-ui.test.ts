@@ -80,8 +80,8 @@ describe('staff dashboard shell polish', () => {
     expect(src).toContain('created_at >= ? AND created_at < ?');
     expect(src.match(/SELECT MIN\(created_at\)/g)).toHaveLength(2);
     expect(src).toContain('vs yesterday');
-    expect(src).toContain('<Card title="Fraud flags">');
-    expect(src).toContain('<Card title="Low stock">');
+    expect(src).toContain('<Card title="Fraud flags" icon="fraud">');
+    expect(src).toContain('<Card title="Low stock" icon="inventory">');
     expect(src).toContain('0 flagged');
     // Recent-orders share bars (3px track along the row edge).
     expect(src).toContain('shareOf(order.total_paisa)');
@@ -98,7 +98,7 @@ describe('staff dashboard shell polish', () => {
     // "View all" is a 44px target with an SVG arrow, not a text arrow.
     expect(src).toContain('press tap-44 inline-flex items-center gap-1 text-sm font-bold text-brand');
     expect(src).not.toContain('View all ->');
-    expect(src).toContain('aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6"');
+    expect(src).toContain('<Icon name="arrowRight" size={16} />');
 
     // Desktop order links and flagged-order links are 44px no-wrap targets
     // (the quick-action pills are already tap-44).

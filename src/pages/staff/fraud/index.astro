@@ -21,7 +21,7 @@ const flagged = await env.DB.prepare(
 ---
 
 <StaffLayout title="Fraud Review" user={user}>
-  <PageHeader title="Fraud Review" subtitle={`${flagged.results?.length || 0} flagged orders`} />
+  <PageHeader icon="fraud" title="Fraud Review" subtitle={`${flagged.results?.length || 0} flagged orders`} />
 
   <div class="overflow-x-auto border border-line rounded-lg">
     <table class="w-full border-collapse text-sm">

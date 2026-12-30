@@ -19,7 +19,7 @@ const orders = await env.DB.prepare(
 const rows = orders.results ?? [];
 ---
 <StaffLayout title="My Orders" user={user}>
-  <PageHeader title="My Orders" subtitle={`${rows.length} orders you created.`}>
+  <PageHeader icon="myOrders" title="My Orders" subtitle={`${rows.length} orders you created.`}>
     <Fragment slot="actions">
       <a href="/staff/sales/new" class="px-3 py-1.5 bg-primary text-black rounded-md text-xs font-semibold no-underline">+ New Order</a>
     </Fragment>

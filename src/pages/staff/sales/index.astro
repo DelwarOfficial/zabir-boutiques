@@ -7,7 +7,7 @@ if (!user) return Astro.redirect('/staff/login');
 if (!can(user.role, 'orders.view')) return new Response('Forbidden', { status: 403 });
 ---
 <StaffLayout title="Sales Dashboard" user={user}>
-  <PageHeader title="Sales Dashboard" subtitle="Quick access for sales staff." />
+  <PageHeader icon="salesDashboard" title="Sales Dashboard" subtitle="Quick access for sales staff." />
 
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
     <a href="/staff/sales/new" class="bg-primary text-black rounded-lg p-4 no-underline hover:opacity-90 transition-opacity">

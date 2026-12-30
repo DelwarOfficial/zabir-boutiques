@@ -8,7 +8,7 @@ if (!user) return Astro.redirect('/staff/login');
 if (!can(user.role, 'support.view')) return new Response('Forbidden', { status: 403 });
 ---
 <StaffLayout title="Escalations" user={user}>
-  <PageHeader title="Escalations" subtitle="Support tickets and issues needing attention." />
+  <PageHeader icon="escalations" title="Escalations" subtitle="Support tickets and issues needing attention." />
   <ComingSoon title="Escalations queue is planned" description="A prioritized list of customer issues that need a manager or owner to step in.">
     <ul class="list-disc pl-5 space-y-1">
       <li>Flag an order or customer for escalation</li>

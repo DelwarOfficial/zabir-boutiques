@@ -26,7 +26,7 @@ const result = await env.DB.prepare(
 const rows = result.results ?? [];
 ---
 <StaffLayout title="Print Slips" user={user}>
-  <PageHeader title="Print Slips" subtitle="Select orders and print labels three to an A4 sheet.">
+  <PageHeader icon="printSlips" title="Print Slips" subtitle="Select orders and print labels three to an A4 sheet.">
     <Fragment slot="actions">
       <a href="/staff/packing" class="inline-flex min-h-10 items-center px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Queue</a>
       <a href="/staff/packing/packed" class="inline-flex min-h-10 items-center px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Packed</a>

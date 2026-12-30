@@ -1,12 +1,16 @@
 ---
+import Icon from "./Icon.astro";
+import type { StaffIconName } from "@/lib/staff-icons";
+
 interface Props {
   title?: string;
   subtitle?: string;
   padding?: boolean;
   hover?: boolean;
+  icon?: StaffIconName;
 }
 
-const { title, subtitle, padding = true, hover } = Astro.props;
+const { title, subtitle, padding = true, hover, icon } = Astro.props;
 const hasHeader = title !== undefined || subtitle !== undefined || Astro.slots.has('title');
 const hasAction = Astro.slots.has('action');
 ---
@@ -14,10 +18,17 @@ const hasAction = Astro.slots.has('action');
 <div class={`bg-surface border border-line rounded-lg shadow-sm ${hover ? 'hover:shadow-md transition-shadow' : ''}`}>
   {(hasHeader || hasAction) && (
     <div class="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-line">
-      <div>
-        {title && <h2 class="text-base font-semibold text-ink m-0">{title}</h2>}
-        {subtitle && <p class="text-xs text-muted mt-0.5 m-0">{subtitle}</p>}
-        <slot name="title" />
+      <div class="flex items-center gap-3 min-w-0">
+        {icon && (
+          <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-light text-brand">
+            <Icon name={icon} size={18} />
+          </span>
+        )}
+        <div class="min-w-0">
+          {title && <h2 class="text-base font-semibold text-ink m-0">{title}</h2>}
+          {subtitle && <p class="text-xs text-muted mt-0.5 m-0">{subtitle}</p>}
+          <slot name="title" />
+        </div>
       </div>
       {hasAction && (
         <div class="shrink-0">

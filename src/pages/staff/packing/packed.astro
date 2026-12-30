@@ -29,7 +29,7 @@ const rows = queue.results ?? [];
 const stale = rows.filter((o) => (o.days_waiting ?? 0) >= 1).length;
 ---
 <StaffLayout title="Packed Orders" user={user}>
-  <PageHeader title="Packed Orders" subtitle={`${rows.length} packed, awaiting courier handoff.`}>
+  <PageHeader icon="packed" title="Packed Orders" subtitle={`${rows.length} packed, awaiting courier handoff.`}>
     <Fragment slot="actions">
       <a href="/staff/packing" class="px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Queue</a>
       <a href="/staff/packing/courier" class="px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Courier</a>

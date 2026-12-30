@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Plus } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { RoleForm } from './RoleForm';
 import type { RoleWithPermissions, StaffMember } from '../../types/rbac';
 
@@ -115,7 +117,7 @@ export function RbacManager({ initialRoles, csrfToken: _csrf }: Props) {
           onClick={() => { setEditRole(undefined); setShowForm(true); }}
           className="press inline-flex items-center gap-1.5 rounded-full bg-[var(--brand)] text-white px-4 h-9 text-xs font-bold hover:brightness-110"
         >
-          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14"/></svg>
+          <Plus className="h-3.5 w-3.5" size={14} />
           Create Role
         </button>
       </div>
@@ -167,7 +169,7 @@ export function RbacManager({ initialRoles, csrfToken: _csrf }: Props) {
                 onClick={() => showStaff(role)}
                 className="press text-[11px] font-semibold px-2.5 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:bg-[var(--surface-soft)] flex items-center gap-1"
               >
-                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <Users className="h-3 w-3" size={12} />
                 Staff
                 {role.staff_count > 0 && <span className="tabular-nums">({role.staff_count})</span>}
               </button>

@@ -1,5 +1,6 @@
 ---
 import StaffLayout from "@/layouts/StaffLayout.astro";
+import Icon from "@/components/staff/ui/Icon.astro";
 import PageHeader from "@/components/staff/PageHeader.astro";
 import { getCurrentStaffUser, can } from "../../../lib/rbac";
 import { getEnv } from "../../../lib/env";
@@ -42,10 +43,10 @@ const initialEntries: AuditEntryWithActor[] = (logs.results ?? []).map(r => ({
 ---
 
 <StaffLayout title="Audit Logs" user={user}>
-  <PageHeader title="Audit Logs" subtitle="Tamper-proof activity ledger with hash-chain verification" />
+  <PageHeader icon="audit" title="Audit Logs" subtitle="Tamper-proof activity ledger with hash-chain verification" />
 
   <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-xs text-amber-800 mb-4 flex items-center gap-2">
-    <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6z"/></svg>
+    <Icon name="audit" size={14} class="shrink-0" />
     <span>All entries are append-only and protected by SHA-256 hash chain. No edits, no deletions.</span>
   </div>
 

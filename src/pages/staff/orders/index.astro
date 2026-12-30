@@ -81,7 +81,7 @@ const filterQuery = statusFilter ? `?status=${statusFilter}` : '';
 ---
 
 <StaffLayout title="Orders" user={user}>
-  <PageHeader title="Orders" subtitle={`${totalOrders} total · Page ${page}/${totalPages}`} />
+  <PageHeader icon="orders" title="Orders" subtitle={`${totalOrders} total · Page ${page}/${totalPages}`} />
 
   <nav aria-label="Filter orders by status" class="mb-4 flex flex-wrap gap-2">
     <a href="/staff/orders" aria-current={!statusFilter ? 'page' : undefined} class={`press tap-44 inline-flex shrink-0 items-center px-3 py-1.5 rounded-md text-xs no-underline ${!statusFilter ? 'bg-primary text-black' : 'bg-surface text-ink-secondary border border-line'}`}>All</a>
@@ -93,7 +93,7 @@ const filterQuery = statusFilter ? `?status=${statusFilter}` : '';
   </nav>
 
   <ul class="m-0 grid list-none gap-3 p-0 md:hidden" aria-label="Orders">
-    {!orders.results?.length && <li><EmptyState icon="search" title="No orders found" description="Try another status filter." /></li>}
+    {!orders.results?.length && <li><EmptyState icon="orderSearch" title="No orders found" description="Try another status filter." /></li>}
     {orders.results?.map(o => (
       <li class="min-w-0 rounded-xl border border-line bg-surface p-4">
         <a href={`/staff/orders/${o.id}`} class="press tap-44 flex items-center justify-between gap-3 font-bold text-brand no-underline">
@@ -139,7 +139,7 @@ const filterQuery = statusFilter ? `?status=${statusFilter}` : '';
         <td class="px-3 py-2.5 text-muted text-xs">{o.created_by_name || "—"}</td>
       </tr>
     )) : (
-      <tr><td colspan="9"><EmptyState icon="search" title="No orders found" description={statusFilter ? `No orders with status "${statusFilter.replace(/_/g, ' ')}"` : "No orders have been placed yet."} /></td></tr>
+      <tr><td colspan="9"><EmptyState icon="orderSearch" title="No orders found" description={statusFilter ? `No orders with status "${statusFilter.replace(/_/g, ' ')}"` : "No orders have been placed yet."} /></td></tr>
     )}
   </Table>
   </div>

@@ -9,6 +9,8 @@
  * - Low-stock/fraud show counts + actions only (no new detail queries).
  */
 import StaffLayout from "@/layouts/StaffLayout.astro";
+import Icon from "@/components/staff/ui/Icon.astro";
+import type { StaffIconName } from "@/lib/staff-icons";
 import { getCurrentStaffUser, can } from "../../lib/rbac";
 import { getEnv } from "../../lib/env";
 import { nowSql } from "../../lib/dates";
@@ -115,6 +117,7 @@ const perms = {
   sales: ["staff", "manager", "owner", "super_admin"].includes(user.role),
   packing: can(user.role, "orders.pack"),
   security: ["owner", "super_admin"].includes(user.role),
+  apiCode: can(user.role, "api_code.read"),
 };
 
 // Deltas vs yesterday (same elapsed time). Tiny bases (<5 orders) stay quiet
@@ -164,14 +167,44 @@ const packingFact =
     ? { text: `oldest ${formatAge(packingAge)}`, warm: packingAge > 240, href: "/staff/packing", actionLabel: "Open" }
     : undefined;
 
+const blockedCount = flagged.filter((f: any) => f.fraud_decision === "blocked").length;
+const needsAttention =
+  (pendingAge !== null && pendingAge > 120) || blockedCount > 0 || stats.lowStockAlerts > 0;
+const STATUS_ICONS: Record<string, StaffIconName> = {
+  pending_review: 'clock',
+  pending_payment: 'clock',
+  payment_verified: 'check',
+  staff_confirmed: 'check',
+  packing: 'packing',
+  shipped: 'courier',
+  delivered: 'checkCheck',
+  cancelled: 'close',
+  refunded: 'info',
+  returned: 'arrowRight',
+};
 const maxRecentTotal = Math.max(1, ...recentOrders.map((o: any) => Number(o.total_paisa) || 0));
 const shareOf = (paisa: number) => Math.max(0, Math.min(100, Math.round(((Number(paisa) || 0) / maxRecentTotal) * 100)));
 ---
 
 <StaffLayout title="Dashboard" user={user}>
-  <PageHeader title={user.fullName} subtitle={`${roleLabel[user.role] ?? user.role} - ${today}`} />
+  <PageHeader icon="dashboard" title={user.fullName} subtitle={`${roleLabel[user.role] ?? user.role} - ${today}`} />
 
   {dbError && <div role="alert" class="mb-4 rounded-md border border-danger bg-danger/10 px-4 py-2 text-sm font-semibold text-danger">{dbError}</div>}
+
+  {needsAttention && (
+    <div class="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
+      <Icon name="alert" size={18} class="shrink-0 text-warning" />
+      <span class="font-semibold text-ink">Needs attention:</span>
+      {pendingAge !== null && pendingAge > 120 && <span class="text-ink-secondary">oldest order waiting {formatAge(pendingAge)}</span>}
+      {blockedCount > 0 && <span class="text-ink-secondary">· {blockedCount} blocked fraud order{blockedCount === 1 ? '' : 's'}</span>}
+      {stats.lowStockAlerts > 0 && <span class="text-ink-secondary">· {stats.lowStockAlerts} low-stock alert{stats.lowStockAlerts === 1 ? '' : 's'}</span>}
+      <span class="ml-auto flex flex-wrap gap-2">
+        {perms.orders && <a href="/staff/orders" class="press tap-44 inline-flex items-center text-sm font-bold text-brand no-underline hover:underline">Review orders</a>}
+        {perms.fraud && blockedCount > 0 && <a href="/staff/fraud" class="press tap-44 inline-flex items-center text-sm font-bold text-brand no-underline hover:underline">View fraud</a>}
+        {perms.products && stats.lowStockAlerts > 0 && <a href="/staff/products" class="press tap-44 inline-flex items-center text-sm font-bold text-brand no-underline hover:underline">Restock</a>}
+      </span>
+    </div>
+  )}
 
   <div class="stagger mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
     <MetricCard
@@ -195,15 +228,15 @@ const shareOf = (paisa: number) => Math.max(0, Math.min(100, Math.round(((Number
 
   <div class="stagger mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
     <div class="fade-up md:col-span-2">
-      <Card title="Fraud flags">
+      <Card title="Fraud flags" icon="fraud">
         {perms.fraud && flagged.length > 0 ? (
           <ul class="stagger m-0 space-y-1.5 pl-0 text-sm">
             {flagged.map((flag) => (
               <li class="flex items-center gap-2">
                 {flag.fraud_decision === "blocked" ? (
-                  <svg class="h-4 w-4 shrink-0 text-danger" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="8,3 16,3 21,8 21,16 16,21 8,21 3,16 3,8" /></svg>
+                  <Icon name="fraud" size={16} class="text-danger shrink-0" />
                 ) : (
-                  <svg class="h-4 w-4 shrink-0 text-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg>
+                  <Icon name="alert" size={16} class="text-warning shrink-0" />
                 )}
                 <a href={`/staff/orders/${flag.id}`} class="tap-44 inline-flex shrink-0 items-center whitespace-nowrap font-bold text-brand no-underline"><span class="sr-only">Review order </span>{flag.order_number}</a>
                 <span class="min-w-0 truncate text-muted">{flag.name}</span>
@@ -218,13 +251,13 @@ const shareOf = (paisa: number) => Math.max(0, Math.min(100, Math.round(((Number
     </div>
 
     <div class="fade-up self-start">
-      <Card title="Low stock">
+      <Card title="Low stock" icon="inventory">
         <p class="m-0 flex items-baseline gap-2">
           <span class={`text-2xl font-semibold tabular-nums ${stats.lowStockAlerts > 0 ? "text-warning" : "text-ink"}`}>{stats.lowStockAlerts}</span>
           <span class="text-sm text-muted">alerts</span>
         </p>
         {stats.lowStockAlerts > 0 && perms.products && (
-          <a href="/staff/products" class="press tap-44 mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand no-underline hover:underline">Restock <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+          <a href="/staff/products" class="press tap-44 mt-2 inline-flex items-center gap-1 text-sm font-bold text-brand no-underline hover:underline">Restock <Icon name="arrowRight" size={16} /></a>
         )}
       </Card>
     </div>
@@ -232,9 +265,9 @@ const shareOf = (paisa: number) => Math.max(0, Math.min(100, Math.round(((Number
 
   <div class="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-5">
     <div class="fade-up lg:col-span-3">
-      <Card title="Recent orders">
+      <Card title="Recent orders" icon="orders">
         {perms.orders && (
-          <a slot="action" href="/staff/orders" class="press tap-44 inline-flex items-center gap-1 text-sm font-bold text-brand hover:opacity-80 no-underline">View all <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6 6 6-6 6" /></svg></a>
+          <a slot="action" href="/staff/orders" class="press tap-44 inline-flex items-center gap-1 text-sm font-bold text-brand hover:opacity-80 no-underline">View all <Icon name="arrowRight" size={16} /></a>
         )}
         {recentOrders.length > 0 ? (
           <>
@@ -248,7 +281,7 @@ const shareOf = (paisa: number) => Math.max(0, Math.min(100, Math.round(((Number
                     </div>
                     <div class="shrink-0 text-right">
                       <p class="tabular font-extrabold">{formatMoney(order.total_paisa)}</p>
-                      <Badge variant="default">{String(order.status ?? "").replace(/_/g, " ")}</Badge>
+                      <Badge variant="default" icon={STATUS_ICONS[order.status] ?? 'clock'}>{String(order.status ?? "").replace(/_/g, " ")}</Badge>
                     </div>
                     <span class="absolute inset-x-0 bottom-0 h-[3px] bg-line-soft" aria-hidden="true"><span class="block h-full bg-brand/70" style={`width:${shareOf(order.total_paisa)}%`}></span></span>
                   </a>
@@ -274,7 +307,7 @@ const shareOf = (paisa: number) => Math.max(0, Math.min(100, Math.round(((Number
                       <td class="max-w-60 truncate py-2 text-muted">{order.name}</td>
                       <td class="tabular py-2 text-right font-bold"><span class="block">{formatMoney(order.total_paisa)}</span><span class="mt-1 block h-[3px] w-full overflow-hidden rounded bg-line-soft" title={`${shareOf(order.total_paisa)}% of largest recent order`}><span class="block h-full bg-brand/70" style={`width:${shareOf(order.total_paisa)}%`}></span></span></td>
                       <td class="whitespace-nowrap py-2 pl-2 text-xs text-muted">{order.created_at?.split(" ")[0]}</td>
-                      <td class="py-2"><Badge variant="default">{String(order.status ?? "").replace(/_/g, " ")}</Badge></td>
+                      <td class="py-2"><Badge variant="default" icon={STATUS_ICONS[order.status] ?? 'clock'}>{String(order.status ?? "").replace(/_/g, " ")}</Badge></td>
                     </tr>
                   ))}
                 </tbody>
@@ -282,28 +315,51 @@ const shareOf = (paisa: number) => Math.max(0, Math.min(100, Math.round(((Number
             </div>
           </>
         ) : (
-          <EmptyState icon="package" title="No orders yet" description="Orders will appear here once customers start placing them." />
+          <EmptyState icon="products" title="No orders yet" description="Orders will appear here once customers start placing them." />
         )}
       </Card>
     </div>
 
     <div class="fade-up lg:col-span-2">
-      <Card title="Quick actions">
-          <div class="flex flex-wrap gap-2 text-sm">
-            {perms.sales && <a href="/staff/sales/new" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full bg-primary px-3 text-xs font-bold text-black no-underline">+ New order</a>}
-            {perms.sales && <a href="/staff/sales/instore" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink no-underline">In-store</a>}
-            {perms.packing && <a href="/staff/packing" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink no-underline">Packing</a>}
-            {perms.products && <a href="/staff/products" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink no-underline">Products</a>}
-            {perms.orders && <a href="/staff/orders" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink no-underline">All orders</a>}
-            <a href="/staff/support" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-line bg-surface px-3 text-xs font-bold text-ink no-underline">Support</a>
-            {perms.security && <a href="/staff/settings/totp" class="press tap-44 inline-flex h-9 items-center gap-1 rounded-full border border-brand bg-surface px-3 text-xs font-bold text-brand no-underline">Security / 2FA</a>}
-          </div>
+      <Card title="Quick actions" icon="createOrder">
+        <div class="grid grid-cols-3 gap-2 lg:grid-cols-6">
+          {perms.sales && (
+            <a href="/staff/sales/new" class="press flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-3 text-center text-xs font-semibold text-ink no-underline hover:border-brand hover:bg-brand-light/50">
+              <Icon name="createOrder" size={22} class="text-brand" />Create Order
+            </a>
+          )}
+          {perms.sales && (
+            <a href="/staff/sales/pos" class="press flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-3 text-center text-xs font-semibold text-ink no-underline hover:border-brand hover:bg-brand-light/50">
+              <Icon name="pos" size={22} class="text-brand" />POS Invoice
+            </a>
+          )}
+          {perms.products && (
+            <a href="/staff/products/new" class="press flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-3 text-center text-xs font-semibold text-ink no-underline hover:border-brand hover:bg-brand-light/50">
+              <Icon name="newProduct" size={22} class="text-brand" />New Product
+            </a>
+          )}
+          {perms.packing && (
+            <a href="/staff/packing" class="press flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-3 text-center text-xs font-semibold text-ink no-underline hover:border-brand hover:bg-brand-light/50">
+              <Icon name="packing" size={22} class="text-brand" />Packing Queue
+            </a>
+          )}
+          {perms.products && (
+            <a href="/staff/media" class="press flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-3 text-center text-xs font-semibold text-ink no-underline hover:border-brand hover:bg-brand-light/50">
+              <Icon name="mediaUpload" size={22} class="text-brand" />Media Upload
+            </a>
+          )}
+          {perms.apiCode && (
+            <a href="/staff/api-code" class="press flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 py-3 text-center text-xs font-semibold text-ink no-underline hover:border-brand hover:bg-brand-light/50">
+              <Icon name="apiCode" size={22} class="text-brand" />API Code
+            </a>
+          )}
+        </div>
       </Card>
     </div>
   </div>
 
   <p class="mt-4 flex items-center gap-1.5 text-xs text-muted">
-    <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 9.4-8 10-4.5-.6-8-5-8-10V6z"></path></svg>
+    <Icon name="shield" size={14} />
     <span class="sr-only">All staff actions are audited</span>
   </p>
 </StaffLayout>

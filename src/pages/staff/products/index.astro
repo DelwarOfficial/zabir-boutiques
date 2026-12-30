@@ -24,7 +24,7 @@ const products = await env.DB.prepare(
 ---
 
 <StaffLayout title="Products" user={user}>
-  <PageHeader title="Products" subtitle={`${products.results?.length || 0} products`} />
+  <PageHeader icon="products" title="Products" subtitle={`${products.results?.length || 0} products`} />
 
   <div class="overflow-x-auto border border-line rounded-lg mb-6">
     <table class="w-full border-collapse text-sm">
