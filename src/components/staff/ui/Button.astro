@@ -1,5 +1,16 @@
 ---
-export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
+import Icon from "./Icon.astro";
+import type { StaffIconName } from "@/lib/staff-icons";
+
+/**
+ * The one staff button. Variants: primary (bright gold, black text — the
+ * storefront action pattern, readable in both themes), subtle (tinted
+ * surface), danger (static red-700 + white, readable in both themes),
+ * ghost; `secondary` is the legacy border style kept for compatibility.
+ * Sizes guarantee a 44px tap target on mobile (sm relaxes to 36px on
+ * desktop for dense tables). Icons come from the registry only.
+ */
+export type ButtonVariant = 'primary' | 'secondary' | 'subtle' | 'danger' | 'ghost';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 interface Props {
@@ -11,37 +22,46 @@ interface Props {
   href?: string;
   class?: string;
   id?: string;
+  icon?: StaffIconName;
+  iconSide?: 'left' | 'right';
 }
 
-const { variant = 'primary', size = 'md', loading, disabled, type = 'button', href, class: className, id } = Astro.props;
+const { variant = 'primary', size = 'md', loading, disabled, type = 'button', href, class: className, id, icon, iconSide = 'left' } = Astro.props;
 const base = 'inline-flex items-center justify-center font-semibold rounded-lg transition-all disabled:opacity-40 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-1 no-underline';
-const variants = {
-  primary: 'bg-primary text-black hover:opacity-90 focus:ring-brand/40',
+const variants: Record<ButtonVariant, string> = {
+  primary: 'bg-primary text-black hover:bg-primary-hover focus:ring-brand/40',
   secondary: 'border border-line bg-surface text-ink hover:bg-surface-soft focus:ring-ink/20',
-  danger: 'bg-red-700 text-white hover:opacity-90 focus:ring-danger/40',
+  subtle: 'bg-surface-soft text-ink hover:bg-brand-light hover:text-brand-strong focus:ring-brand/30',
+  danger: 'bg-red-700 text-white hover:bg-red-800 focus:ring-danger/40',
   ghost: 'text-ink-secondary hover:bg-surface-soft focus:ring-ink/20',
 };
-const sizes = {
-  sm: 'px-3 py-1.5 text-xs gap-1.5',
-  md: 'px-4 py-2 text-sm gap-2',
-  lg: 'px-6 py-2.5 text-base gap-2',
+const sizes: Record<ButtonSize, string> = {
+  sm: 'min-h-11 md:min-h-9 px-3 py-1.5 text-xs gap-1.5',
+  md: 'min-h-11 px-4 py-2 text-sm gap-2',
+  lg: 'min-h-11 px-6 py-2.5 text-base gap-2',
 };
+const iconSize = size === 'lg' ? 20 : size === 'sm' ? 16 : 18;
 const cls = `${base} ${variants[variant]} ${sizes[size]} ${className || ''}`;
 ---
 
 {
   href ? (
     <a href={href} class={cls} id={id}>
+      {icon && iconSide === 'left' && <Icon name={icon} size={iconSize} />}
       <slot />
+      {icon && iconSide === 'right' && <Icon name={icon} size={iconSize} />}
     </a>
   ) : (
-    <button type={type} disabled={disabled || loading} class={cls} id={id}>
-      {loading && (
-        <span class="dots"><span></span><span></span><span></span></span>
+    <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} class={cls} id={id}>
+      {loading ? (
+        <Icon name="loader" size={iconSize} class="animate-spin" />
+      ) : (
+        icon && iconSide === 'left' && <Icon name={icon} size={iconSize} />
       )}
       <span class={loading ? 'opacity-70' : ''}>
         <slot />
       </span>
+      {icon && !loading && iconSide === 'right' && <Icon name={icon} size={iconSize} />}
     </button>
   )
 }
