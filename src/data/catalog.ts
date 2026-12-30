@@ -1,6 +1,6 @@
 import { DEMO_PRODUCTS, type DemoProduct } from './demo-products';
 import { FACEBOOK_ALBUM_PRODUCTS } from './facebook-demo-products';
-import { STORE_TAXONOMY, type StoreCategory } from './category-taxonomy';
+import { STORE_TAXONOMY, shoesAfterBags, type StoreCategory } from './category-taxonomy';
 
 type CategorySnapshot = {
   slug: string;
@@ -77,7 +77,11 @@ const validProductSnapshot = productSnapshot?.every(row =>
 const DEV_FALLBACK_PRODUCTS: DemoProduct[] = [...DEMO_PRODUCTS, ...FACEBOOK_ALBUM_PRODUCTS];
 const allowFallback = import.meta.env.DEV || import.meta.env.MODE === 'test';
 
-export const CATALOG_CATEGORIES = categorySnapshot?.length && validCategorySnapshot ? categoriesFromSnapshot(categorySnapshot) : STORE_TAXONOMY;
+const snapshotCategories = categorySnapshot?.length && validCategorySnapshot ? categoriesFromSnapshot(categorySnapshot) : STORE_TAXONOMY;
+// The empty category can ship before the category-only database migration.
+export const CATALOG_CATEGORIES = shoesAfterBags(snapshotCategories.some(category => category.slug === 'shoes')
+  ? snapshotCategories
+  : [...snapshotCategories, STORE_TAXONOMY.find(category => category.slug === 'shoes')!]);
 export const CATALOG_PRODUCTS = productSnapshot?.length && validProductSnapshot ? productsFromSnapshot(productSnapshot) : allowFallback ? DEV_FALLBACK_PRODUCTS : [];
 
 export function productsForCatalogCategory(categorySlug: string) {

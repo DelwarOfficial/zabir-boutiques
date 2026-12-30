@@ -2,6 +2,7 @@ import type { APIContext } from 'astro';
 import { getEnv } from '../../../../lib/env';
 import { requireAuth, requirePermission } from '../../../../lib/rbac';
 import type { Category } from '../../../../types/product';
+import { shoesAfterBags } from '../../../../data/category-taxonomy';
 
 export async function GET(context: APIContext): Promise<Response> {
   const user = await requireAuth(context);
@@ -24,5 +25,5 @@ export async function GET(context: APIContext): Promise<Response> {
     isActive: r.is_active === 1,
   }));
 
-  return Response.json({ ok: true, categories });
+  return Response.json({ ok: true, categories: shoesAfterBags(categories) });
 }

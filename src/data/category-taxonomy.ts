@@ -38,7 +38,22 @@ export const STORE_TAXONOMY: StoreCategory[] = [
     slug: "bags",
     subcategories: ["Handbags", "Clutches", "Shoulder Bags", "Party Bags"].map((name) => ({ name, slug: slugify(name) })),
   },
+  {
+    name: "Shoes",
+    slug: "shoes",
+    subcategories: [],
+  },
 ];
+
+/** Keep Shoes directly after Bags without reordering other categories. */
+export function shoesAfterBags<T extends { slug: string }>(categories: T[]): T[] {
+  const shoes = categories.find(category => category.slug === 'shoes');
+  if (!shoes) return categories;
+  const ordered = categories.filter(category => category.slug !== 'shoes');
+  const bags = ordered.findIndex(category => category.slug === 'bags');
+  ordered.splice(bags < 0 ? ordered.length : bags + 1, 0, shoes);
+  return ordered;
+}
 
 export const FLAT_CATEGORY_FILTERS = STORE_TAXONOMY.flatMap((category) => [
   { name: category.name, slug: category.slug, parent: null },

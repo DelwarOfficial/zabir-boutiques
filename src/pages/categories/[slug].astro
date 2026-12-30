@@ -83,10 +83,18 @@ const breadcrumbSchema = {
     title={category.name}
     lead={hasProducts
       ? `The ${category.name} collection from Zabir Boutiques. Order online and pay when your parcel arrives.`
-      : 'No products in this collection yet. In the meantime, take a look at our other collections.'}
+      : category.slug === 'shoes'
+        ? 'No shoes available yet. In the meantime, take a look at our other collections.'
+        : 'No products in this collection yet. In the meantime, take a look at our other collections.'}
     subline={hasProducts ? subcategories.map((item) => item.name).join(" · ") : undefined}
     action={hasProducts ? { href: "#catalog-title", label: "See products" } : { href: "/#collections", label: "See all collections" }}
   />
+
+  {category.slug === 'shoes' && (
+    <p class="pb-6 text-base text-[var(--ink)]">
+      <a href="/size-guide#shoes" class="tap-44 inline-flex items-center font-semibold text-[var(--brand)] underline underline-offset-4">Women's shoe size guide</a>
+    </p>
+  )}
 
   {hasProducts ? (
     <section aria-labelledby="catalog-title" class="py-6 md:py-8">
