@@ -1,15 +1,17 @@
 ---
 import SizeGuide from "@/components/product/SizeGuide.astro";
 import RootLayout from "@/layouts/RootLayout.astro";
+import ShoeSizeGuide from "@/components/product/ShoeSizeGuide.astro";
 
 export const prerender = true;
 ---
 
 <RootLayout
-  title="Apparel Size Guide | Zabir Boutiques"
-  description="Compare verified pant and dress product measurements in inches before choosing your Zabir Boutiques size."
+  title="Apparel and Shoe Size Guide | Zabir Boutiques"
+  description="Compare apparel measurements and the supplied women's shoe size reference before choosing your Zabir Boutiques size."
 >
   <div class="mx-auto max-w-5xl py-2 sm:py-6">
     <SizeGuide />
+    <ShoeSizeGuide />
   </div>
 </RootLayout>
