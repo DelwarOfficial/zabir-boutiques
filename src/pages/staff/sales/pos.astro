@@ -130,7 +130,7 @@ const cspNonce = Astro.locals.cspNonce;
                   <td class="px-2 py-1.5 text-right">৳{Math.floor((v.price_paisa ?? 0) / 100)}</td>
                   <td class="px-2 py-1.5 text-center text-muted">{v.available}</td>
                   <td class="px-2 py-1.5 text-center">
-                    <button type="button" class="add-btn px-2 py-1 bg-brand text-white rounded text-xs border-0 cursor-pointer"
+                    <button type="button" class="add-btn inline-flex min-h-10 items-center px-3 py-1.5 bg-brand text-white rounded text-xs border-0 cursor-pointer"
                       data-variant-id={v.id}
                       data-name={v.product_name}
                       data-label={[v.size, v.color].filter(Boolean).join(' / ') || v.sku}
@@ -185,10 +185,10 @@ const cspNonce = Astro.locals.cspNonce;
         '<div class="flex items-center justify-between gap-2 py-1 border-b border-line-soft">' +
           '<div class="text-xs"><div class="font-medium">' + escapeHtml(it.name) + '</div><div class="text-muted">' + escapeHtml(it.label) + '</div></div>' +
           '<div class="flex items-center gap-1">' +
-            '<button type="button" class="qty-dec px-2 py-0.5 text-sm border border-line rounded" data-vid="' + vid + '">−</button>' +
+            '<button type="button" class="qty-dec inline-flex min-h-10 min-w-10 items-center justify-center px-2 py-0.5 text-sm border border-line rounded" data-vid="' + vid + '">−</button>' +
             '<input type="number" class="qty-input w-12 text-center text-sm border border-line rounded" data-vid="' + vid + '" min="1" max="' + it.available + '" value="' + it.qty + '"/>' +
-            '<button type="button" class="qty-inc px-2 py-0.5 text-sm border border-line rounded" data-vid="' + vid + '">+</button>' +
-            '<button type="button" class="remove-btn px-2 py-0.5 text-sm text-red-600 border-0" data-vid="' + vid + '">×</button>' +
+            '<button type="button" class="qty-inc inline-flex min-h-10 min-w-10 items-center justify-center px-2 py-0.5 text-sm border border-line rounded" data-vid="' + vid + '">+</button>' +
+            '<button type="button" class="remove-btn inline-flex min-h-10 min-w-10 items-center justify-center px-2 py-0.5 text-sm text-red-600 border-0" data-vid="' + vid + '">×</button>' +
           '</div>' +
           '<div class="text-xs text-right whitespace-nowrap"><div>' + fmt(lineTotal) + '</div><div class="text-muted">' + it.qty + ' × ' + fmt(it.pricePaisa) + '</div></div>' +
         '</div>'

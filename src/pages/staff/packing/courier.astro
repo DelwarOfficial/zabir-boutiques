@@ -37,11 +37,11 @@ const packedOrders = await env.DB.prepare(
               <td class="px-2.5 py-1.5">{o.name}</td>
               <td class="px-2.5 py-1.5">
                 <div class="flex flex-wrap gap-1">
-                  <a href={`/api/staff/orders/${o.id}/label?courier=generic`} target="_blank" class="px-2 py-0.5 bg-surface border border-line rounded text-[10px] no-underline hover:bg-surface-soft">Generic</a>
-                  <a href={`/api/staff/orders/${o.id}/label?courier=pathao`} target="_blank" class="px-2 py-0.5 bg-surface border border-line rounded text-[10px] no-underline hover:bg-surface-soft">Pathao</a>
-                  <a href={`/api/staff/orders/${o.id}/label?courier=steadfast`} target="_blank" class="px-2 py-0.5 bg-surface border border-line rounded text-[10px] no-underline hover:bg-surface-soft">Steadfast</a>
-                  <a href={`/api/staff/orders/${o.id}/label?courier=redx`} target="_blank" class="px-2 py-0.5 bg-surface border border-line rounded text-[10px] no-underline hover:bg-surface-soft">Redx</a>
-                  <button type="button" data-order-id={o.id} data-provider="pathao" class="handoff-btn px-2 py-0.5 bg-brand text-white rounded text-[10px] border-0 cursor-pointer">Handoff Pathao</button>
+                  <a href={`/api/staff/orders/${o.id}/label?courier=generic`} target="_blank" class="inline-flex min-h-10 items-center px-3 py-1.5 bg-surface border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Generic</a>
+                  <a href={`/api/staff/orders/${o.id}/label?courier=pathao`} target="_blank" class="inline-flex min-h-10 items-center px-3 py-1.5 bg-surface border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Pathao</a>
+                  <a href={`/api/staff/orders/${o.id}/label?courier=steadfast`} target="_blank" class="inline-flex min-h-10 items-center px-3 py-1.5 bg-surface border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Steadfast</a>
+                  <a href={`/api/staff/orders/${o.id}/label?courier=redx`} target="_blank" class="inline-flex min-h-10 items-center px-3 py-1.5 bg-surface border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Redx</a>
+                  <button type="button" data-order-id={o.id} data-provider="pathao" class="handoff-btn inline-flex min-h-10 items-center px-3 py-1.5 bg-brand text-white rounded-md text-xs border-0 cursor-pointer">Handoff Pathao</button>
                 </div>
               </td>
             </tr>

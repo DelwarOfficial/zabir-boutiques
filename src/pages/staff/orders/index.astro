@@ -83,7 +83,7 @@ const filterQuery = statusFilter ? `?status=${statusFilter}` : '';
 <StaffLayout title="Orders" user={user}>
   <PageHeader title="Orders" subtitle={`${totalOrders} total · Page ${page}/${totalPages}`} />
 
-  <nav aria-label="Filter orders by status" class="mb-4 flex gap-2 overflow-x-auto pb-2 md:flex-wrap">
+  <nav aria-label="Filter orders by status" class="mb-4 flex flex-wrap gap-2">
     <a href="/staff/orders" aria-current={!statusFilter ? 'page' : undefined} class={`press tap-44 inline-flex shrink-0 items-center px-3 py-1.5 rounded-md text-xs no-underline ${!statusFilter ? 'bg-brand text-white' : 'bg-surface text-ink-secondary border border-line'}`}>All</a>
     {statuses.map(s => (
       <a href={`/staff/orders?status=${s}`} aria-current={statusFilter === s ? 'page' : undefined} class={`press tap-44 inline-flex shrink-0 items-center whitespace-nowrap px-3 py-1.5 rounded-md text-xs no-underline ${statusFilter === s ? 'bg-brand text-white' : 'bg-surface text-ink-secondary border border-line'}`}>

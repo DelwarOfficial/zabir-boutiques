@@ -108,19 +108,21 @@ export const SettingsTabs: React.FC<SettingsTabsProps> = ({ role }) => {
     return <div className="py-8 text-center text-sm text-muted">Loading settings...</div>;
   }
 
-  const inputClass = 'w-full rounded-lg border border-line bg-surface p-2 text-sm outline-none focus:ring-2 focus:ring-brand/20';
+  const inputClass = 'w-full min-h-11 rounded-lg border border-line bg-surface p-2 text-sm outline-none focus:ring-2 focus:ring-brand/20';
   const inputWideClass = `${inputClass} max-w-lg`;
   const inputNarrowClass = `${inputClass} max-w-xs`;
   const savingClass = 'block text-xs text-muted';
 
   return (
     <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-      <nav className="flex flex-col gap-1 md:col-span-1">
+      <nav className="grid grid-cols-3 gap-1 md:col-span-1 md:flex md:flex-col">
         {visibleTabs.map((tab) => (
           <button
             key={tab.value}
+            type="button"
+            title={tab.label}
             onClick={() => setActiveTab(tab.value)}
-            className={`flex w-full items-center rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all ${
+            className={`flex min-w-0 items-center justify-center truncate rounded-lg px-2 py-2.5 text-center text-sm font-medium transition-all md:justify-start md:px-3 md:text-left ${
               activeTab === tab.value
                 ? 'bg-brand-light text-brand-strong'
                 : 'text-muted hover:bg-surface-soft hover:text-ink'
@@ -131,7 +133,7 @@ export const SettingsTabs: React.FC<SettingsTabsProps> = ({ role }) => {
         ))}
       </nav>
 
-      <main className="rounded-2xl border border-line bg-surface p-6 shadow-sm md:col-span-3">
+      <main className="rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-6 md:col-span-3">
         {activeTab === 'general' && (
           <div className="space-y-6">
             <div>
@@ -310,7 +312,7 @@ export const SettingsTabs: React.FC<SettingsTabsProps> = ({ role }) => {
                 type="button"
                 onClick={handlePurgeCache}
                 disabled={saving === 'cache.purge'}
-                className="rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                className="min-h-11 rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
               >
                 {saving === 'cache.purge' ? 'Purging...' : 'Purge CDN Edge Cache'}
               </button>

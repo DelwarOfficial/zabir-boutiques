@@ -78,7 +78,7 @@ function DetailModal({ entry, onClose }: { entry: AuditEntryWithActor; onClose: 
       <div className="bg-surface rounded-xl border border-line shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
           <h2 className="text-lg font-extrabold m-0">Audit Entry</h2>
-          <button type="button" onClick={onClose} className="press text-muted hover:text-ink text-xl leading-none">&times;</button>
+          <button type="button" onClick={onClose} aria-label="Close" className="press inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted hover:text-ink text-xl leading-none">&times;</button>
         </div>
 
         <div className="p-5 space-y-4">
@@ -154,7 +154,7 @@ function DetailModal({ entry, onClose }: { entry: AuditEntryWithActor; onClose: 
         </div>
 
         <div className="flex items-center justify-end px-5 py-4 border-t border-line bg-surface-soft rounded-b-xl">
-          <button type="button" onClick={onClose} className="press px-4 py-2 text-sm font-semibold rounded-lg border border-line bg-surface text-ink">
+          <button type="button" onClick={onClose} className="press inline-flex min-h-11 items-center px-4 py-2 text-sm font-semibold rounded-lg border border-line bg-surface text-ink">
             Close
           </button>
         </div>

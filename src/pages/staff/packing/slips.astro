@@ -28,16 +28,16 @@ const rows = result.results ?? [];
 <StaffLayout title="Print Slips" user={user}>
   <PageHeader title="Print Slips" subtitle="Select orders and print labels three to an A4 sheet.">
     <Fragment slot="actions">
-      <a href="/staff/packing" class="px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Queue</a>
-      <a href="/staff/packing/packed" class="px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Packed</a>
+      <a href="/staff/packing" class="inline-flex min-h-10 items-center px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Queue</a>
+      <a href="/staff/packing/packed" class="inline-flex min-h-10 items-center px-3 py-1.5 border border-line rounded-md text-xs no-underline hover:bg-surface-soft">Packed</a>
     </Fragment>
   </PageHeader>
 
   {rows.length > 0 ? (
     <>
       <div class="mb-4 flex flex-wrap items-center gap-2">
-        <button type="button" id="select-all" class="px-3 py-1.5 border border-line rounded-md text-xs cursor-pointer hover:bg-surface-soft">Select all</button>
-        <button type="button" id="select-none" class="px-3 py-1.5 border border-line rounded-md text-xs cursor-pointer hover:bg-surface-soft">Clear</button>
+        <button type="button" id="select-all" class="inline-flex min-h-10 items-center px-3 py-1.5 border border-line rounded-md text-xs cursor-pointer hover:bg-surface-soft">Select all</button>
+        <button type="button" id="select-none" class="inline-flex min-h-10 items-center px-3 py-1.5 border border-line rounded-md text-xs cursor-pointer hover:bg-surface-soft">Clear</button>
         <label class="ml-2 text-xs text-ink-secondary">
           Template
           <select id="courier" class="ml-1 px-2 py-1.5 border border-line rounded-md bg-bg text-ink text-xs">
