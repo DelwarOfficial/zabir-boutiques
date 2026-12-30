@@ -229,15 +229,15 @@ function withSecurityHeaders(response: Response, nonce: string, request: Request
   }
 
   const isStaff = pathname ? /^\/staff(?:\/|$)/.test(pathname) || /^\/api\/staff/.test(pathname) : false;
-  // Served-byte hashes (union of prerendered pages) take priority — they
-  // match what browsers actually execute, unlike source-scanned hashes
-  // (Astro dedents inline scripts between source and served HTML).
-  const scriptHashes = CSP_SERVED_SCRIPT_HASHES.length
-    ? [...CSP_SERVED_SCRIPT_HASHES]
-    : [...getCspScriptHashes()];
-  const styleHashes = CSP_SERVED_STYLE_HASHES.length
-    ? [...CSP_SERVED_STYLE_HASHES]
-    : [...getCspStyleHashes()];
+  // Union of both hash sources, deduped. Served-byte hashes (collected
+  // from prerendered output) match what browsers execute on those pages;
+  // source-scanned hashes (scripts/csp-hashes-plugin) additionally cover
+  // inline blocks on SSR pages that are never prerendered — e.g. /staff/*,
+  // whose Astro-inlined scripts/styles the served-only lists miss entirely
+  // (CSP then silently blocks them; see the api-code regression). Extra
+  // entries that match nothing are harmless.
+  const scriptHashes = [...new Set([...CSP_SERVED_SCRIPT_HASHES, ...getCspScriptHashes()])];
+  const styleHashes = [...new Set([...CSP_SERVED_STYLE_HASHES, ...getCspStyleHashes()])];
   const csp = isStaff ? generateStaffCSP(nonce, localDev, scriptHashes, styleHashes) : generatePublicCSP(nonce, localDev, scriptHashes, styleHashes);
 
   headers.set('Content-Security-Policy', csp);

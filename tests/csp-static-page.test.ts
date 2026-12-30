@@ -56,9 +56,12 @@ describe('RT-11/RT-15: static-page CSP through the worker wrapper', () => {
     expect(src).toContain('"X-Content-Type-Options", "nosniff"');
   });
 
-  it('middleware prefers served-byte hashes over source-scanned hashes with fallback', () => {
+  it('middleware unions served-byte hashes with source-scanned hashes (SSR pages are never prerendered)', () => {
     const src = readFileSync(resolve('./src/middleware.ts'), 'utf8');
-    expect(src).toContain('CSP_SERVED_SCRIPT_HASHES.length');
-    expect(src).toContain('getCspScriptHashes()');
+    // Both sources must be present in a deduped union: served-only lists
+    // miss every inline block on SSR staff pages (api-code regression),
+    // while source-only lists can miss Astro-transformed bytes.
+    expect(src).toContain('new Set([...CSP_SERVED_SCRIPT_HASHES, ...getCspScriptHashes()])');
+    expect(src).toContain('new Set([...CSP_SERVED_STYLE_HASHES, ...getCspStyleHashes()])');
   });
 });
