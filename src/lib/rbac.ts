@@ -2,7 +2,8 @@
  * Central RBAC System [Master Plan §17.2]
  *
  * 5 roles per Master Plan:
- *   super_admin → full platform + business access
+ *   super_admin → primary owner: full business access (everything owner
+ *                 has) PLUS platform-control access
  *   owner       → full business access, limited platform read
  *   manager     → daily operations (products, orders, inventory, fraud review)
  *   staff       → combined sales + packing + support (create orders, pack, ship, support notes)
@@ -106,6 +107,28 @@ export const PLATFORM_PERMS: ReadonlySet<Permission> = new Set([
   'webhooks.read', 'webhooks.update',
   'settings.platform.read', 'settings.platform.update'
 ]);
+
+/**
+ * Every known permission. super_admin (primary owner) holds all of them:
+ * can() short-circuits, and permissionsFor() returns this list verbatim so
+ * menus/debug surfaces enumerate the true superset. Keep exhaustive with
+ * the Permission union above whenever a permission is added.
+ */
+export const ALL_PERMISSIONS: readonly Permission[] = [
+  'owner.full_access', 'staff.manage', 'roles.manage', 'settings.manage',
+  'system.api_code.manage', 'system.backup.manage', 'system.audit.view',
+  'products.manage', 'categories.manage', 'inventory.manage', 'inventory.adjust',
+  'orders.view', 'orders.create', 'orders.update', 'orders.confirm', 'orders.cancel',
+  'orders.pack', 'orders.ship', 'payments.view', 'payments.verify', 'payments.refund',
+  'fraud.view', 'fraud.override', 'media.upload', 'support.view', 'support.note',
+  'reports.view',
+  'platform.full_access', 'integrations.read', 'integrations.test', 'integrations.logs.read',
+  'api_keys.read', 'api_keys.create', 'api_keys.revoke', 'api_keys.delete',
+  'api_code.read', 'api_code.update',
+  'backups.read', 'backups.download', 'backups.restore',
+  'webhooks.read', 'webhooks.update',
+  'settings.platform.read', 'settings.platform.update',
+];
 
 const MANAGER_PERMS: Permission[] = [
   'products.manage', 'categories.manage', 'inventory.manage', 'inventory.adjust',
@@ -381,8 +404,7 @@ export function assertStaffAccess(user: StaffUser): void {
  */
 export function permissionsFor(role: StaffRole): Permission[] {
   if (SUPER_ADMIN_ONLY.has(role)) {
-    const all = new Set<Permission>([...OWNER_PERMS, ...PLATFORM_PERMS]);
-    return Array.from(all);
+    return [...ALL_PERMISSIONS];
   }
   return Array.from(PERMISSION_MATRIX[role] ?? []);
 }
